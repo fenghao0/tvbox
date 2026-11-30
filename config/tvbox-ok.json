@@ -862,17 +862,6 @@
       "group": "单仓"
     },
     {
-      "key": "c129",
-      "name": "老刘备·🥗┃非凡┃资源",
-      "type": 1,
-      "api": "http://ffzy1.tv/api.php/provide/vod/",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "ext": "",
-      "group": "单仓"
-    },
-    {
       "key": "c130",
       "name": "老刘备·🥑┃量子┃资源",
       "type": 1,

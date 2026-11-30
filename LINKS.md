@@ -1,8 +1,8 @@
 # TVBox 配置地址（自动生成）
 
-生成时间：2026-11-29 10:22 (UTC+8)　上游数据更新：2026-11-29 00:45 UTC
+生成时间：2026-11-30 10:48 (UTC+8)　上游数据更新：2026-11-30 01:30 UTC
 
-源数量：去重后共 138 个，当前可用 84 个，不可用 54 个。
+源数量：去重后共 138 个，当前可用 83 个，不可用 55 个。
 
 ## 推荐：验活版
 
@@ -92,25 +92,26 @@ https://cdn.jsdelivr.net/gh/fenghao0/tvbox@main/multi.json
 | xxavs.com | UNKNOWN |
 | xzybb2.com | CONNECTION_ERROR |
 | 老刘备·👒┃小胡┃资源┃ | ERROR |
+| 老刘备·🥗┃非凡┃资源 | HTTP_403 |
 | 老刘备·🦁┃四九┃资源 | CONNECTION_ERROR |
 | 老刘备·🛰️飞速┃采集 | CONNECTION_ERROR |
 | 老刘备·⛱┃可可┃采集 | CONNECTION_ERROR |
-| 老刘备·🎶明星┃MV | HTML |
+| 老刘备·🎶明星┃MV | HTTP_401 |
 
 ## 每日接口状态变化
 
-检查时间：2026-11-29 10:22:41 (UTC+8)
+检查时间：2026-11-30 10:48:17 (UTC+8)
 
-与上一次成功检查相比：新增可用 **1** 个；本次失效 **0** 个。
+与上一次成功检查相比：新增可用 **0** 个；本次失效 **1** 个。
 
 ### 新增可用接口
 
 | 源 | API |
 |---|---|
-| lovedan.net | `https://lovedan.net/api.php/provide/vod` |
+| 无 | - |
 
 ### 本次失效接口
 
 | 源 | API |
 |---|---|
-| 无 | - |
+| 老刘备·🥗┃非凡┃资源 | `http://ffzy1.tv/api.php/provide/vod/` |
