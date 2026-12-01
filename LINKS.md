@@ -1,11 +1,11 @@
 # TVBox 配置地址（自动生成）
 
-生成时间：2026-12-01 12:44 (UTC+8)　上游数据更新：2026-12-01 12:20 UTC+8
+生成时间：2026-12-01 13:25 (UTC+8)　上游数据更新：2026-12-01 13:23 UTC+8
 
 > **口径说明**：这里的「可用」指**从本机网络出口**能否取到数据，
 > 不代表源站在全球范围内是否可用。换网络环境数字会明显变化。
 
-源数量：去重后共 **185** 个，本轮实测通过 **128** 个，兜底保留 **0** 个，不可用 **57** 个。验活版合计 **128** 个（**69.2%**）。
+源数量：去重后共 **182** 个，本轮实测通过 **125** 个，兜底保留 **0** 个，不可用 **57** 个。验活版合计 **125** 个（**68.7%**）。
 
 失败分层：`TLS` 33　`CONTENT` 14　`HTTP` 7　`TCP` 2　`NET` 1
 
@@ -14,6 +14,14 @@
 ```
 https://cdn.jsdelivr.net/gh/fenghao0/tvbox-jk@main/config/tvbox-ok.json
 ```
+
+> 接口体检（2026-12-01 12:57:43）：3/5 个节点与本地不一致（CDN 缓存滞后，用户可能拿到旧配置）
+>
+> - ✅ `raw`：100 站
+> - ⚠️ `jsdelivr-cdn`：128 站
+> - ⚠️ `jsdelivr-fastly`：128 站
+> - ✅ `jsdelivr-gcore`：100 站
+> - ⚠️ `jsdelivr-testingcf`：128 站
 
 ## 全量版（包含暂时不可用的源）
 
@@ -41,162 +49,156 @@ https://raw.githubusercontent.com/fenghao0/tvbox-jk/main/config/tvbox-ok.json
 - 自适应超时：首次 10s，超时类失败再放宽到 25s 重试——慢但能用的源不再被误杀。
 - 失败按层记录（DNS / TCP / TLS / HTTP / CONTENT），区分「域名没了」「握手被重置」「网页拦截」。
 - 兜底只针对临时性失败（超时/重置/5xx）；DNS 失败、端口拒连、4xx 属确定性死亡，不保留。
+- **排序规则**：前排普通源、后排成人源；各自内部按活跃度（可用 > 历史可用率 > 延迟 > 内容量）排列。
 
-## 本轮实测可用源（128）
+## 本轮实测可用源（125）
 
 | # | 名称 | API | 响应 | 分类 | 条目 | 历史可用率 |
 |---|---|---|---|---|---|---|
-| 1 | 奥斯卡 \| 采集 | `https://aosikazy.com/api.php/provide/vod/` | 3016ms | 28 | 50 | 84% |
-| 2 | 奶香 \| 采集 | `https://naixxzy.com/api.php/provide/vod/` | 4483ms | 33 | 50 | 90% |
-| 3 | www.heiliaozyapi.com | `https://www.heiliaozyapi.com/api.php/provide/vod` | 3734ms | 24 | 50 | 100% |
-| 4 | 麻豆 \| 采集 | `https://91md.me/api.php/provide/vod/` | 2562ms | 20 | 30 | 84% |
-| 5 | 91麻豆 | `http://91md.me/api.php/provide/vod/` | 2452ms | 20 | 30 | 100% |
-| 6 | 猫眼资源┃采集 | `https://api.maoyanapi.top/api.php/provide/vod/` | 3219ms | 53 | 30 | 100% |
-| 7 | 🕹️淘片┃采集 | `https://taopianapi.com/cjapi/mc/vod/json.html` | 10203ms | 30 | 30 | 100% |
-| 8 | ★魔法(直连) | `http://madouse.la/api.php/provide/vod/` | 2125ms | 8 | 30 | 100% |
-| 9 | vnzyz.com | `https://vnzyz.com/api.php/provide/vod` | 5484ms | 21 | 20 | 58% |
-| 10 | 爱奇艺┃采集 | `https://iqiyizyapi.com/api.php/provide/vod/` | 4609ms | 43 | 20 | 63% |
-| 11 | xingba222.com | `https://xingba222.com/api.php/provide/vod` | 3484ms | 42 | 20 | 68% |
-| 12 | 精品 \| 采集 | `https://www.jingpinx.com/api.php/provide/vod/` | 7047ms | 29 | 20 | 68% |
-| 13 | bhziyuan.com | `https://bhziyuan.com/api.php/provide/vod` | 3125ms | 23 | 20 | 68% |
-| 14 | 鸡坤 \| 采集 | `https://jkunzyapi.com/api.php/provide/vod/` | 2015ms | 25 | 20 | 74% |
-| 15 | 非凡资源·api┃采集 | `https://api.ffzyapi.com/api.php/provide/vod/` | 3140ms | 31 | 20 | 74% |
-| 16 | thzy1.me | `https://thzy1.me/api.php/provide/vod` | 5375ms | 15 | 20 | 74% |
-| 17 | 乐播 \| 采集 | `https://lbapi9.com/api.php/provide/vod/` | 2562ms | 17 | 20 | 74% |
-| 18 | 155 \| 采集 | `https://155api.com/api.php/provide/vod/` | 5640ms | 24 | 20 | 79% |
-| 19 | beiyong.slapibf.com | `https://beiyong.slapibf.com/api.php/provide/vod` | 4375ms | 42 | 20 | 84% |
-| 20 | AV-souav资源 | `https://api.souavzy.vip/api.php/provide/vod` | 5655ms | 103 | 20 | 84% |
-| 21 | 黄色资源啊啊 | `https://hsckzy888.com/api.php/provide/vod` | 3687ms | 41 | 20 | 84% |
-| 22 | 丫丫资源 | `https://cj.yayazy.net/api.php/provide/vod` | 6047ms | 59 | 20 | 84% |
-| 23 | hsckzy.xyz | `https://hsckzy.xyz/api.php/provide/vod` | 3655ms | 41 | 20 | 90% |
-| 24 | 辣椒 \| 采集 | `https://apilj.com/api.php/provide/vod/` | 4468ms | 30 | 20 | 90% |
-| 25 | 森林 \| 采集 | `https://slapibf.com/api.php/provide/vod/` | 3062ms | 42 | 20 | 90% |
-| 26 | 性吧资源 | `https://xingba111.com/api.php/provide/vod` | 2844ms | 42 | 20 | 90% |
-| 27 | 百度资源 | `https://api.apibdzy.com/api.php/provide/vod` | 4125ms | 54 | 20 | 90% |
-| 28 | 创享 \| 采集 | `https://ys.cxkjg.cn/api/provide/vod/` | 9984ms | 9 | 20 | 90% |
-| 29 | 非凡资源·cj┃采集 | `https://cj.ffzyapi.com/api.php/provide/vod/` | 2625ms | 31 | 20 | 95% |
-| 30 | lovedan.net | `https://lovedan.net/api.php/provide/vod` | 4140ms | 70 | 20 | 100% |
-| 31 | 💕jkun(直连) | `https://jkunzyapi.com/api.php/provide/vod/?ac=list` | 4344ms | 25 | 20 | 100% |
-| 32 | 大奶子 \| 采集 | `https://apidanaizi.com/api.php/provide/vod` | 4812ms | 36 | 20 | 100% |
-| 33 | ★精品下(直连) | `http://www.jingpinx.com/api.php/provide/vod/?ac=list` | 2890ms | 29 | 20 | 100% |
-| 34 | 艾旦 \| 采集 | `https://www.lovedan.net/api.php/provide/vod/` | 4031ms | 70 | 20 | 100% |
-| 35 | 沙鱼 \| 采集 | `https://shayuapi.com/api.php/provide/vod/` | 7140ms | 22 | 20 | 100% |
-| 36 | 番号 \| 采集 | `http://fhapi9.com/api.php/provide/vod/` | 2047ms | 32 | 20 | 100% |
-| 37 | ♥森林(直连) | `https://slapibf.com/api.php/provide/vod/?ac=list` | 4906ms | 42 | 20 | 100% |
-| 38 | 💕越南(直连) | `https://vnzyz.com/api.php/provide/vod/?ac=list` | 4922ms | 21 | 20 | 100% |
-| 39 | 辣椒(FQ) | `https://apilj.com/api.php/provide/vod/at/json/?ac=list` | 6890ms | 30 | 20 | 100% |
-| 40 | 大地资源网络 | `https://dadiapi.com/api.php/provide/vod` | 6702ms | 29 | 20 | 100% |
-| 41 | 成人06 | `http://apilj.com/api.php/provide/vod/at/json/` | 3202ms | 30 | 20 | 100% |
-| 42 | CK资源 | `https://ckzy.me/api.php/provide/vod` | 3422ms | 2 | 20 | 100% |
-| 43 | api.1080zyku.com┃采集 | `http://api.1080zyku.com/inc/api.php/provide/vod/` | 3030ms | 62 | 20 | 100% |
-| 44 | caiji.kuaichezy.org | `https://caiji.kuaichezy.org/api.php/provide/vod` | 5047ms | 59 | 20 | 100% |
-| 45 | 红牛资源·hongniuzy2┃采集 | `https://www.hongniuzy2.com/api.php/provide/vod/` | 2297ms | 44 | 20 | 100% |
-| 46 | 红牛资源·hongniuzy3┃采集 | `https://www.hongniuzy3.com/api.php/provide/vod/` | 2452ms | 44 | 20 | 100% |
-| 47 | cj.lzcaiji.com┃采集 | `https://cj.lzcaiji.com/api.php/provide/vod/` | 4327ms | 40 | 20 | 100% |
-| 48 | 360zyzz.com┃采集 | `https://360zyzz.com/api.php/provide/vod/` | 3436ms | 51 | 20 | 100% |
-| 49 | subocj.com┃采集 | `https://subocj.com/api.php/provide/vod/` | 4234ms | 44 | 20 | 100% |
-| 50 | api.douapi.cc | `https://api.douapi.cc/api.php/provide/vod` | 3219ms | 28 | 20 | 100% |
-| 51 | 影视 \| 非凡[直连] | `http://ffzy.tv/api.php/provide/vod/` | 1656ms | 31 | 20 | 100% |
-| 52 | 影视 \| 极速[直连] | `https://jszyapi.com/api.php/provide/vod/?ac=list` | 3467ms | 48 | 20 | 100% |
-| 53 | 影视 \| 暴風[直连] | `https://bfzyapi.com/api.php/provide/vod/?ac=list` | 2922ms | 49 | 20 | 100% |
-| 54 | 影视 • 尤酷[直连] | `https://api.ukuapi.com/api.php/provide/vod/?ac=list` | 4125ms | 29 | 20 | 100% |
-| 55 | 二月红·🍀┃非凡┃资源 | `http://ffzy5.tv/api.php/provide/vod` | 1812ms | 31 | 20 | 100% |
-| 56 | souav \| 采集 | `https://api.souavzy.vip/api.php/provide/vod/?ac=list` | 2890ms | 103 | 20 | 100% |
-| 57 | wujinapi无尽 | `https://api.wujinapi.cc/api.php/provide/vod` | 3079ms | 63 | 20 | 100% |
-| 58 | iKun资源┃采集 | `https://ikunzyapi.com/api.php/provide/vod/` | 3500ms | 53 | 20 | 100% |
-| 59 | U酷资源88┃采集 | `https://api.ukuapi88.com/api.php/provide/vod/` | 3342ms | 29 | 20 | 100% |
-| 60 | 影视 \| 电影天堂 | `http://caiji.dyttzyapi.com/api.php/provide/vod` | 1343ms | 32 | 20 | 100% |
-| 61 | 360资源┃采集 | `https://360zy.com/api.php/provide/vod/` | 3405ms | 51 | 20 | 100% |
-| 62 | ♾️┃无尽┃采集 | `https://api.wujinapi.com/api.php/provide/vod/` | 2155ms | 63 | 20 | 100% |
-| 63 | ♥155(直连) | `https://155api.com/api.php/provide/vod/?ac=list` | 3172ms | 24 | 20 | 100% |
-| 64 | 无尽资源·api | `https://api.wujinapi.me/api.php/provide/vod` | 1984ms | 63 | 20 | 100% |
-| 65 | dxawi·IK | `https://ikunzyapi.com/api.php/provide/vod/from/ikm3u8/` | 3000ms | 53 | 20 | 100% |
-| 66 | 暴风资源┃采集 | `https://bfzyapi.com/api.php/provide/vod/` | 1719ms | 49 | 20 | 100% |
-| 67 | 量子资源┃采集 | `https://cj.lziapi.com/api.php/provide/vod/` | 3155ms | 40 | 20 | 100% |
-| 68 | 樱花资源┃采集 | `https://m3u8.apiyhzy.com/api.php/provide/vod/` | 4420ms | 33 | 20 | 100% |
-| 69 | 魔都资源┃采集 | `https://www.mdzyapi.com/api.php/provide/vod/` | 3077ms | 42 | 20 | 100% |
-| 70 | 光速资源┃采集 | `https://api.guangsuapi.com/api.php/provide/vod/` | 2250ms | 44 | 20 | 100% |
-| 71 | 极速资源┃采集 | `https://jszyapi.com/api.php/provide/vod/` | 2842ms | 48 | 20 | 100% |
-| 72 | 茅台资源┃采集 | `https://caiji.maotaizy.cc/api.php/provide/vod/` | 4422ms | 54 | 20 | 100% |
-| 73 | 虎牙资源┃采集 | `https://www.huyaapi.com/api.php/provide/vod/` | 3437ms | 44 | 20 | 100% |
-| 74 | 豪华资源┃采集 | `https://hhzyapi.com/api.php/provide/vod/` | 2077ms | 48 | 20 | 100% |
-| 75 | 速博资源┃采集 | `https://subocaiji.com/api.php/provide/vod/` | 2467ms | 44 | 20 | 100% |
-| 76 | U酷资源┃采集 | `https://api.ukuapi.com/api.php/provide/vod/` | 4609ms | 29 | 20 | 100% |
-| 77 | 如意资源┃采集 | `https://cj.rycjapi.com/api.php/provide/vod/` | 3375ms | 39 | 20 | 100% |
-| 78 | 金鹰点播┃采集 | `https://jinyingzy.com/api.php/provide/vod/` | 2765ms | 44 | 20 | 100% |
-| 79 | 金鹰资源┃采集 | `https://jyzyapi.com/api.php/provide/vod/` | 2687ms | 44 | 20 | 100% |
-| 80 | 天涯影视┃采集 | `https://tyyszyapi.com/api.php/provide/vod/` | 3327ms | 39 | 20 | 100% |
-| 81 | 天涯资源┃采集 | `https://tyyszy.com/api.php/provide/vod/` | 2469ms | 39 | 20 | 100% |
-| 82 | 🐉┃索尼┃高清 | `https://suoniapi.com/api.php/provide/vod/?ac=list` | 3375ms | 61 | 20 | 100% |
-| 83 | 🥗┃非凡┃资源 | `http://ffzy1.tv/api.php/provide/vod/` | 3062ms | 31 | 20 | 100% |
-| 84 | 🥑┃量子┃资源 | `https://lzizy1.com/api.php/provide/vod/` | 4967ms | 40 | 20 | 100% |
-| 85 | 影视 \| 天涯 | `http://tyyszy.com/api.php/provide/vod` | 1593ms | 39 | 20 | 100% |
-| 86 | 影视 \| 建安 | `http://154.219.117.232:9981/jacloudapi.php/provide/vod` | 2125ms | 21 | 20 | 100% |
-| 87 | 量子资源(切) | `http://cj.lziapi.com/api.php/provide/vod/` | 1875ms | 40 | 20 | 100% |
-| 88 | 闪电资源(切) | `http://sdzyapi.com/api.php/provide/vod/` | 4702ms | 59 | 20 | 100% |
-| 89 | 新浪资源(切) | `http://api.xinlangapi.com/xinlangapi.php/provide/vod/` | 2672ms | 48 | 20 | 100% |
-| 90 | 🎥┃豪华┃资源 | `https://hhzyapi.com/api.php/provide/vod/?ac=list` | 2984ms | 48 | 20 | 100% |
-| 91 | 🎥┃索尼┃资源 | `https://suoniapi.com/api.php/provide/vod/` | 3155ms | 61 | 20 | 100% |
-| 92 | 无尽 \| 采集 | `https://api.wujinapi.net/api.php/provide/vod/` | 2656ms | 63 | 20 | 100% |
-| 93 | 新浪 \| 采集 | `https://api.xinlangapi.com/xinlangapi.php/provide/vod/` | 3047ms | 48 | 20 | 100% |
-| 94 | 优质 \| 采集 | `https://api.yyzy-tv.vip/inc/apijson.php` | 4296ms | 62 | 20 | 100% |
-| 95 | ❤ikun资源 | `https://ikunzyapi.com/api.php/provide/vod/from/ikm3u8/at/json` | 2437ms | 53 | 20 | 100% |
-| 96 | 金鹰资源(切) | `http://jinyingzy.com/provide/vod` | 2609ms | 44 | 20 | 100% |
-| 97 | AV \| 采集 | `https://api.souavzy.vip/api.php/provide/vod/at/json` | 4265ms | 103 | 20 | 100% |
-| 98 | 滴滴 \| 采集 | `https://api.ddapi.cc/api.php/provide/vod/` | 3140ms | 28 | 20 | 100% |
-| 99 | 火速 \| 采集 | `https://api.huosuapi.cc/api.php/provide/vod/` | 3890ms | 6 | 20 | 100% |
-| 100 | 嘿嘿 \| 采集 | `https://api.heiapi.cc/api.php/provide/vod/` | 5265ms | 65 | 20 | 100% |
-| 101 | 💕乐播(直连) | `https://lbapi9.com/api.php/provide/vod/?ac=list` | 2265ms | 17 | 20 | 100% |
-| 102 | ♥滴滴(直连) | `https://api.ddapi.cc/api.php/provide/vod/?ac=list` | 3141ms | 28 | 20 | 100% |
-| 103 | ★废柴(直连) | `http://fhapi9.com/api.php/provide/vod/?ac=list` | 2296ms | 32 | 20 | 100% |
-| 104 | 索尼-闪电资源 | `https://xsd.sdzyapi.com/api.php/provide/vod` | 3406ms | 59 | 20 | 100% |
-| 105 | 🌪️暴风影音 | `https://app.bfzyapi.com/api.php/provide/vod/` | 2484ms | 49 | 20 | 100% |
-| 106 | 🎏百度┃采集 | `https://api.apibdzy.com/api.php/provide/vod/?ac=list` | 3795ms | 54 | 20 | 100% |
-| 107 | ️天堂┃采集 | `http://caiji.dyttzyapi.com/api.php/provide/vod/from/dyttm3u8/at/m3u8/` | 1359ms | 32 | 20 | 100% |
-| 108 | 非凡┃影视 | `http://cj.ffzyapi.com/api.php/provide/vod` | 2078ms | 31 | 20 | 100% |
-| 109 | 🐯虎牙采集 | `https://www.huyaapi.com/api.php/provide/vod/from/hym3u8` | 2187ms | 44 | 20 | 100% |
-| 110 | ❤新浪资源 | `https://api.xinlangapi.com/xinlangapi.php/provide//vod/` | 4266ms | 48 | 20 | 100% |
-| 111 | ❤优质资源 | `https://api.1080zyku.com/inc/api_mac10.php?ac=list` | 3812ms | 62 | 20 | 100% |
-| 112 | 索尼┃资源 | `https://suoniapi.com/api.php/provide/vod/from/snm3u8/` | 3407ms | 61 | 20 | 100% |
-| 113 | 如意资源 | `https://cj.rycjapi.com/api.php/provide/vod/?ac=list` | 3937ms | 39 | 20 | 100% |
-| 114 | 魔都资源 | `https://www.mdzyapi.com/api.php/provide/vod/?ac=list` | 4015ms | 42 | 20 | 100% |
-| 115 | 速博资源 | `https://subocaiji.com/api.php/provide/vod/?ac=list` | 3500ms | 44 | 20 | 100% |
-| 116 | 西瓜资源 | `https://xiguazy.tv/api.php/provide/vod/` | 3578ms | 43 | 20 | 100% |
-| 117 | 大众影视 | `https://cdn.dzzyapi.com/api.php/provide/vod/` | 2577ms | 32 | 20 | 100% |
-| 118 | 最大资源 | `https://api.zuidapi.com/api.php/provide/vod/?ac=list` | 3093ms | 59 | 20 | 100% |
-| 119 | 最大点播 | `https://zuidazy.me/api.php/provide/vod` | 4000ms | 59 | 20 | 100% |
-| 120 | 魔都动漫 | `https://caiji.moduapi.cc/api.php/provide/vod` | 3625ms | 42 | 20 | 100% |
-| 121 | 最大资源 | `https://api.zuidapi.com/api.php/provide/vod` | 3030ms | 59 | 20 | 100% |
-| 122 | 闪电资源 | `https://sdzyapi.com/api.php/provide/vod` | 4265ms | 59 | 20 | 100% |
-| 123 | 牛牛点播 | `https://api.niuniuzy.me/api.php/provide/vod` | 4969ms | 59 | 20 | 100% |
-| 124 | 非凡2 | `https://ffzy.tv/api.php/provide/vod/` | 3391ms | 31 | 20 | 100% |
-| 125 | 玉兔 \| 采集 | `https://apiyutu.com/api.php/provide/vod/` | 2500ms | 25 | 10 | 58% |
-| 126 | AV-老色逼资源 | `https://apilsbzy1.com/api.php/provide/vod` | 3312ms | 25 | 10 | 63% |
-| 127 | 💕老色逼(直连) | `https://apilsbzy1.com/api.php/provide/vod/?ac=list` | 3094ms | 25 | 10 | 100% |
-| 128 | 色猫 \| 采集 | `https://caiji.semaozy.net/inc/apijson_vod.php` | 2687ms | 27 | 0 | 100% |
+| 1 | 奥斯卡 \| 采集 | `https://aosikazy.com/api.php/provide/vod/` | 4375ms | 28 | 50 | 85% |
+| 2 | 奶香 \| 采集 | `https://naixxzy.com/api.php/provide/vod/` | 5484ms | 33 | 50 | 90% |
+| 3 | www.heiliaozyapi.com | `https://www.heiliaozyapi.com/api.php/provide/vod` | 8484ms | 24 | 50 | 100% |
+| 4 | 麻豆 \| 采集 | `https://91md.me/api.php/provide/vod/` | 2905ms | 20 | 30 | 85% |
+| 5 | 91麻豆 | `http://91md.me/api.php/provide/vod/` | 4905ms | 20 | 30 | 100% |
+| 6 | 猫眼资源┃采集 | `https://api.maoyanapi.top/api.php/provide/vod/` | 3905ms | 53 | 30 | 100% |
+| 7 | 🕹️淘片┃采集 | `https://taopianapi.com/cjapi/mc/vod/json.html` | 15282ms | 30 | 30 | 100% |
+| 8 | ★魔法(直连) | `http://madouse.la/api.php/provide/vod/` | 2829ms | 8 | 30 | 100% |
+| 9 | 爱奇艺┃采集 | `https://iqiyizyapi.com/api.php/provide/vod/` | 4890ms | 43 | 20 | 65% |
+| 10 | xingba222.com | `https://xingba222.com/api.php/provide/vod` | 5530ms | 42 | 20 | 70% |
+| 11 | 精品 \| 采集 | `https://www.jingpinx.com/api.php/provide/vod/` | 5467ms | 29 | 20 | 70% |
+| 12 | bhziyuan.com | `https://bhziyuan.com/api.php/provide/vod` | 4547ms | 23 | 20 | 70% |
+| 13 | 鸡坤 \| 采集 | `https://jkunzyapi.com/api.php/provide/vod/` | 2687ms | 25 | 20 | 75% |
+| 14 | 非凡资源·api┃采集 | `https://api.ffzyapi.com/api.php/provide/vod/` | 4047ms | 31 | 20 | 75% |
+| 15 | thzy1.me | `https://thzy1.me/api.php/provide/vod` | 5515ms | 15 | 20 | 75% |
+| 16 | 乐播 \| 采集 | `https://lbapi9.com/api.php/provide/vod/` | 4545ms | 17 | 20 | 75% |
+| 17 | 155 \| 采集 | `https://155api.com/api.php/provide/vod/` | 7765ms | 24 | 20 | 80% |
+| 18 | beiyong.slapibf.com | `https://beiyong.slapibf.com/api.php/provide/vod` | 3859ms | 42 | 20 | 85% |
+| 19 | AV-souav资源 | `https://api.souavzy.vip/api.php/provide/vod` | 5625ms | 103 | 20 | 85% |
+| 20 | 黄色资源啊啊 | `https://hsckzy888.com/api.php/provide/vod` | 7359ms | 41 | 20 | 85% |
+| 21 | 丫丫资源 | `https://cj.yayazy.net/api.php/provide/vod` | 5327ms | 59 | 20 | 85% |
+| 22 | hsckzy.xyz | `https://hsckzy.xyz/api.php/provide/vod` | 4280ms | 41 | 20 | 90% |
+| 23 | 辣椒 \| 采集 | `https://apilj.com/api.php/provide/vod/` | 6952ms | 30 | 20 | 90% |
+| 24 | 森林 \| 采集 | `https://slapibf.com/api.php/provide/vod/` | 4952ms | 42 | 20 | 90% |
+| 25 | 性吧资源 | `https://xingba111.com/api.php/provide/vod` | 4782ms | 42 | 20 | 90% |
+| 26 | 百度资源 | `https://api.apibdzy.com/api.php/provide/vod` | 12000ms | 54 | 20 | 90% |
+| 27 | 创享 \| 采集 | `https://ys.cxkjg.cn/api/provide/vod/` | 19967ms | 9 | 20 | 91% |
+| 28 | 非凡资源·cj┃采集 | `https://cj.ffzyapi.com/api.php/provide/vod/` | 5045ms | 31 | 20 | 95% |
+| 29 | lovedan.net | `https://lovedan.net/api.php/provide/vod` | 5405ms | 70 | 20 | 100% |
+| 30 | 💕jkun(直连) | `https://jkunzyapi.com/api.php/provide/vod/?ac=list` | 5422ms | 25 | 20 | 100% |
+| 31 | 大奶子 \| 采集 | `https://apidanaizi.com/api.php/provide/vod` | 5672ms | 36 | 20 | 100% |
+| 32 | ★精品下(直连) | `http://www.jingpinx.com/api.php/provide/vod/?ac=list` | 3218ms | 29 | 20 | 100% |
+| 33 | 艾旦 \| 采集 | `https://www.lovedan.net/api.php/provide/vod/` | 7954ms | 70 | 20 | 100% |
+| 34 | 沙鱼 \| 采集 | `https://shayuapi.com/api.php/provide/vod/` | 12922ms | 22 | 20 | 100% |
+| 35 | 番号 \| 采集 | `http://fhapi9.com/api.php/provide/vod/` | 3765ms | 32 | 20 | 100% |
+| 36 | ♥森林(直连) | `https://slapibf.com/api.php/provide/vod/?ac=list` | 3515ms | 42 | 20 | 100% |
+| 37 | 💕越南(直连) | `https://vnzyz.com/api.php/provide/vod/?ac=list` | 5219ms | 21 | 20 | 100% |
+| 38 | 辣椒(FQ) | `https://apilj.com/api.php/provide/vod/at/json/?ac=list` | 6375ms | 30 | 20 | 100% |
+| 39 | 大地资源网络 | `https://dadiapi.com/api.php/provide/vod` | 4328ms | 29 | 20 | 100% |
+| 40 | 成人06 | `http://apilj.com/api.php/provide/vod/at/json/` | 3765ms | 30 | 20 | 100% |
+| 41 | CK资源 | `https://ckzy.me/api.php/provide/vod` | 2703ms | 2 | 20 | 100% |
+| 42 | api.1080zyku.com┃采集 | `http://api.1080zyku.com/inc/api.php/provide/vod/` | 12687ms | 62 | 20 | 100% |
+| 43 | caiji.kuaichezy.org | `https://caiji.kuaichezy.org/api.php/provide/vod` | 16218ms | 59 | 20 | 100% |
+| 44 | 红牛资源·hongniuzy2┃采集 | `https://www.hongniuzy2.com/api.php/provide/vod/` | 5625ms | 44 | 20 | 100% |
+| 45 | 红牛资源·hongniuzy3┃采集 | `https://www.hongniuzy3.com/api.php/provide/vod/` | 3734ms | 44 | 20 | 100% |
+| 46 | cj.lzcaiji.com┃采集 | `https://cj.lzcaiji.com/api.php/provide/vod/` | 6375ms | 40 | 20 | 100% |
+| 47 | 360zyzz.com┃采集 | `https://360zyzz.com/api.php/provide/vod/` | 4297ms | 51 | 20 | 100% |
+| 48 | subocj.com┃采集 | `https://subocj.com/api.php/provide/vod/` | 3734ms | 44 | 20 | 100% |
+| 49 | api.douapi.cc | `https://api.douapi.cc/api.php/provide/vod` | 3750ms | 28 | 20 | 100% |
+| 50 | 影视 \| 非凡[直连] | `http://ffzy.tv/api.php/provide/vod/` | 11859ms | 31 | 20 | 100% |
+| 51 | 影视 \| 极速[直连] | `https://jszyapi.com/api.php/provide/vod/?ac=list` | 3454ms | 48 | 20 | 100% |
+| 52 | 影视 \| 暴風[直连] | `https://bfzyapi.com/api.php/provide/vod/?ac=list` | 3500ms | 49 | 20 | 100% |
+| 53 | 影视 • 尤酷[直连] | `https://api.ukuapi.com/api.php/provide/vod/?ac=list` | 5640ms | 29 | 20 | 100% |
+| 54 | 二月红·🍀┃非凡┃资源 | `http://ffzy5.tv/api.php/provide/vod` | 4405ms | 31 | 20 | 100% |
+| 55 | souav \| 采集 | `https://api.souavzy.vip/api.php/provide/vod/?ac=list` | 3187ms | 103 | 20 | 100% |
+| 56 | wujinapi无尽 | `https://api.wujinapi.cc/api.php/provide/vod` | 6077ms | 63 | 20 | 100% |
+| 57 | iKun资源┃采集 | `https://ikunzyapi.com/api.php/provide/vod/` | 3265ms | 53 | 20 | 100% |
+| 58 | U酷资源88┃采集 | `https://api.ukuapi88.com/api.php/provide/vod/` | 3202ms | 29 | 20 | 100% |
+| 59 | 影视 \| 电影天堂 | `http://caiji.dyttzyapi.com/api.php/provide/vod` | 2594ms | 32 | 20 | 100% |
+| 60 | 360资源┃采集 | `https://360zy.com/api.php/provide/vod/` | 4530ms | 51 | 20 | 100% |
+| 61 | ♾️┃无尽┃采集 | `https://api.wujinapi.com/api.php/provide/vod/` | 5515ms | 63 | 20 | 100% |
+| 62 | ♥155(直连) | `https://155api.com/api.php/provide/vod/?ac=list` | 4077ms | 24 | 20 | 100% |
+| 63 | 无尽资源·api | `https://api.wujinapi.me/api.php/provide/vod` | 3547ms | 63 | 20 | 100% |
+| 64 | dxawi·IK | `https://ikunzyapi.com/api.php/provide/vod/from/ikm3u8/` | 4875ms | 53 | 20 | 100% |
+| 65 | 暴风资源┃采集 | `https://bfzyapi.com/api.php/provide/vod/` | 5250ms | 49 | 20 | 100% |
+| 66 | 量子资源┃采集 | `https://cj.lziapi.com/api.php/provide/vod/` | 5202ms | 40 | 20 | 100% |
+| 67 | 樱花资源┃采集 | `https://m3u8.apiyhzy.com/api.php/provide/vod/` | 6875ms | 33 | 20 | 100% |
+| 68 | 魔都资源┃采集 | `https://www.mdzyapi.com/api.php/provide/vod/` | 3780ms | 42 | 20 | 100% |
+| 69 | 光速资源┃采集 | `https://api.guangsuapi.com/api.php/provide/vod/` | 4719ms | 44 | 20 | 100% |
+| 70 | 极速资源┃采集 | `https://jszyapi.com/api.php/provide/vod/` | 2859ms | 48 | 20 | 100% |
+| 71 | 茅台资源┃采集 | `https://caiji.maotaizy.cc/api.php/provide/vod/` | 9609ms | 54 | 20 | 100% |
+| 72 | 虎牙资源┃采集 | `https://www.huyaapi.com/api.php/provide/vod/` | 2827ms | 44 | 20 | 100% |
+| 73 | 豪华资源┃采集 | `https://hhzyapi.com/api.php/provide/vod/` | 14375ms | 48 | 20 | 100% |
+| 74 | 速博资源┃采集 | `https://subocaiji.com/api.php/provide/vod/` | 4265ms | 44 | 20 | 100% |
+| 75 | U酷资源┃采集 | `https://api.ukuapi.com/api.php/provide/vod/` | 21015ms | 29 | 20 | 100% |
+| 76 | 如意资源┃采集 | `https://cj.rycjapi.com/api.php/provide/vod/` | 5280ms | 39 | 20 | 100% |
+| 77 | 金鹰点播┃采集 | `https://jinyingzy.com/api.php/provide/vod/` | 3717ms | 44 | 20 | 100% |
+| 78 | 金鹰资源┃采集 | `https://jyzyapi.com/api.php/provide/vod/` | 4452ms | 44 | 20 | 100% |
+| 79 | 天涯影视┃采集 | `https://tyyszyapi.com/api.php/provide/vod/` | 13202ms | 39 | 20 | 100% |
+| 80 | 天涯资源┃采集 | `https://tyyszy.com/api.php/provide/vod/` | 2891ms | 39 | 20 | 100% |
+| 81 | 🐉┃索尼┃高清 | `https://suoniapi.com/api.php/provide/vod/?ac=list` | 3829ms | 61 | 20 | 100% |
+| 82 | 🥗┃非凡┃资源 | `http://ffzy1.tv/api.php/provide/vod/` | 1907ms | 31 | 20 | 100% |
+| 83 | 🥑┃量子┃资源 | `https://lzizy1.com/api.php/provide/vod/` | 4032ms | 40 | 20 | 100% |
+| 84 | 影视 \| 天涯 | `http://tyyszy.com/api.php/provide/vod` | 1844ms | 39 | 20 | 100% |
+| 85 | 影视 \| 建安 | `http://154.219.117.232:9981/jacloudapi.php/provide/vod` | 2000ms | 21 | 20 | 100% |
+| 86 | 量子资源(切) | `http://cj.lziapi.com/api.php/provide/vod/` | 10844ms | 40 | 20 | 100% |
+| 87 | 闪电资源(切) | `http://sdzyapi.com/api.php/provide/vod/` | 4202ms | 59 | 20 | 100% |
+| 88 | 新浪资源(切) | `http://api.xinlangapi.com/xinlangapi.php/provide/vod/` | 3391ms | 48 | 20 | 100% |
+| 89 | 🎥┃豪华┃资源 | `https://hhzyapi.com/api.php/provide/vod/?ac=list` | 2030ms | 48 | 20 | 100% |
+| 90 | 🎥┃索尼┃资源 | `https://suoniapi.com/api.php/provide/vod/` | 15344ms | 61 | 20 | 100% |
+| 91 | 无尽 \| 采集 | `https://api.wujinapi.net/api.php/provide/vod/` | 3672ms | 63 | 20 | 100% |
+| 92 | 新浪 \| 采集 | `https://api.xinlangapi.com/xinlangapi.php/provide/vod/` | 3532ms | 48 | 20 | 100% |
+| 93 | 优质 \| 采集 | `https://api.yyzy-tv.vip/inc/apijson.php` | 4125ms | 62 | 20 | 100% |
+| 94 | ❤ikun资源 | `https://ikunzyapi.com/api.php/provide/vod/from/ikm3u8/at/json` | 3844ms | 53 | 20 | 100% |
+| 95 | 金鹰资源(切) | `http://jinyingzy.com/provide/vod` | 1875ms | 44 | 20 | 100% |
+| 96 | AV \| 采集 | `https://api.souavzy.vip/api.php/provide/vod/at/json` | 7046ms | 103 | 20 | 100% |
+| 97 | 滴滴 \| 采集 | `https://api.ddapi.cc/api.php/provide/vod/` | 3577ms | 28 | 20 | 100% |
+| 98 | 火速 \| 采集 | `https://api.huosuapi.cc/api.php/provide/vod/` | 13031ms | 6 | 20 | 100% |
+| 99 | 嘿嘿 \| 采集 | `https://api.heiapi.cc/api.php/provide/vod/` | 5922ms | 65 | 20 | 100% |
+| 100 | 💕乐播(直连) | `https://lbapi9.com/api.php/provide/vod/?ac=list` | 4329ms | 17 | 20 | 100% |
+| 101 | ♥滴滴(直连) | `https://api.ddapi.cc/api.php/provide/vod/?ac=list` | 3797ms | 28 | 20 | 100% |
+| 102 | ★废柴(直连) | `http://fhapi9.com/api.php/provide/vod/?ac=list` | 2452ms | 32 | 20 | 100% |
+| 103 | 索尼-闪电资源 | `https://xsd.sdzyapi.com/api.php/provide/vod` | 4000ms | 59 | 20 | 100% |
+| 104 | 🌪️暴风影音 | `https://app.bfzyapi.com/api.php/provide/vod/` | 4375ms | 49 | 20 | 100% |
+| 105 | 🎏百度┃采集 | `https://api.apibdzy.com/api.php/provide/vod/?ac=list` | 3969ms | 54 | 20 | 100% |
+| 106 | ️天堂┃采集 | `http://caiji.dyttzyapi.com/api.php/provide/vod/from/dyttm3u8/at/m3u8/` | 3311ms | 32 | 20 | 100% |
+| 107 | 非凡┃影视 | `http://cj.ffzyapi.com/api.php/provide/vod` | 2844ms | 31 | 20 | 100% |
+| 108 | 🐯虎牙采集 | `https://www.huyaapi.com/api.php/provide/vod/from/hym3u8` | 2905ms | 44 | 20 | 100% |
+| 109 | ❤新浪资源 | `https://api.xinlangapi.com/xinlangapi.php/provide//vod/` | 4500ms | 48 | 20 | 100% |
+| 110 | ❤优质资源 | `https://api.1080zyku.com/inc/api_mac10.php?ac=list` | 4342ms | 62 | 20 | 100% |
+| 111 | 索尼┃资源 | `https://suoniapi.com/api.php/provide/vod/from/snm3u8/` | 3765ms | 61 | 20 | 100% |
+| 112 | 如意资源 | `https://cj.rycjapi.com/api.php/provide/vod/?ac=list` | 12015ms | 39 | 20 | 100% |
+| 113 | 魔都资源 | `https://www.mdzyapi.com/api.php/provide/vod/?ac=list` | 4672ms | 42 | 20 | 100% |
+| 114 | 速博资源 | `https://subocaiji.com/api.php/provide/vod/?ac=list` | 3062ms | 44 | 20 | 100% |
+| 115 | 西瓜资源 | `https://xiguazy.tv/api.php/provide/vod/` | 3484ms | 43 | 20 | 100% |
+| 116 | 大众影视 | `https://cdn.dzzyapi.com/api.php/provide/vod/` | 2516ms | 32 | 20 | 100% |
+| 117 | 最大资源 | `https://api.zuidapi.com/api.php/provide/vod/?ac=list` | 4842ms | 59 | 20 | 100% |
+| 118 | 魔都动漫 | `https://caiji.moduapi.cc/api.php/provide/vod` | 4421ms | 42 | 20 | 100% |
+| 119 | 最大点播 | `https://zuidazy.me/api.php/provide/vod` | 4780ms | 59 | 20 | 100% |
+| 120 | 闪电资源 | `https://sdzyapi.com/api.php/provide/vod` | 4782ms | 59 | 20 | 100% |
+| 121 | 牛牛点播 | `https://api.niuniuzy.me/api.php/provide/vod` | 14281ms | 59 | 20 | 100% |
+| 122 | 非凡2 | `https://ffzy.tv/api.php/provide/vod/` | 5702ms | 31 | 20 | 100% |
+| 123 | 玉兔 \| 采集 | `https://apiyutu.com/api.php/provide/vod/` | 5905ms | 25 | 10 | 60% |
+| 124 | 💕老色逼(直连) | `https://apilsbzy1.com/api.php/provide/vod/?ac=list` | 6922ms | 25 | 10 | 100% |
+| 125 | 色猫 \| 采集 | `https://caiji.semaozy.net/inc/apijson_vod.php` | 2578ms | 27 | 0 | 100% |
 
 ### 空库源（1）：能连上但无内容，壳里会显示「暂无数据」
 
 - 色猫 | 采集 `https://caiji.semaozy.net/inc/apijson_vod.php`
 
-## 4K 内容（16 个源有 4K 分类，其中 14 个有货）
+## 4K 内容（12 个源有 4K 分类，其中 10 个有货）
 
 > 这里查的是**分类/备注层面有没有 4K 内容**，不是解码验证视频实际分辨率。
 > 「空壳」指分类存在但一条内容都没有——壳里点进去就是空白。
 
 | 源 | 4K 分类 | 该类条目数 | 备注 |
 |---|---|---|---|
-| vnzyz.com | 4K岛国 | 1659 | `https://vnzyz.com/api.php/provide/vod` |
 | 💕越南(直连) | 4K岛国 | 1659 | `https://vnzyz.com/api.php/provide/vod/?ac=list` |
 | 🐉┃索尼┃高清 | 4K电影 | 838 | `https://suoniapi.com/api.php/provide/vod/?ac=list` |
 | 🎥┃索尼┃资源 | 4K电影 | 838 | `https://suoniapi.com/api.php/provide/vod/` |
 | 索尼┃资源 | 4K电影 | 838 | `https://suoniapi.com/api.php/provide/vod/from/snm3u8/` |
-| caiji.kuaichezy.org | 4K电影 | 256 | `https://caiji.kuaichezy.org/api.php/provide/vod` |
-| 牛牛点播 | 4K电影 | 253 | `https://api.niuniuzy.me/api.php/provide/vod` |
 | 丫丫资源 | 4K电影 | 243 | `https://cj.yayazy.net/api.php/provide/vod` |
 | 最大资源 | 4K电影 | 212 | `https://api.zuidapi.com/api.php/provide/vod/?ac=list` |
 | 最大点播 | 4K电影 | 212 | `https://zuidazy.me/api.php/provide/vod` |
-| 最大资源 | 4K电影 | 212 | `https://api.zuidapi.com/api.php/provide/vod` |
 | 闪电资源(切) | 4K电影 | 166 | `http://sdzyapi.com/api.php/provide/vod/` |
 | 索尼-闪电资源 | 4K电影 | 166 | `https://xsd.sdzyapi.com/api.php/provide/vod` |
 | 闪电资源 | 4K电影 | 166 | `https://sdzyapi.com/api.php/provide/vod` |
@@ -204,30 +206,30 @@ https://raw.githubusercontent.com/fenghao0/tvbox-jk/main/config/tvbox-ok.json
 ### 4K 空壳源（2）：有分类但无内容
 
 - 🎏百度┃采集（4K电影）
-- 百度资源（4K电影）
+- 牛牛点播（4K电影）
 
 ## 建议剔除（57）：连续失败 ≥3 次且历史可用率 <30%
 
-- **松视3 | 采集**（连续失败 19 次，历史可用率 0%，DEAD_DOMAIN） `https://api.sexnguon.com/api.php/provide/vod/`
-- **zy.jinchancaiji.com┃采集**（连续失败 19 次，历史可用率 0%，DEAD_DOMAIN） `https://zy.jinchancaiji.com/api.php/provide/vod/`
-- **caiji.dbzy5.com┃采集**（连续失败 19 次，历史可用率 0%，DEAD_DOMAIN） `https://caiji.dbzy5.com/api.php/provide/vod/`
-- **vs.okcdn100.top┃采集**（连续失败 19 次，历史可用率 0%，HTTP_404） `https://vs.okcdn100.top/api.php/provide/vod/`
-- **www.yyzywcj.com┃采集**（连续失败 19 次，历史可用率 0%，TLS_CERT） `https://www.yyzywcj.com/api.php/provide/vod/`
-- **卧龙资源·wolongzyw┃采集**（连续失败 19 次，历史可用率 0%，HTML） `https://wolongzyw.com/api.php/provide/vod/`
-- **to.to-long.com┃采集**（连续失败 19 次，历史可用率 0%，DEAD_DOMAIN） `https://to.to-long.com/api.php/provide/vod/`
-- **www.fantuan.tv┃采集**（连续失败 19 次，历史可用率 0%，DEAD_DOMAIN） `https://www.fantuan.tv/api.php/provide/vod/`
-- **www.heimuer.tv┃采集**（连续失败 19 次，历史可用率 0%，TLS_CERT） `https://www.heimuer.tv/api.php/provide/vod/`
-- **卧龙资源·collect┃采集**（连续失败 19 次，历史可用率 0%，DEAD_DOMAIN） `https://collect.wolongzy.cc/api.php/provide/vod/`
-- **豆瓣资源·caiji┃采集**（连续失败 19 次，历史可用率 0%，DEAD_DOMAIN） `https://caiji.dbzy.tv/api.php/provide/vod/`
-- **zy.sh0o.cn┃采集**（连续失败 19 次，历史可用率 0%，CONN_ABORTED） `https://zy.sh0o.cn/api.php/provide/vod/`
-- **豆瓣资源·dbzy┃采集**（连续失败 19 次，历史可用率 0%，DEAD_DOMAIN） `https://dbzy.tv/api.php/provide/vod/`
-- **a.uezy.pw┃采集**（连续失败 19 次，历史可用率 0%，HTML） `https://a.uezy.pw/api.php/provide/vod/`
-- **fqzy4.me┃采集**（连续失败 19 次，历史可用率 0%，DEAD_DOMAIN） `https://fqzy4.me/api.php/provide/vod/`
-- **快播资源网站┃采集**（连续失败 19 次，历史可用率 0%，DEAD_DOMAIN） `https://gayapi.com/api.php/provide/vod/`
-- **华为吧资源┃采集**（连续失败 19 次，历史可用率 0%，DEAD_DOMAIN） `https://huawei8.live/api.php/provide/vod/`
-- **小猫咪资源┃采集**（连续失败 19 次，历史可用率 0%，DEAD_DOMAIN） `https://zy.xmm.hk/api.php/provide/vod/`
-- **金马资源网┃采集**（连续失败 19 次，历史可用率 0%，TIMEOUT） `https://api.jmzy.com/api.php/provide/vod/`
-- **黑木耳点播┃采集**（连续失败 19 次，历史可用率 0%，HTML） `https://json02.heimuer.xyz/api.php/provide/vod/`
+- **松视3 | 采集**（连续失败 20 次，历史可用率 0%，DEAD_DOMAIN） `https://api.sexnguon.com/api.php/provide/vod/`
+- **zy.jinchancaiji.com┃采集**（连续失败 20 次，历史可用率 0%，DEAD_DOMAIN） `https://zy.jinchancaiji.com/api.php/provide/vod/`
+- **caiji.dbzy5.com┃采集**（连续失败 20 次，历史可用率 0%，DEAD_DOMAIN） `https://caiji.dbzy5.com/api.php/provide/vod/`
+- **vs.okcdn100.top┃采集**（连续失败 20 次，历史可用率 0%，HTTP_404） `https://vs.okcdn100.top/api.php/provide/vod/`
+- **www.yyzywcj.com┃采集**（连续失败 20 次，历史可用率 0%，TLS_CERT） `https://www.yyzywcj.com/api.php/provide/vod/`
+- **卧龙资源·wolongzyw┃采集**（连续失败 20 次，历史可用率 0%，HTML） `https://wolongzyw.com/api.php/provide/vod/`
+- **to.to-long.com┃采集**（连续失败 20 次，历史可用率 0%，DEAD_DOMAIN） `https://to.to-long.com/api.php/provide/vod/`
+- **www.fantuan.tv┃采集**（连续失败 20 次，历史可用率 0%，DEAD_DOMAIN） `https://www.fantuan.tv/api.php/provide/vod/`
+- **www.heimuer.tv┃采集**（连续失败 20 次，历史可用率 0%，TLS_CERT） `https://www.heimuer.tv/api.php/provide/vod/`
+- **卧龙资源·collect┃采集**（连续失败 20 次，历史可用率 0%，DEAD_DOMAIN） `https://collect.wolongzy.cc/api.php/provide/vod/`
+- **豆瓣资源·caiji┃采集**（连续失败 20 次，历史可用率 0%，DEAD_DOMAIN） `https://caiji.dbzy.tv/api.php/provide/vod/`
+- **zy.sh0o.cn┃采集**（连续失败 20 次，历史可用率 0%，CONN_ABORTED） `https://zy.sh0o.cn/api.php/provide/vod/`
+- **豆瓣资源·dbzy┃采集**（连续失败 20 次，历史可用率 0%，DEAD_DOMAIN） `https://dbzy.tv/api.php/provide/vod/`
+- **a.uezy.pw┃采集**（连续失败 20 次，历史可用率 0%，HTML） `https://a.uezy.pw/api.php/provide/vod/`
+- **fqzy4.me┃采集**（连续失败 20 次，历史可用率 0%，DEAD_DOMAIN） `https://fqzy4.me/api.php/provide/vod/`
+- **快播资源网站┃采集**（连续失败 20 次，历史可用率 0%，DEAD_DOMAIN） `https://gayapi.com/api.php/provide/vod/`
+- **华为吧资源┃采集**（连续失败 20 次，历史可用率 0%，DEAD_DOMAIN） `https://huawei8.live/api.php/provide/vod/`
+- **小猫咪资源┃采集**（连续失败 20 次，历史可用率 0%，DEAD_DOMAIN） `https://zy.xmm.hk/api.php/provide/vod/`
+- **金马资源网┃采集**（连续失败 20 次，历史可用率 0%，TIMEOUT） `https://api.jmzy.com/api.php/provide/vod/`
+- **黑木耳点播┃采集**（连续失败 20 次，历史可用率 0%，HTML） `https://json02.heimuer.xyz/api.php/provide/vod/`
 
 ## 本轮未通过验活（57）
 
