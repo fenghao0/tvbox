@@ -37,8 +37,8 @@ UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.3
 # 抽样参数
 SAMPLE_N = int(os.environ.get("PB_SAMPLE_N", "12"))
 PLAY_SECONDS = int(os.environ.get("PB_PLAY_SECONDS", "8"))
-GAP = float(os.environ.get("PB_GAP", "3"))          # 源之间停顿，防自我抢带宽
-TIMEOUT = int(os.environ.get("PB_TIMEOUT", "12"))
+GAP = float(os.environ.get("PB_GAP", "2"))           # 源之间停顿，防自我抢带宽
+TIMEOUT = int(os.environ.get("PB_TIMEOUT", "8"))
 CAP = 2 * 1024 * 1024
 
 # 分辨率门槛（kbps）：≤480P 600 / 720P 1200 / 1080P 2500
@@ -57,9 +57,9 @@ def build(api, **kw):
                                     urllib.parse.urlencode(q), ""))
 
 
-def get(url, cap=CAP):
+def get(url, cap=CAP, timeout=None):
     req = urllib.request.Request(url, headers=UA)
-    with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+    with urllib.request.urlopen(req, timeout=timeout or TIMEOUT) as r:
         return r.read(cap), (r.headers.get("Content-Type") or "").lower()
 
 
@@ -190,21 +190,25 @@ def sustained(m3u8, seconds):
     base = m3u8.rsplit("/", 1)[0]
     rates = []
     total_bytes = 0
-    t_end = time.monotonic() + seconds
+    t_start = time.monotonic()
+    t_end = t_start + seconds
     i = 0
+    # 持续播放用更短的超时：单个分片最多等 5 秒，
+    # 否则一个慢分片能吃掉 12 秒（TIMEOUT），整轮抽样会被拖到几分钟。
+    seg_timeout = min(TIMEOUT, 5)
     while time.monotonic() < t_end:
         seg = segs[i % len(segs)]
         url = seg if seg.startswith("http") else base + "/" + seg
         t1 = time.monotonic()
         try:
-            data, _ = get(url, cap=CAP)
+            data, _ = get(url, cap=CAP, timeout=seg_timeout)
         except Exception:  # noqa: BLE001
             data = b""
         dt = max(0.05, time.monotonic() - t1)
         kbps = len(data) * 8 / dt / 1000.0
         total_bytes += len(data)
         # 丢弃预热段
-        if time.monotonic() - (t_end - seconds) > warmup:
+        if time.monotonic() - t_start > warmup:
             rates.append(kbps)
         i += 1
     if not rates:
