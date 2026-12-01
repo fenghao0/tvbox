@@ -87,6 +87,11 @@ FILES = [
     "scripts/expand_sources.py",
     "scripts/discover_repos.py",
     "scripts/stage_timing.py",
+    "scripts/detect_resolution.py",
+    # 独立工具（不参与每日流程，按需手动运行）
+    "tools/tvbox_probe.py",
+    "tools/misa_log_parse.py",
+    "tools/README.md",
     "README.md",
     "BACKUP-NOTE.md",
     "TIMING.md",
