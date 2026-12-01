@@ -4,7 +4,7 @@ name: 兜底保活（DSH 停摆时接管）
 # 那样 config/ 会停止更新而对外地址仍在被读取。
 #
 # 这个工作流只做兜底：
-#   1. 检查 config/status.json 的生成时间
+#   1. 检查数据的生成时间
 #   2. 若距今 < STALE_HOURS（默认 12 小时）→ 说明本机在正常工作，直接跳过
 #   3. 若超过阈值 → 视为本机停摆，在本工作流里跑一遍官方验活逻辑补上
 #
@@ -43,27 +43,64 @@ jobs:
         run: |
           python - <<'PY'
           import json, os, sys
-          from datetime import datetime, timezone, timedelta
+          from datetime import datetime, timezone
+
           stale_hours = float(os.environ.get("STALE_HOURS", "12"))
-          path = "config/status.json"
-          if not os.path.exists(path):
-              print("status.json 不存在 -> 需要兜底")
-              open(os.environ["GITHUB_OUTPUT"], "a").write("needed=true\n")
-              sys.exit(0)
-          try:
-              with open(path, encoding="utf-8-sig") as f:
-                  data = json.load(f)
-              gen = data.get("generated_at") or ""
-              ts = datetime.fromisoformat(gen.replace("Z", "+00:00"))
-              age_h = (datetime.now(timezone.utc) - ts).total_seconds() / 3600
-          except Exception as e:
-              print("解析失败 (%s) -> 需要兜底" % e)
-              open(os.environ["GITHUB_OUTPUT"], "a").write("needed=true\n")
-              sys.exit(0)
-          print("上次更新: %s，距今 %.1f 小时，阈值 %.0f 小时" % (gen, age_h, stale_hours))
-          needed = "true" if age_h >= stale_hours else "false"
+
+          # 本仓库里可能存在的“新鲜度证据”，按优先级排列：
+          #   config/interface-status.json  build_config.py 每轮写入 checked_at
+          #   config/status.json            聚合式跟踪器写入 generated_at
+          #   最后回退到文件 mtime
+          candidates = [
+              ("config/interface-status.json", ("checked_at",)),
+              ("config/status.json", ("generated_at",)),
+          ]
+
+          def parse(ts):
+              return datetime.fromisoformat(ts.replace("Z", "+00:00"))
+
+          newest = None
+          source = None
+          for path, keys in candidates:
+              if not os.path.exists(path):
+                  continue
+              try:
+                  with open(path, encoding="utf-8-sig") as f:
+                      data = json.load(f)
+              except Exception:
+                  continue
+              for k in keys:
+                  v = data.get(k)
+                  if not v:
+                      continue
+                  try:
+                      ts = parse(str(v))
+                  except Exception:
+                      continue
+                  if newest is None or ts > newest:
+                      newest, source = ts, "%s:%s" % (path, k)
+
+          if newest is None:
+              # 没有任何时间戳：退化为看 index 文件修改时间
+              for path in ("config/tvbox-ok.json", "LINKS.md"):
+                  if os.path.exists(path):
+                      ts = datetime.fromtimestamp(os.path.getmtime(path), timezone.utc)
+                      if newest is None or ts > newest:
+                          newest, source = ts, path + ":mtime"
+
+          if newest is None:
+              print("找不到任何新鲜度证据 -> 需要兜底")
+              needed = "true"
+          else:
+              age_h = (datetime.now(timezone.utc) - newest).total_seconds() / 3600
+              print("新鲜度来源: %s" % source)
+              print("上次更新: %s，距今 %.1f 小时，阈值 %.0f 小时"
+                    % (newest.strftime("%Y-%m-%d %H:%M UTC"), age_h, stale_hours))
+              needed = "true" if age_h >= stale_hours else "false"
+
           print("需要兜底:", needed)
-          open(os.environ["GITHUB_OUTPUT"], "a").write("needed=%s\n" % needed)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write("needed=%s\n" % needed)
           PY
 
       - name: 本机仍在工作，跳过
