@@ -1,0 +1,93 @@
+name: 兜底保活（DSH 停摆时接管）
+
+# 目的：tvbox-jk 的日常验活跑在本机 DSH 上。本机可能关机、断网或 DSH 未启动，
+# 那样 config/ 会停止更新而对外地址仍在被读取。
+#
+# 这个工作流只做兜底：
+#   1. 检查 config/status.json 的生成时间
+#   2. 若距今 < STALE_HOURS（默认 12 小时）→ 说明本机在正常工作，直接跳过
+#   3. 若超过阈值 → 视为本机停摆，在本工作流里跑一遍官方验活逻辑补上
+#
+# 这样日常不消耗 Actions 额度，也不会和本机任务互相覆盖。
+
+on:
+  schedule:
+    # 每 6 小时检查一次：UTC 0/6/12/18 点 = 北京 8/14/20/2 点
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fallback
+  cancel-in-progress: false
+
+env:
+  STALE_HOURS: '12'
+  PYTHONUNBUFFERED: '1'
+
+jobs:
+  fallback:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 判断数据是否已陈旧
+        id: check
+        run: |
+          python - <<'PY'
+          import json, os, sys
+          from datetime import datetime, timezone, timedelta
+          stale_hours = float(os.environ.get("STALE_HOURS", "12"))
+          path = "config/status.json"
+          if not os.path.exists(path):
+              print("status.json 不存在 -> 需要兜底")
+              open(os.environ["GITHUB_OUTPUT"], "a").write("needed=true\n")
+              sys.exit(0)
+          try:
+              with open(path, encoding="utf-8-sig") as f:
+                  data = json.load(f)
+              gen = data.get("generated_at") or ""
+              ts = datetime.fromisoformat(gen.replace("Z", "+00:00"))
+              age_h = (datetime.now(timezone.utc) - ts).total_seconds() / 3600
+          except Exception as e:
+              print("解析失败 (%s) -> 需要兜底" % e)
+              open(os.environ["GITHUB_OUTPUT"], "a").write("needed=true\n")
+              sys.exit(0)
+          print("上次更新: %s，距今 %.1f 小时，阈值 %.0f 小时" % (gen, age_h, stale_hours))
+          needed = "true" if age_h >= stale_hours else "false"
+          print("需要兜底:", needed)
+          open(os.environ["GITHUB_OUTPUT"], "a").write("needed=%s\n" % needed)
+          PY
+
+      - name: 本机仍在工作，跳过
+        if: steps.check.outputs.needed != 'true'
+        run: echo "DSH 本机任务运行正常，本次不接管。"
+
+      - name: 拉取上游并镜像
+        if: steps.check.outputs.needed == 'true'
+        run: python sync.py
+
+      - name: 转换并验活
+        if: steps.check.outputs.needed == 'true'
+        run: python build_config.py
+
+      - name: 提交变更
+        if: steps.check.outputs.needed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "无变化"
+            exit 0
+          fi
+          git commit -m "chore: 兜底保活（本机停摆超过 ${STALE_HOURS} 小时）"
+          git pull --rebase --autostash -X theirs origin main || true
+          git push
