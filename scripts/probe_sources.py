@@ -59,6 +59,10 @@ MAX_RESPONSE_BYTES = 8 * 1024 * 1024
 HOST_DELAY = float(os.environ.get("PROBE_HOST_DELAY", "0.3"))
 # 兜底：上轮可用、本轮只是超时/连不上的源，继续保留在验活版里，避免一次抖动就掉源
 OK_GRACE = os.environ.get("OK_GRACE", "1") not in ("0", "false", "False")
+# A1：连续失败达到该轮数才剔除（0 = 沿用旧行为：本轮失败且上轮失败即剔）
+DROP_STREAK = int(os.environ.get("DROP_STREAK", "3"))
+# 且历史成功率低于该值才剔除（避免把偶发抖动的老源误杀）
+DROP_MAX_OKRATE = float(os.environ.get("DROP_MAX_OKRATE", "0.3"))
 # 4K 内容检测：对每个验活通过的源，翻一次分类找 4K 类，再拉该类确认是否有货。
 # 每源额外最多 4 个请求（1 次分类 + 3 次 4K 分类），仅对可用源生效。
 FOUR_K_SCAN = os.environ.get("FOUR_K_SCAN", "1") not in ("0", "false", "False")
@@ -1399,6 +1403,32 @@ def main():
 
     previously_ok = {k for k, v in previous.items() if v.get("ok")}
     status = build_status(updated, results, previous, grace_keys)
+
+    # A1：连续失败达到阈值才剔除，避免源因单次抖动就消失。
+    # 判定依据用 status 里算好的 fail_streak（连续失败次数）。
+    # 之前只判「本轮失败 且 上轮失败」就剔，源临时故障 + 上一轮恰好也失败
+    # 就会立刻消失；fail_streak 字段记录了却没被用于决策。
+    #
+    # 注意：status 里的 fail_streak 已含本轮（build_status 里 +1），
+    # 所以「连续失败 3 轮」对应 streak >= 3。
+    # 只作用于「兜底保留」的源 —— 本轮实测通过的 streak 必为 0，不受影响。
+    if DROP_STREAK > 0:
+        by_key = {normalize_api(e["api"]): e for e in status["sites"]}
+        kept2 = []
+        dropped = []
+        for s in ok_sites:
+            e = by_key.get(normalize_api(s["api"])) or {}
+            streak = int(e.get("fail_streak") or 0)
+            rate = float(e.get("ok_rate") or 0)
+            if streak >= DROP_STREAK and rate < DROP_MAX_OKRATE:
+                dropped.append((s, streak, rate))
+                continue
+            kept2.append(s)
+        if dropped:
+            for s, streak, rate in dropped:
+                print("[剔除] 连续失败 %d 轮且历史成功率 %.0f%%：%s" % (
+                    streak, rate * 100, s.get("name", "")[:36]))
+            ok_sites = kept2
 
     # P2：去掉「同域名 + 同路径」的真重复（不同路径的上游线路全部保留）
     items_by_api = {normalize_api(e["api"]): e for e in status["sites"]}
