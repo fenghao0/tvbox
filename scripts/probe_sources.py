@@ -780,13 +780,20 @@ def probe_all(sites):
         return out
 
     hosts = list(buckets.values())
-    # 域名多时并行域名数也跟着涨，但每个域名内部仍然是串行
-    workers = max(1, min(os.cpu_count() or 8, 32, len(hosts)))
+    # 并发数只看域名数，不受 CPU 核数限制 —— 这是 IO 密集任务（等网络），
+    # 不是 CPU 密集。原来用 min(cpu_count, 32, len(hosts))，在 8 核机器上
+    # 只有 8 个线程，172 个域名要排队，实测慢 2 倍以上。
+    # 上限 32 是为了不给源站造成压力（同域名仍是串行的）。
+    workers = max(1, min(32, len(hosts)))
     total = len(sites)
     done = 0
     with cf.ThreadPoolExecutor(max_workers=workers) as executor:
-        for chunk in executor.map(run_host, hosts):
-            for index, result in chunk:
+        # 用 as_completed 而不是 map：map 按提交顺序返回结果，
+        # 一个慢域名（比如等 10 秒超时）会挡住它后面所有已完成的结果，
+        # 进度输出会长时间不动。as_completed 是「谁先完成谁先出」。
+        futures = {executor.submit(run_host, idx): idx for idx in hosts}
+        for fut in cf.as_completed(futures):
+            for index, result in fut.result():
                 results[index] = result
                 done += 1
                 tag = result.status
