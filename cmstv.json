@@ -1,8 +1,8 @@
 {
   "name": "tvbox-jk 聚合源",
   "format": "cmstv/1",
-  "updated": "2026-12-01 12:20 UTC+8",
-  "count": 185,
+  "updated": "2026-12-01 13:23 UTC+8",
+  "count": 182,
   "note": "由 manifests/sources.json 聚合外部仓库得来，未验活；每个源保留 source 字段可追溯",
   "sources_ok": 22,
   "sources_failed": 0,
@@ -28,14 +28,14 @@
       "source": "fenghao0/tvbox"
     },
     {
-      "name": "AV-souav资源",
-      "api": "https://api.souavzy.vip/api.php/provide/vod",
+      "name": "hsckzy.xyz",
+      "api": "https://hsckzy.xyz/api.php/provide/vod",
       "adult": true,
       "source": "fenghao0/tvbox"
     },
     {
-      "name": "hsckzy.xyz",
-      "api": "https://hsckzy.xyz/api.php/provide/vod",
+      "name": "AV-souav资源",
+      "api": "https://api.souavzy.vip/api.php/provide/vod",
       "adult": true,
       "source": "fenghao0/tvbox"
     },
@@ -44,12 +44,6 @@
       "api": "https://jkunzyapi.com/api.php/provide/vod/?ac=list",
       "adult": true,
       "source": "qist/tvbox"
-    },
-    {
-      "name": "vnzyz.com",
-      "api": "https://vnzyz.com/api.php/provide/vod",
-      "adult": true,
-      "source": "fenghao0/tvbox"
     },
     {
       "name": "大奶子 | 采集",
@@ -80,12 +74,6 @@
       "api": "http://www.jingpinx.com/api.php/provide/vod/?ac=list",
       "adult": true,
       "source": "qist/tvbox"
-    },
-    {
-      "name": "AV-老色逼资源",
-      "api": "https://apilsbzy1.com/api.php/provide/vod",
-      "adult": true,
-      "source": "fenghao0/tvbox"
     },
     {
       "name": "艾旦 | 采集",
@@ -166,14 +154,14 @@
       "source": "qist/tvbox"
     },
     {
-      "name": "黄色资源啊啊",
-      "api": "https://hsckzy888.com/api.php/provide/vod",
+      "name": "大地资源网络",
+      "api": "https://dadiapi.com/api.php/provide/vod",
       "adult": true,
       "source": "fenghao0/tvbox"
     },
     {
-      "name": "大地资源网络",
-      "api": "https://dadiapi.com/api.php/provide/vod",
+      "name": "黄色资源啊啊",
+      "api": "https://hsckzy888.com/api.php/provide/vod",
       "adult": true,
       "source": "fenghao0/tvbox"
     },
@@ -508,14 +496,14 @@
       "source": "fenghao0/tvbox"
     },
     {
-      "name": "thzy1.me",
-      "api": "https://thzy1.me/api.php/provide/vod",
+      "name": "dxawi·IK",
+      "api": "https://ikunzyapi.com/api.php/provide/vod/from/ikm3u8/",
       "adult": false,
       "source": "fenghao0/tvbox"
     },
     {
-      "name": "dxawi·IK",
-      "api": "https://ikunzyapi.com/api.php/provide/vod/from/ikm3u8/",
+      "name": "thzy1.me",
+      "api": "https://thzy1.me/api.php/provide/vod",
       "adult": false,
       "source": "fenghao0/tvbox"
     },
@@ -1072,32 +1060,14 @@
       "source": "qist/tvbox"
     },
     {
-      "name": "百度资源",
-      "api": "https://api.apibdzy.com/api.php/provide/vod",
-      "adult": false,
-      "source": "fenghao0/tvbox"
-    },
-    {
-      "name": "最大点播",
-      "api": "https://zuidazy.me/api.php/provide/vod",
-      "adult": false,
-      "source": "fenghao0/tvbox"
-    },
-    {
       "name": "魔都动漫",
       "api": "https://caiji.moduapi.cc/api.php/provide/vod",
       "adult": false,
       "source": "fenghao0/tvbox"
     },
     {
-      "name": "丫丫资源",
-      "api": "https://cj.yayazy.net/api.php/provide/vod",
-      "adult": false,
-      "source": "fenghao0/tvbox"
-    },
-    {
-      "name": "最大资源",
-      "api": "https://api.zuidapi.com/api.php/provide/vod",
+      "name": "最大点播",
+      "api": "https://zuidazy.me/api.php/provide/vod",
       "adult": false,
       "source": "fenghao0/tvbox"
     },
@@ -1110,6 +1080,18 @@
     {
       "name": "牛牛点播",
       "api": "https://api.niuniuzy.me/api.php/provide/vod",
+      "adult": false,
+      "source": "fenghao0/tvbox"
+    },
+    {
+      "name": "百度资源",
+      "api": "https://api.apibdzy.com/api.php/provide/vod",
+      "adult": false,
+      "source": "fenghao0/tvbox"
+    },
+    {
+      "name": "丫丫资源",
+      "api": "https://cj.yayazy.net/api.php/provide/vod",
       "adult": false,
       "source": "fenghao0/tvbox"
     },
