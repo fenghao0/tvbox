@@ -1,0 +1,342 @@
+# -*- coding: utf-8 -*-
+"""一轮完整跟踪：同步上游 → 验活 → 归档历史 → 生成产物。
+
+供 DSH 定时任务调用，也可手动运行。
+
+与 probe_sources.py 的分工：
+  - probe_sources.py  纯验活，单次调用只跑一轮
+  - run_track.py      编排：串起同步、验活、历史归档、日志
+
+用法：
+  python scripts/run_track.py              # 正常一轮
+  python scripts/run_track.py --no-sync    # 跳过上游同步（用现有 cmstv.json）
+"""
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+import time
+from datetime import datetime, timedelta, timezone
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+PY = sys.executable
+sys.path.insert(0, HERE)
+
+HISTORY_DIR = os.path.join(ROOT, "data", "history")
+STATUS = os.path.join(ROOT, "config", "status.json")
+RUN_LOG = os.path.join(ROOT, "data", "run-log.txt")
+KEEP_LOG_LINES = 500
+
+
+def now_text():
+    return datetime.now(timezone.utc).astimezone(
+        timezone(timedelta(hours=8))).strftime("%Y-%m-%d %H:%M:%S")
+
+
+def current_rotation_group():
+    """按小时决定本轮测哪一组（轮级轮换）。
+
+    07 点 -> A，12 点 -> B，18 点 -> A，23 点 -> B
+    这样 24 小时内两组各测 2 次，全量覆盖周期 12 小时。
+    设 ROTATE=0 或 ROTATE=all 可恢复全量验活。
+    """
+    mode = (os.environ.get("ROTATE") or "1").strip().lower()
+    if mode in ("0", "false", "off", "all", "no"):
+        return ""
+    hour = datetime.now().hour
+    # 7/18 -> A，12/23 -> B；其它小时按奇偶兜底（手动运行时）
+    if hour in (7, 18):
+        return "A"
+    if hour in (12, 23):
+        return "B"
+    return "A" if hour % 2 == 0 else "B"
+
+
+def run(script, *args, extra_env=None):
+    cmd = [PY, os.path.join(HERE, script), *args]
+    print("[运行] %s %s" % (script, " ".join(args)), flush=True)
+    env = dict(os.environ)
+    env["PYTHONIOENCODING"] = "utf-8"
+    env["PYTHONUNBUFFERED"] = "1"
+    if extra_env:
+        env.update(extra_env)
+    started = time.monotonic()
+    # 子进程硬超时：refresh 最容易卡，给 300s；其余 600s
+    limit = 300 if script == "refresh_sources.py" else 600
+    try:
+        result = subprocess.run(cmd, cwd=ROOT, env=env,
+                                capture_output=True, text=True,
+                                encoding="utf-8", errors="replace",
+                                timeout=limit)
+    except subprocess.TimeoutExpired:
+        print("[超时] %s 超过 %ds，强制跳过" % (script, limit), file=sys.stderr)
+        return 124, ""
+    tail = (result.stdout or "").strip().splitlines()
+    for line in tail[-8:]:
+        print("  " + line, flush=True)
+    print("  (用时 %.1fs)" % (time.monotonic() - started), flush=True)
+    if result.returncode != 0:
+        print((result.stderr or "")[-800:], file=sys.stderr)
+    return result.returncode, result.stdout or ""
+
+
+def archive_history():
+    """归档本轮 status：按天聚合（30 天）+ 最近 12 份轮次快照。"""
+    if not os.path.exists(STATUS):
+        return None
+    try:
+        with open(STATUS, encoding="utf-8") as f:
+            data = json.load(f)
+    except (OSError, ValueError):
+        return None
+
+    # 按天聚合：这才是趋势分析的依据（旧版只留 5 份 = 30 小时历史）
+    try:
+        import history as H
+        daily_path, n_days = H.update_daily(ROOT, data)
+        H.prune_snapshots(ROOT)
+    except Exception as error:  # noqa: BLE001 - 归档失败不该让本轮作废
+        print("[警告] 按天归档失败：%s" % error)
+        daily_path, n_days = None, 0
+
+    os.makedirs(HISTORY_DIR, exist_ok=True)
+    stamp = str(data.get("generated_at_text") or now_text()).replace(":", "").replace(" ", "-")
+    target = os.path.join(HISTORY_DIR, "status-%s.json" % stamp)
+    shutil.copy2(STATUS, target)
+    if daily_path:
+        print("[归档] daily.json 已覆盖 %d 天；本轮快照 %s" % (
+            n_days, os.path.relpath(target, ROOT)))
+    return target
+
+
+def detect_anomalies(status):
+    """异常检测（P0）：与上一轮相比，找出需要人看一眼的问题。
+
+    返回告警列表（字符串），空列表表示一切正常。
+    """
+    alerts = []
+    now_ok = status.get("ok", 0)
+    total = status.get("total") or 1
+
+    # 1) 与上一份 status 快照比可用数骤降
+    prev_path = os.path.join(ROOT, "data", "history")
+    if os.path.isdir(prev_path):
+        snaps = sorted(f for f in os.listdir(prev_path)
+                       if f.startswith("status-") and f.endswith(".json"))
+        if len(snaps) >= 2:
+            try:
+                with open(os.path.join(prev_path, snaps[-2]), encoding="utf-8-sig") as f:
+                    prev = json.load(f)
+                prev_ok = prev.get("ok", 0)
+                if prev_ok and now_ok < prev_ok * 0.85:
+                    alerts.append("可用数骤降：%d -> %d（上一轮 %s）" % (
+                        prev_ok, now_ok, prev.get("generated_at_text", "")))
+            except (OSError, ValueError):
+                pass
+
+    # 2) 可用率过低
+    rate = now_ok / total if total else 0
+    if rate < 0.5:
+        alerts.append("可用率仅 %.1f%%，低于 50%% 警戒线" % (rate * 100))
+
+    # 3) 失败集中在同一层（说明是网络问题而不是源站问题）
+    layers = status.get("failure_layers") or {}
+    failed = sum(layers.values())
+    if failed >= 20 and layers:
+        top_layer, top_n = max(layers.items(), key=lambda kv: kv[1])
+        if top_n / failed >= 0.7:
+            alerts.append("失败高度集中在 %s 层（%d/%d），疑似本机网络问题而非源站失效"
+                          % (top_layer, top_n, failed))
+
+    return alerts
+
+
+def append_log(line):
+    os.makedirs(os.path.dirname(RUN_LOG), exist_ok=True)
+    lines = []
+    if os.path.exists(RUN_LOG):
+        with open(RUN_LOG, encoding="utf-8") as f:
+            lines = f.read().splitlines()
+    lines.append(line)
+    # 保留表头两行 + 最近 N 条
+    header = lines[:2] if lines and lines[0].startswith("#") else []
+    body = [x for x in lines if x not in header]
+    body = body[-KEEP_LOG_LINES:]
+    with open(RUN_LOG, "w", encoding="utf-8", newline="\n") as f:
+        f.write("\n".join(header + body) + "\n")
+
+
+def main():
+    started = now_text()
+    print("=" * 56)
+    print("tvbox-jk 跟踪　%s" % started)
+    print("=" * 56)
+
+    sync_ok = "skipped"
+    if "--no-sync" not in sys.argv:
+        # 1) 刷新来源清单：剔除陈旧文件 + 自动发现同仓库新文件
+        #    用户要求「每次跟踪时关注新文件再判断」，所以放在聚合之前。
+        code, _ = run("refresh_sources.py")
+        refresh_ok = "ok" if code == 0 else "fail"
+        if code != 0:
+            print("[警告] 来源刷新失败，沿用现有清单")
+        # 2) 聚合外部仓库
+        code, _ = run("aggregate_sources.py")
+        sync_ok = "ok" if code == 0 else "fail"
+        if code != 0:
+            print("[警告] 聚合失败，继续用现有清单验活")
+        sync_ok = "%s/ref=%s" % (sync_ok, refresh_ok)
+
+    # 轮换：按当前轮次决定测 A 组还是 B 组
+    group = current_rotation_group()
+    if group:
+        print("[轮换] 本轮 %s 组（%s）" % (group, "全量" if not group else "半量"),
+              flush=True)
+    code, _ = run("probe_sources.py",
+                  extra_env={"ROTATE_GROUP": group} if group else None)
+    if code != 0:
+        append_log("%s\t失败\t上游同步=%s" % (started, sync_ok))
+        print("[失败] 验活未完成，本轮作废", file=sys.stderr)
+        return 1
+
+    snap = archive_history()
+    with open(STATUS, encoding="utf-8") as f:
+        status = json.load(f)
+
+    # P3：双网络对照（若境外结果存在则合并，否则跳过不影响主流程）
+    dual_ok = "skipped"
+    if "--no-dual" not in sys.argv:
+        code, _ = run("dual_network.py")
+        dual_ok = "ok" if code == 0 else "fail"
+
+    # 播放验证：已停用（2026-12-01）
+    # 原因：urllib 探测成功率过低（10 个源仅 1 个通过），且 403/断连多为
+    # 探测端限制而非源真失效；Referer 重试无效；无头浏览器方案需更高权限，
+    # 不适合放进定时任务。保留 check_playback.py 供手动诊断使用。
+    playback_dev = "disabled"
+
+    # spider 跟踪（.py spider，用 MisaTV 运行时）：已停用（2026-12-01）
+    # 全量实测：49 个 .py spider 中只有 11 个能运行、4 个播放地址可达（8%），
+    # 而单次耗时 218 秒（比主流程还长）。收益不足以放进每日流程。
+    # 需要时手动跑：python scripts/run_spider_track.py
+    # 保留 scan_spiders.py / sample_py_spiders.py / playback_via_spider.py 作诊断工具。
+    spider_result = "disabled"
+    line = "%s\t实测 %d/%d (%.1f%%)\t兜底 %d\t合计 %d\t分层 %s\t上游=%s" % (
+        started, status["ok"], status["total"],
+        (status["ok"] / status["total"] * 100) if status["total"] else 0,
+        status.get("grace_kept", 0), status.get("effective", status["ok"]),
+        "/".join("%s%d" % (k, v) for k, v in (status.get("failure_layers") or {}).items()) or "-",
+        sync_ok)
+    append_log(line)
+    print()
+    print("[完成] %s" % line)
+    if snap:
+        print("[归档] %s" % os.path.relpath(snap, ROOT))
+
+    # 推送：只要验活成功就推（即使部分源不可用，产物本身是有效的）
+    if "--no-push" in sys.argv:
+        print("[跳过] 按参数要求不推送")
+        return 0
+    push_code, push_out = run("push_to_github.py")
+    if push_code != 0:
+        append_log("%s\t推送失败" % started)
+        print("[警告] 产物已生成但推送失败，下轮会自动重试", file=sys.stderr)
+        return 2
+
+    # P0：推送后检查对外接口是否真的更新了。
+    # 本地产物对 ≠ 用户拿到对（CDN 缓存会让两者脱节）。
+    ep_code, _ = run("check_endpoints.py")
+    endpoint_ok = "ok" if ep_code == 0 else "fail"
+
+    # P0：异常告警汇总（供定时任务摘要使用）
+    alerts = detect_anomalies(status)
+    ep_summary = ""
+    ep_path = os.path.join(ROOT, "config", "endpoint-health.json")
+    if os.path.exists(ep_path):
+        try:
+            with open(ep_path, encoding="utf-8") as f:
+                ep = json.load(f)
+            ep_summary = ep.get("summary", "")
+            if not ep.get("healthy"):
+                alerts.append("接口不一致：%s" % ep_summary)
+        except (OSError, ValueError):
+            pass
+
+    # 播放验证已停用，摘要里不再展示
+    playback_summary = ""
+
+    # spider 跟踪已停用（2026-12-01），摘要里不再展示
+
+    print()
+    if alerts:
+        print("=" * 56)
+        print("⚠ 异常提示：")
+        for a in alerts:
+            print("   - %s" % a)
+        print("=" * 56)
+        append_log("%s\t告警\t%s" % (started, "；".join(alerts)))
+    else:
+        print("[健康] 无异常（接口 %s）" % (ep_summary or "未检查"))
+
+    # 供定时任务摘要读取的汇总文件
+    summary_path = os.path.join(ROOT, "config", "latest-summary.json")
+
+    # 上游来源统计：从清单与实际聚合结果生成，避免摘要里手工维护
+    upstream = []
+    try:
+        with open(os.path.join(ROOT, "manifests", "sources.json"), encoding="utf-8-sig") as f:
+            manifest = json.load(f)
+        with open(os.path.join(ROOT, "cmstv.json"), encoding="utf-8-sig") as f:
+            cm = json.load(f)
+        files_by_repo = {}
+        for s in manifest.get("sources") or []:
+            files_by_repo[s["repo"]] = files_by_repo.get(s["repo"], 0) + 1
+        sites_by_repo = {}
+        for s in cm.get("sites") or []:
+            r = s.get("source") or "未知"
+            sites_by_repo[r] = sites_by_repo.get(r, 0) + 1
+        for repo, n in sorted(sites_by_repo.items(), key=lambda kv: -kv[1]):
+            upstream.append({
+                "repo": repo,
+                "files": files_by_repo.get(repo, 0),
+                "sites": n,
+            })
+        retired_repos = sorted({s["repo"] for s in manifest.get("retired") or []})
+    except (OSError, ValueError):
+        retired_repos = []
+
+    try:
+        with open(summary_path, "w", encoding="utf-8", newline="\n") as f:
+            json.dump({
+                "at": status.get("generated_at_text"),
+                "ok": status["ok"],
+                "total": status["total"],
+                "rate": round(status["ok"] / status["total"] * 100, 1) if status["total"] else 0,
+                "grace": status.get("grace_kept", 0),
+                "layers": status.get("failure_layers", {}),
+                "quality": status.get("quality", {}),
+                "alerts": alerts,
+                "endpoint": ep_summary,
+                "endpoint_ok": ep_code == 0,
+                "playback": playback_summary,
+                "spider_result": spider_result,
+                "upstream": upstream,
+                "upstream_retired": retired_repos,
+                "raw_url": "https://raw.githubusercontent.com/%s/main/config/tvbox-ok.json"
+                           % os.environ.get("TARGET_REPO", "fenghao0/tvbox"),
+                "cdn_url": "https://cdn.jsdelivr.net/gh/%s@main/config/tvbox-ok.json"
+                           % os.environ.get("TARGET_REPO", "fenghao0/tvbox"),
+            }, f, ensure_ascii=False, indent=1)
+            f.write("\n")
+    except OSError as error:
+        print("[警告] 写汇总失败：%s" % error)
+
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
