@@ -111,9 +111,7 @@
       "quickSearch": 1,
       "filterable": 1,
       "ext": "",
-      "group": "采集源",
-      "orientation": "横屏",
-      "resolution": "1080x608"
+      "group": "采集源"
     },
     {
       "key": "c011",
@@ -2170,9 +2168,7 @@
       "quickSearch": 1,
       "filterable": 1,
       "ext": "",
-      "group": "采集源",
-      "orientation": "竖屏",
-      "resolution": "1280x2276"
+      "group": "采集源"
     },
     {
       "key": "c198",
@@ -2249,9 +2245,7 @@
       "quickSearch": 1,
       "filterable": 1,
       "ext": "",
-      "group": "采集源",
-      "orientation": "横屏",
-      "resolution": "1280x720"
+      "group": "采集源"
     },
     {
       "key": "c205",
@@ -2328,7 +2322,9 @@
       "quickSearch": 1,
       "filterable": 1,
       "ext": "",
-      "group": "采集源"
+      "group": "采集源",
+      "orientation": "横屏",
+      "resolution": "1280x720"
     },
     {
       "key": "c212",
@@ -2339,7 +2335,9 @@
       "quickSearch": 1,
       "filterable": 1,
       "ext": "",
-      "group": "采集源"
+      "group": "采集源",
+      "orientation": "横屏",
+      "resolution": "1280x720"
     },
     {
       "key": "c213",
@@ -2350,9 +2348,7 @@
       "quickSearch": 1,
       "filterable": 1,
       "ext": "",
-      "group": "采集源",
-      "orientation": "横屏",
-      "resolution": "1280x720"
+      "group": "采集源"
     },
     {
       "key": "c214",
@@ -2387,7 +2383,7 @@
       "ext": "",
       "group": "采集源",
       "orientation": "竖屏",
-      "resolution": "708x1280"
+      "resolution": "720x1280"
     },
     {
       "key": "c217",
@@ -2422,7 +2418,9 @@
       "quickSearch": 1,
       "filterable": 1,
       "ext": "",
-      "group": "采集源"
+      "group": "采集源",
+      "orientation": "横屏",
+      "resolution": "1280x720"
     },
     {
       "key": "c220",
@@ -2433,7 +2431,9 @@
       "quickSearch": 1,
       "filterable": 1,
       "ext": "",
-      "group": "采集源"
+      "group": "采集源",
+      "orientation": "横屏",
+      "resolution": "1920x1080"
     },
     {
       "key": "c221",
@@ -2455,7 +2455,9 @@
       "quickSearch": 1,
       "filterable": 1,
       "ext": "",
-      "group": "采集源"
+      "group": "采集源",
+      "orientation": "横屏",
+      "resolution": "720x406"
     },
     {
       "key": "c223",
@@ -2466,7 +2468,9 @@
       "quickSearch": 1,
       "filterable": 1,
       "ext": "",
-      "group": "采集源"
+      "group": "采集源",
+      "orientation": "横屏",
+      "resolution": "1280x720"
     },
     {
       "key": "c224",
@@ -2567,7 +2571,9 @@
       "quickSearch": 1,
       "filterable": 1,
       "ext": "",
-      "group": "采集源"
+      "group": "采集源",
+      "orientation": "横屏",
+      "resolution": "1280x720"
     },
     {
       "key": "c233",
@@ -2578,9 +2584,7 @@
       "quickSearch": 1,
       "filterable": 1,
       "ext": "",
-      "group": "采集源",
-      "orientation": "横屏",
-      "resolution": "1280x720"
+      "group": "采集源"
     },
     {
       "key": "c234",
@@ -2591,7 +2595,9 @@
       "quickSearch": 1,
       "filterable": 1,
       "ext": "",
-      "group": "采集源"
+      "group": "采集源",
+      "orientation": "横屏",
+      "resolution": "1280x720"
     },
     {
       "key": "c235",
@@ -2613,9 +2619,7 @@
       "quickSearch": 1,
       "filterable": 1,
       "ext": "",
-      "group": "采集源",
-      "orientation": "竖屏",
-      "resolution": "1280x2276"
+      "group": "采集源"
     },
     {
       "key": "c237",
@@ -2650,7 +2654,9 @@
       "quickSearch": 1,
       "filterable": 1,
       "ext": "",
-      "group": "采集源"
+      "group": "采集源",
+      "orientation": "横屏",
+      "resolution": "720x406"
     },
     {
       "key": "c240",
@@ -2672,9 +2678,7 @@
       "quickSearch": 1,
       "filterable": 1,
       "ext": "",
-      "group": "采集源",
-      "orientation": "横屏",
-      "resolution": "1280x720"
+      "group": "采集源"
     },
     {
       "key": "c242",
@@ -2685,9 +2689,7 @@
       "quickSearch": 1,
       "filterable": 1,
       "ext": "",
-      "group": "采集源",
-      "orientation": "横屏",
-      "resolution": "720x406"
+      "group": "采集源"
     }
   ],
   "lives": [],
