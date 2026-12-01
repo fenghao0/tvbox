@@ -154,6 +154,35 @@ def fetch_remote_sha(token, path):
         return None
 
 
+def fetch_remote_shas(token):
+    """一次拿到远端整棵目录树的 blob sha，返回 {路径: sha}。
+
+    优化点：原先每个文件调一次 Contents API（19 个文件 = 19 次 GET，
+    且每次都把文件内容整份传回来）。改用 Trees API 一次拿全，
+    sha 口径与 Contents API 一致（都是 git blob sha），可安全替换。
+
+    失败时返回 None，调用方退回到逐文件查询的老路���。
+    """
+    url = "%s/repos/%s/git/trees/%s?recursive=1" % (API, REPO, BRANCH)
+    try:
+        _, data = request(url, token)
+    except urllib.error.HTTPError as error:
+        if error.code in (401, 403):
+            raise
+        return None
+    except Exception:  # noqa: BLE001
+        return None
+    if not isinstance(data, dict):
+        return None
+    out = {}
+    for node in data.get("tree") or []:
+        if node.get("type") == "blob" and node.get("path"):
+            out[node["path"]] = node.get("sha")
+    if not out:
+        return None
+    return out
+
+
 def verify_credentials(token):
     """推送前先验一次 token，避免 6 个文件各自撞同一个 401。"""
     try:
@@ -234,6 +263,20 @@ def main():
 
     failed = 0
     unchanged = 0
+
+    # 一次拿到远端所有文件的 sha，避免逐文件查询
+    remote_shas = None
+    try:
+        remote_shas = fetch_remote_shas(token)
+        if remote_shas:
+            print("[远端] 目录树已获取，%d 个文件" % len(remote_shas))
+        else:
+            print("[远端] 目录树获取失败，退回逐文件查询")
+    except urllib.error.HTTPError as error:
+        if error.code in (401, 403):
+            print("[失败] 目录树请求被拒 HTTP %s" % error.code, file=sys.stderr)
+            return 3
+
     for rel, full in todo:
         with open(full, "rb") as f:
             content = f.read()
@@ -241,7 +284,10 @@ def main():
         # 仓库历史被噪音淹没，也浪费 API 配额。
         # data/run-log.txt 与 status.json 每轮必变，跳过比较没有意义。
         if rel not in ("data/run-log.txt", "config/status.json"):
-            remote = fetch_remote_sha(token, rel)
+            if remote_shas is not None:
+                remote = remote_shas.get(rel)
+            else:
+                remote = fetch_remote_sha(token, rel)
             if remote and remote == blob_sha(content):
                 print("[跳过] %-28s 内容未变" % rel)
                 unchanged += 1
