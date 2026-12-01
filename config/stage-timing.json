@@ -1,0 +1,27 @@
+{
+ "rounds": [
+  {
+   "at": "2026-12-01 22:40:45",
+   "total_sec": 151.0,
+   "stages": [
+    {
+     "stage": "probe_sources",
+     "started_at": "2026-12-01 22:38:14",
+     "elapsed_sec": 150.9,
+     "rc": 0,
+     "timed_out": false
+    },
+    {
+     "stage": "dual_network",
+     "started_at": "2026-12-01 22:40:45",
+     "elapsed_sec": 0.1,
+     "rc": 0,
+     "timed_out": false
+    }
+   ],
+   "ok": 174,
+   "total": 242
+  }
+ ],
+ "updated_at": "2026-12-01 22:40:45"
+}
