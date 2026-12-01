@@ -1,0 +1,47 @@
+{
+  "generated_at": "2026-12-01 11:38 UTC+8",
+  "repos": [
+    {
+      "repo": "niubihu1/tvbox",
+      "path": "自用仓库.txt",
+      "url": "https://raw.githubusercontent.com/niubihu1/tvbox/main/%E8%87%AA%E7%94%A8%E4%BB%93%E5%BA%93.txt",
+      "count": 22
+    },
+    {
+      "repo": "niubihu1/tvbox",
+      "path": "tv8.json",
+      "url": "https://raw.githubusercontent.com/niubihu1/tvbox/main/tv8.json",
+      "count": 16
+    },
+    {
+      "repo": "noimank/tvbox",
+      "path": "tvboxmuti.json",
+      "url": "https://raw.githubusercontent.com/noimank/tvbox/main/tvboxmuti.json",
+      "count": 15
+    },
+    {
+      "repo": "Lightconer/tvbox-ysc-config",
+      "path": "output/tinghao.json",
+      "url": "https://raw.githubusercontent.com/Lightconer/tvbox-ysc-config/main/output/tinghao.json",
+      "count": 32
+    },
+    {
+      "repo": "Lightconer/tvbox-ysc-config",
+      "path": "output/shiguang.json",
+      "url": "https://raw.githubusercontent.com/Lightconer/tvbox-ysc-config/main/output/shiguang.json",
+      "count": 54
+    },
+    {
+      "repo": "mcp2016/TVBox",
+      "path": "urls.json",
+      "url": "https://raw.githubusercontent.com/mcp2016/TVBox/main/urls.json",
+      "count": 4
+    },
+    {
+      "repo": "Lightconer/tvbox-ysc-config",
+      "path": "output/多仓订阅.json",
+      "url": "https://raw.githubusercontent.com/Lightconer/tvbox-ysc-config/main/output/%E5%A4%9A%E4%BB%93%E8%AE%A2%E9%98%85.json",
+      "count": 9
+    }
+  ]
+}
