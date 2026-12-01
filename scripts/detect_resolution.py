@@ -193,6 +193,29 @@ def main():
     print("[完成] 累计 %d 个源，其中 %d 个有分辨率，竖屏 %d 个（%.0f%%）"
           % (len(all_entries), len(with_res), len(vertical), payload["vertical_ratio"] * 100))
     print("[输出] %s" % OUT)
+
+    # 精简版：只保留有分辨率的条目，供远程快速查阅（完整版已含错误信息，较冗长）
+    slim = {
+        "at": payload["at"],
+        "total": payload["total"],
+        "with_resolution": payload["with_resolution"],
+        "vertical": payload["vertical"],
+        "vertical_ratio": payload["vertical_ratio"],
+        "note": payload["note"],
+        "entries": [
+            {"api": r["api"], "name": r.get("name"),
+             "orientation": r.get("orientation", ""),
+             "resolution": ("%dx%d" % (r["max_w"], r["max_h"]))
+                           if r.get("max_w") and r.get("max_h") else "",
+             "declared_kbps": r.get("declared_kbps", 0)}
+            for r in all_entries if r.get("orientation")
+        ],
+    }
+    slim_out = os.path.join(ROOT, "config", "resolution-slim.json")
+    with open(slim_out, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(slim, f, ensure_ascii=False, indent=1)
+        f.write("\n")
+    print("[输出] %s（%d 个有分辨率的源）" % (slim_out, len(slim["entries"])))
     return 0
 
 
