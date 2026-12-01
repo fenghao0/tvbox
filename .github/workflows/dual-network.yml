@@ -12,8 +12,7 @@ name: 双网络对照（境外出口）
 
 on:
   schedule:
-    # 每天一次，北京时间 05:30（UTC 21:30）
-    # 北京 02:30：紧跟本机 01:00 的跟踪，读同一批产物
+    # 北京 02:30（UTC 18:30）：紧跟本机 01:00 的跟踪，读同一批产物
     - cron: '30 18 * * *'
   workflow_dispatch: {}
 
@@ -24,7 +23,7 @@ permissions:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60      # 接口层 + 播放层两个步骤，放宽到 60 分钟
     steps:
       - uses: actions/checkout@v4
 
@@ -41,7 +40,8 @@ jobs:
           sites = [{"name": s.get("name"), "api": s.get("api")}
                    for s in data.get("sites") or []
                    if s.get("type") == 1 and str(s.get("api", "")).lower().startswith("http")]
-          json.dump(sites, open("targets.json", "w"), ensure_ascii=False)
+          with open("targets.json", "w", encoding="utf-8") as f:
+              json.dump(sites, f, ensure_ascii=False)
           print("待测源数:", len(sites))
           PY
 
@@ -95,8 +95,132 @@ jobs:
           os.makedirs("config", exist_ok=True)
           json.dump({"at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
                      "total": len(results), "ok": ok, "results": results},
-                    open("config/offshore-status.json", "w"), ensure_ascii=False, indent=1)
+                    open("config/offshore-status.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
           print("境外出口可达 %d / %d" % (ok, len(results)))
+          PY
+
+      - name: 境外出口播放检测（轻量）
+        run: |
+          python - <<'PY'
+          # 轻量播放检测：详情 -> m3u8 -> 首个分片，只验内容格式，不连拉测速。
+          # 目的：补上「接口通但播不了」的盲区 —— 实测本地验活 181 个里，
+          # 播放可达只有约三分之一，接口层完全看不出来。
+          #
+          # 为什么不跑完整持续播放（--play）：
+          #   · Actions 没有播放器内核，只能验内容格式
+          #   · 连拉 12 秒 × 242 源 ≈ 48 分钟，超时且额度高
+          #   · 码率对境外出口参考价值有限
+          #
+          # 成本：每个源额外 2~3 个请求（详情 + m3u8 + 首片）
+          import concurrent.futures as cf
+          import json, re, ssl, urllib.error, urllib.parse, urllib.request
+
+          UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+                              "(KHTML, like Gecko) Chrome/120.0 Safari/537.36",
+                "Connection": "close"}
+          TIMEOUT = 12
+
+          def sniff(buf):
+              """按文件头判断内容类型。"""
+              if not buf:
+                  return "empty"
+              head = buf[:2048]
+              t = head.lstrip(b"\xef\xbb\xbf \r\n\t")
+              if t.startswith(b"#EXTM3U"):
+                  return "m3u8"
+              if len(buf) >= 12 and buf[4:8] == b"ftyp":
+                  return "mp4"
+              if buf[0] == 0x47:
+                  return "ts"
+              if buf[:3] == b"FLV":
+                  return "flv"
+              if buf[:3] == b"\xff\xd8\xff" or buf[:8] == b"\x89PNG\r\n\x1a\n":
+                  return "image"
+              low = t.lower()
+              if low.startswith((b"<!doctype", b"<html", b"<?xml", b"<head", b"<body")):
+                  return "html"
+              return "other"
+
+          def fetch(url, cap=262144):
+              req = urllib.request.Request(url, headers=UA)
+              with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+                  return r.read(cap), (r.headers.get("Content-Type") or "").lower()
+
+          def with_ac(api, **kw):
+              p = urllib.parse.urlsplit(api)
+              q = [(k, v) for k, v in urllib.parse.parse_qsl(p.query) if k.lower() != "ac"]
+              q.extend(kw.items())
+              return urllib.parse.urlunsplit((p.scheme, p.netloc, p.path,
+                                             urllib.parse.urlencode(q), ""))
+
+          def probe_play(site):
+              api = site["api"]
+              rec = {"api": api, "ok": False, "stage": "", "kind": "", "note": ""}
+              try:
+                  body, _ = fetch(with_ac(api, ac="list"), 2000000)
+                  data = json.loads(body.decode("utf-8", "replace").lstrip("\ufeff"))
+                  lst = data.get("list") or []
+                  if not lst:
+                      rec["stage"] = "list"; rec["note"] = "列表为空"
+                      return rec
+                  dbody, _ = fetch(with_ac(api, ac="detail", ids=lst[0].get("vod_id")), 2000000)
+                  det = json.loads(dbody.decode("utf-8", "replace").lstrip("\ufeff"))
+                  play = str((det.get("list") or [{}])[0].get("vod_play_url") or "")
+              except urllib.error.HTTPError as e:
+                  rec["stage"] = "list"; rec["note"] = "HTTP %s" % e.code
+                  return rec
+              except Exception as e:
+                  rec["stage"] = "list"; rec["note"] = type(e).__name__
+                  return rec
+              urls = re.findall(r"(https?://[^\s#$]+\.m3u8[^\s#$]*)", play)
+              if not urls:
+                  rec["stage"] = "detail"; rec["note"] = "无 m3u8"
+                  return rec
+              for m3u8 in urls[:3]:
+                  try:
+                      mbody, _ = fetch(m3u8, 65536)
+                  except Exception:
+                      continue
+                  if sniff(mbody) != "m3u8":
+                      continue
+                  text = mbody.decode("utf-8", "replace")
+                  segs = [l.strip() for l in text.splitlines()
+                          if l.strip() and not l.startswith("#")]
+                  if not segs:
+                      rec["stage"] = "segment"; rec["note"] = "无分片"
+                      continue
+                  base = m3u8.rsplit("/", 1)[0]
+                  seg = segs[0] if segs[0].startswith("http") else base + "/" + segs[0]
+                  try:
+                      sbody, sctype = fetch(seg, 2097152)
+                  except Exception:
+                      rec["stage"] = "segment"; rec["note"] = "分片取不到"
+                      continue
+                  skind = sniff(sbody)
+                  # 加密 TS：同步字节被打乱，靠 Content-Type + 体积判定
+                  if skind == "other" and sctype.startswith("video/") and len(sbody) >= 262144:
+                      skind = "ts-encrypted"
+                  if skind in ("ts", "mp4", "flv", "m3u8", "ts-encrypted"):
+                      rec.update({"ok": True, "stage": "ok", "kind": skind,
+                                  "segments": len(segs), "note": "三关全通"})
+                      return rec
+                  rec["stage"] = "segment"; rec["note"] = "分片非视频(%s)" % skind
+              return rec
+
+          sites = json.load(open("targets.json", encoding="utf-8"))
+          # 并发 5：超过会因源站限流产生假失效
+          with cf.ThreadPoolExecutor(max_workers=5) as ex:
+              results = list(ex.map(probe_play, sites))
+          ok = sum(1 for r in results if r["ok"])
+          from datetime import datetime, timezone
+          import os
+          os.makedirs("config", exist_ok=True)
+          json.dump({"at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                     "total": len(results), "ok": ok,
+                     "note": "境外出口播放链路检测：详情->m3u8->首片，内容过魔数校验；未做持续播放测速",
+                     "results": results},
+                    open("config/offshore-playback.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+          print("境外出口播放可达 %d / %d" % (ok, len(results)))
           PY
 
       - name: 提交对照结果
@@ -104,11 +228,11 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           mkdir -p config
-          git add config/offshore-status.json
+          git add config/offshore-status.json config/offshore-playback.json
           if git diff --cached --quiet; then
             echo "无变化"
             exit 0
           fi
-          git commit -m "chore: 更新境外出口对照结果"
+          git commit -m "chore: 更新境外出口对照与播放检测结果"
           git pull --rebase --autostash -X theirs origin main || true
           git push
