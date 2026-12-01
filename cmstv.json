@@ -1,7 +1,7 @@
 {
   "name": "tvbox-jk 聚合源",
   "format": "cmstv/1",
-  "updated": "2026-12-01 13:23 UTC+8",
+  "updated": "2026-12-01 18:03 UTC+8",
   "count": 182,
   "note": "由 manifests/sources.json 聚合外部仓库得来，未验活；每个源保留 source 字段可追溯",
   "sources_ok": 22,
@@ -490,14 +490,14 @@
       "source": "qist/tvbox"
     },
     {
-      "name": "无尽资源·api",
-      "api": "https://api.wujinapi.me/api.php/provide/vod",
+      "name": "dxawi·IK",
+      "api": "https://ikunzyapi.com/api.php/provide/vod/from/ikm3u8/",
       "adult": false,
       "source": "fenghao0/tvbox"
     },
     {
-      "name": "dxawi·IK",
-      "api": "https://ikunzyapi.com/api.php/provide/vod/from/ikm3u8/",
+      "name": "无尽资源·api",
+      "api": "https://api.wujinapi.me/api.php/provide/vod",
       "adult": false,
       "source": "fenghao0/tvbox"
     },
@@ -1072,14 +1072,14 @@
       "source": "fenghao0/tvbox"
     },
     {
-      "name": "闪电资源",
-      "api": "https://sdzyapi.com/api.php/provide/vod",
+      "name": "牛牛点播",
+      "api": "https://api.niuniuzy.me/api.php/provide/vod",
       "adult": false,
       "source": "fenghao0/tvbox"
     },
     {
-      "name": "牛牛点播",
-      "api": "https://api.niuniuzy.me/api.php/provide/vod",
+      "name": "闪电资源",
+      "api": "https://sdzyapi.com/api.php/provide/vod",
       "adult": false,
       "source": "fenghao0/tvbox"
     },
