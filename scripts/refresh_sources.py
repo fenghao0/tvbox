@@ -51,6 +51,14 @@ MAX_NEW_PER_REPO = int(os.environ.get("MAX_NEW_PER_REPO", "2"))
 # 每个仓库最多查多少个候选文件的 commit 时间（每次一个 API 请求，是主要耗时）
 MAX_CANDIDATES = int(os.environ.get("MAX_CANDIDATES", "12"))
 MIN_NEWER_DAYS = int(os.environ.get("MIN_NEWER_DAYS", "3"))
+# A2/C1：来源连续拉取失败达到该轮数后，自动从清单剔除。
+# 解决的问题：
+#   - 自建站来源（_url）没有提交时间，age 恒为 None，永远不会被 stale 剔除
+#   - 仓库改名/文件删除的来源，提交时间还停在旧日期，要等 90 天才被发现失效
+# 依据 manifests/fetch-failures.json（上一轮聚合时记录的失败清单）累计。
+FAIL_STREAK = int(os.environ.get("FAIL_STREAK", "3"))
+FAIL_HISTORY = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                            "..", "manifests", "fetch-fail-history.json")
 FETCH_TIMEOUT = 20
 
 UA = {"User-Agent": "tvbox-jk-refresh", "Accept": "application/vnd.github+json"}
@@ -243,6 +251,29 @@ def main():
 
     kept, removed, added = [], [], []
 
+    # ---- 0) 加载上一轮的拉取失败记录（A2/C1）----
+    # manifests/fetch-failures.json 由 aggregate_sources 写入，
+    # 这里累计每个来源的连续失败次数，达到 FAIL_STREAK 就剔除。
+    fail_hist = {}
+    fh_path = os.path.join(os.path.dirname(MANIFEST), "fetch-fail-history.json")
+    if os.path.exists(fh_path):
+        try:
+            with open(fh_path, encoding="utf-8-sig") as f:
+                fail_hist = json.load(f).get("streaks") or {}
+        except (OSError, ValueError):
+            fail_hist = {}
+    # 上一轮聚合报告的失败清单
+    last_failed = set()
+    ff_path = os.path.join(os.path.dirname(MANIFEST), "fetch-failures.json")
+    if os.path.exists(ff_path):
+        try:
+            with open(ff_path, encoding="utf-8-sig") as f:
+                last_failed = set(json.load(f).get("failed") or [])
+        except (OSError, ValueError):
+            last_failed = set()
+    if last_failed:
+        print("[刷新] 上一轮 %d 个来源拉取失败" % len(last_failed))
+
     # ---- 1) 剔除陈旧 ----
     # 并发查询所有来源文件的最后提交时间（串行约 92 秒，并发约 15 秒）
     refresh_workers = int(os.environ.get("REFRESH_WORKERS", "8"))
@@ -276,10 +307,29 @@ def main():
                             "reason": "stale>%dd" % STALE_DAYS})
             print("[剔除] %-34s %-24s %s（%d 天）" % (repo, path[:24], s["_last_commit"], age))
             continue
+
+        # A2/C1：连续拉取失败达阈值 -> 剔除。
+        # 自建站（_url）没有提交时间，stale 判定对它无效；
+        # 仓库改名/文件删除的来源，提交时间还停在旧日期，要等 90 天才被发现。
+        label = "%s/%s" % (repo, path)
+        if label in last_failed:
+            streak = int(fail_hist.get(label) or 0) + 1
+        else:
+            streak = 0
+        fail_hist[label] = streak
+        if streak >= FAIL_STREAK and not is_own:
+            removed.append({"repo": repo, "branch": branch, "path": path,
+                            "last_commit": s["_last_commit"], "age_days": age,
+                            "fail_streak": streak,
+                            "reason": "fetch-failed x%d" % streak})
+            print("[剔除] %-34s 连续拉取失败 %d 轮" % (repo, path[:24], streak))
+            continue
+
         kept.append(s)
-        print("[保留] %-34s %-24s %s（%s 天）" % (
+        print("[保留] %-34s %-24s %s（%s 天）%s" % (
             repo, path[:24], s["_last_commit"] or "未知",
-            age if age is not None else "?"))
+            age if age is not None else "?",
+            "  拉取失败 %d 轮" % streak if streak else ""))
 
     # ---- 2) 自动发现新文件 ----
     tracked = {(s["repo"], s["path"]) for s in kept}
@@ -377,6 +427,13 @@ def main():
         json.dump(manifest, f, ensure_ascii=False, indent=2)
         f.write("\n")
     os.replace(tmp, MANIFEST)
+
+    # 保存拉取失败计数，供下一轮累计
+    with open(fh_path, "w", encoding="utf-8", newline="\n") as f:
+        json.dump({"streaks": fail_hist,
+                   "updated_at": now.strftime("%Y-%m-%d %H:%M UTC")},
+                  f, ensure_ascii=False, indent=1)
+        f.write("\n")
 
     # ---- 4) 审计日志 ----
     log = {"runs": []}
