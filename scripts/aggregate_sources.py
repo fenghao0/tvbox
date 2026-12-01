@@ -195,6 +195,7 @@ def main():
     multi_repos = []
     spider_only = 0
     stats = {}
+    failed_labels = []    # 拉取/解析失败的来源，供 refresh_sources 判定是否长期失效
 
     # ---- 1) 并发下载所有来源的文本 ----
     # 原来逐个源串行下载（47 个来源 ≈ 100 秒）。这里只并发「下载」，
@@ -223,11 +224,13 @@ def main():
         used, text = fetched.get(label, ("", None))
         if text is None:
             print("[失败] %s" % label)
+            failed_labels.append(label)
             fail_src += 1
             continue
         data = load_json(text)
         if data is None:
             print("[跳过] %s（解析失败）" % label)
+            failed_labels.append(label)
             fail_src += 1
             continue
         sites, kind = extract_sites(data, entry["repo"], stats)
@@ -289,6 +292,18 @@ def main():
           % (len(sites), ok_src, fail_src, spider_only))
     print("[输出] %s" % OUT)
     print("[输出] %s（%d 个多仓地址）" % (multi_out, len(multi_repos)))
+
+    # 失败来源清单：供 refresh_sources 判断「连续拉取失败」并自动剔除。
+    # 不写这个文件的话，refresh 无法知道某个来源是「这轮临时失败」还是
+    # 「长期拉不到」，只能靠提交时间判断（对自建站无效）。
+    fail_out = os.path.join(ROOT, "manifests", "fetch-failures.json")
+    with open(fail_out, "w", encoding="utf-8", newline="\n") as f:
+        json.dump({"at": payload["updated"],
+                   "failed": sorted(failed_labels),
+                   "failed_count": len(failed_labels)},
+                  f, ensure_ascii=False, indent=1)
+        f.write("\n")
+    print("[输出] %s（%d 个失败来源）" % (fail_out, len(failed_labels)))
     return 0
 
 
