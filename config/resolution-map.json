@@ -1,5 +1,5 @@
 {
- "at": "2026-12-02 00:56:07",
+ "at": "2026-12-02 01:16:18",
  "total": 20,
  "with_resolution": 13,
  "vertical": 1,
@@ -71,17 +71,17 @@
    "name": "杏吧 - NSFW",
    "resolutions": [
     {
-     "w": 708,
+     "w": 720,
      "h": 1280,
-     "bandwidth": 3131000
+     "bandwidth": 2427000
     }
    ],
    "orientation": "竖屏",
-   "max_bandwidth": 3131000,
-   "m3u8": "https://v.xbduanju2026.com/20261201/gbdZdAAF/index.m3u8",
-   "max_w": 708,
+   "max_bandwidth": 2427000,
+   "m3u8": "https://2608.xbv2608.com/20261130/AzZ1LDQ0/index.m3u8",
+   "max_w": 720,
    "max_h": 1280,
-   "declared_kbps": 3131
+   "declared_kbps": 2427
   },
   {
    "api": "https://dadiapi.com/feifei",
@@ -147,8 +147,7 @@
    "resolutions": [],
    "orientation": "",
    "max_bandwidth": 0,
-   "m3u8": "https://v.lzcdn27.com/20261201/22993_4708647f/index.m3u8",
-   "error": "HTTPError: HTTP Error 404: Not Found"
+   "m3u8": "https://hn.bfvvs.com/play/ejRAmGve/index.m3u8"
   },
   {
    "api": "https://www.jingpinx.com/api.php/provide/vod/",
