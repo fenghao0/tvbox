@@ -30,6 +30,8 @@ HISTORY_DIR = os.path.join(ROOT, "data", "history")
 STATUS = os.path.join(ROOT, "config", "status.json")
 # 本轮各环节耗时（run() 追加，末尾写入 config/stage-timing.json）
 STAGE_TIMING = []
+# B2：可用数比上一轮跌幅超过该比例就跳过推送（避免把整体失效的产物推给用户）
+PUSH_DROP_LIMIT = float(os.environ.get("PUSH_DROP_LIMIT", "0.30"))
 RUN_LOG = os.path.join(ROOT, "data", "run-log.txt")
 KEEP_LOG_LINES = 500
 
@@ -261,6 +263,24 @@ def main():
     # 需要时手动跑：python scripts/run_spider_track.py
     # 保留 scan_spiders.py / sample_py_spiders.py / playback_via_spider.py 作诊断工具。
     spider_result = "disabled"
+
+    # 播放抽样检测（A3）：每天一轮，抽样若干源走完整播放链路
+    # （详情 -> m3u8 -> 首片，内容过魔数校验）。
+    # 抽样而非全量：全量 181 源 × 12 秒 ≈ 36 分钟，太慢。
+    # 结果单独写 config/playback-sample.json，不混进验活版。
+    playback_sample_summary = ""
+    if os.environ.get("PB_SAMPLE_N", "12") != "0":
+        run("playback_sample.py")
+        pb_path = os.path.join(ROOT, "config", "playback-sample.json")
+        if os.path.exists(pb_path):
+            try:
+                with open(pb_path, encoding="utf-8-sig") as f:
+                    pb = json.load(f)
+                playback_sample_summary = "抽样 %d，可播 %d，流畅 %d" % (
+                    pb.get("sampled", 0), pb.get("playable", 0),
+                    pb.get("smooth", 0))
+            except (OSError, ValueError):
+                pass
     line = "%s\t实测 %d/%d (%.1f%%)\t兜底 %d\t合计 %d\t分层 %s\t上游=%s" % (
         started, status["ok"], status["total"],
         (status["ok"] / status["total"] * 100) if status["total"] else 0,
@@ -278,11 +298,44 @@ def main():
         print("[跳过] 按参数要求不推送")
         record_timing(status)
         return 0
+
+    # B2：可用数骤降保护 —— 异常时告警但**不推送**，
+    # 避免把一份「整体失效」的产物推给用户（用户拿到的会是空配置）。
+    # 阈值：比上一轮跌超 30%（detect_anomalies 里 15% 只告警）。
+    prev_ok_count = 0
+    hist_dir = os.path.join(ROOT, "data", "history")
+    if os.path.isdir(hist_dir):
+        snaps = sorted(f for f in os.listdir(hist_dir)
+                       if f.startswith("status-") and f.endswith(".json"))
+        if snaps:
+            try:
+                with open(os.path.join(hist_dir, snaps[-1]), encoding="utf-8-sig") as f:
+                    prev_ok_count = json.load(f).get("ok", 0) or 0
+            except (OSError, ValueError):
+                prev_ok_count = 0
+
+    if status.get("ok", 0) > 0 and prev_ok_count:
+        drop = 1.0 - status["ok"] / prev_ok_count
+        if drop > PUSH_DROP_LIMIT:
+            print("[保护] 可用数从 %d 跌到 %d（-%.0f%%），超过阈值 %.0f%%，本轮不推送"
+                  % (prev_ok_count, status["ok"], drop * 100, PUSH_DROP_LIMIT * 100))
+            print("[保护] 产物已生成在本地，等下轮确认正常后会自动推送")
+            append_log("%s\t可用数骤降 %.0f%%，跳过推送" % (started, drop * 100))
+            record_timing(status)
+            return 0
+
     push_code, push_out = run("push_to_github.py")
     if push_code != 0:
         append_log("%s\t推送失败" % started)
         print("[警告] 产物已生成但推送失败，下轮会自动重试", file=sys.stderr)
         return 2
+
+    # 记录成功运行时刻，供 catchup.py 判断是否需要补跑（B3）
+    try:
+        import catchup
+        catchup.mark_success()
+    except Exception:  # noqa: BLE001
+        pass
 
     # P0：推送后检查对外接口是否真的更新了。
     # 本地产物对 ≠ 用户拿到对（CDN 缓存会让两者脱节）。
@@ -360,6 +413,7 @@ def main():
                 "endpoint": ep_summary,
                 "endpoint_ok": ep_code == 0,
                 "playback": playback_summary,
+                "playback_sample": playback_sample_summary,
                 "spider_result": spider_result,
                 "upstream": upstream,
                 "upstream_retired": retired_repos,
