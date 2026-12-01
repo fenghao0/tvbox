@@ -2,18 +2,30 @@
 """双网络对照（P3）：合并本机与境外两条链路的结果，给出可执行结论。
 
 输入：
-  config/status.json            本机 DSH 验活结果（每天 4 次）
-  config/offshore-status.json   GitHub Actions（美国机房）每日一次
+  config/status.json              本机 DSH 验活结果（每天 4 次）
+  config/offshore-status.json     GitHub Actions（美国机房）每日一次
+  config/offshore-playback.json   Actions 的境外播放检测（可选，有则合并）
+  config/playback-sample.json     本机播放抽样（可选，有则合并）
 
 输出：
-  config/dual-network.json      每个源的四方对照结论
-  LINKS.md 的「网络对照」段     由 probe_sources 读入后渲染
+  config/dual-network.json        每个源的四方对照结论
+  LINKS.md 的「网络对照」段        由 probe_sources 读入后渲染
 
-四种结论：
+接口层四种结论：
   both_ok       两边都通      -> 源健康，无需处理
   local_only    仅本机通      -> 源限境外，国内用户可用，无需处理
   offshore_only 仅境外通      -> 本机/国内被拦，这才值得考虑代理
   both_fail     两边都不通    -> 源站已死，建议剔除
+
+播放层（若两侧都有数据）额外给出：
+  play_both      两边都能播        -> 真正可用
+  play_local     仅本机能播        -> 境外受限，国内用户无影响
+  play_offshore  仅境外能播        -> 国内受限，值得考虑代理
+  play_none      两边都播不了      -> 源虽活但内容已失效，建议降权
+  play_unknown   缺一侧数据        -> 抽样未覆盖到，无法判断
+
+为什么要分层：实测「接口通」不等于「能播」。
+境外 242 个源里接口通 177 个，但三关全通只有 37 个 —— 接口层看不出这 140 个差异。
 """
 from __future__ import annotations
 
@@ -26,6 +38,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 STATUS = os.path.join(ROOT, "config", "status.json")
 OFFSHORE = os.path.join(ROOT, "config", "offshore-status.json")
+OFFSHORE_PLAY = os.path.join(ROOT, "config", "offshore-playback.json")
+LOCAL_PLAY = os.path.join(ROOT, "config", "playback-sample.json")
 OUT = os.path.join(ROOT, "config", "dual-network.json")
 
 
@@ -58,8 +72,32 @@ def main():
     for e in offshore.get("results") or []:
         off_map[norm(e["api"])] = e
 
+    # 播放层数据（可选）：境外全量播放检测 + 本机播放抽样
+    off_play_map = {}
+    if os.path.exists(OFFSHORE_PLAY):
+        try:
+            with open(OFFSHORE_PLAY, encoding="utf-8-sig") as f:
+                for e in json.load(f).get("results") or []:
+                    off_play_map[norm(e["api"])] = e
+        except (OSError, ValueError):
+            off_play_map = {}
+    loc_play_map = {}
+    if os.path.exists(LOCAL_PLAY):
+        try:
+            with open(LOCAL_PLAY, encoding="utf-8-sig") as f:
+                for e in json.load(f).get("results") or []:
+                    loc_play_map[norm(e["api"])] = e
+        except (OSError, ValueError):
+            loc_play_map = {}
+    have_play = bool(off_play_map)
+    if have_play:
+        print("[播放层] 境外播放数据 %d 条，本机抽样 %d 条"
+              % (len(off_play_map), len(loc_play_map)))
+
     rows = []
     tally = {"both_ok": 0, "local_only": 0, "offshore_only": 0, "both_fail": 0, "local_unknown": 0}
+    play_tally = {"play_both": 0, "play_local": 0, "play_offshore": 0,
+                  "play_none": 0, "play_unknown": 0}
     for key, le in local_map.items():
         oe = off_map.get(key)
         l_ok = bool(le.get("ok"))
@@ -76,6 +114,31 @@ def main():
             else:
                 verdict = "both_fail"
         tally[verdict] += 1
+
+        # 播放层判定
+        play_verdict = "play_unknown"
+        lp = loc_play_map.get(key)
+        op = off_play_map.get(key)
+        if have_play:
+            # 境外有全量数据，本机只有抽样 —— 本机没抽到的算「未知」而非「不能播」
+            l_play = bool(lp.get("ok")) if lp else None
+            o_play = bool(op.get("ok")) if op else None
+            if l_play is None and o_play is None:
+                play_verdict = "play_unknown"
+            elif l_play is None:
+                play_verdict = "play_unknown"      # 仅境外测了
+            elif o_play is None:
+                play_verdict = "play_unknown"      # 仅本机测了
+            elif l_play and o_play:
+                play_verdict = "play_both"
+            elif l_play:
+                play_verdict = "play_local"
+            elif o_play:
+                play_verdict = "play_offshore"
+            else:
+                play_verdict = "play_none"
+            play_tally[play_verdict] += 1
+
         rows.append({
             "name": le.get("name"),
             "api": le.get("api"),
@@ -84,6 +147,9 @@ def main():
             "offshore_ok": None if oe is None else bool(oe.get("ok")),
             "offshore_status": None if oe is None else oe.get("status"),
             "verdict": verdict,
+            "play_verdict": play_verdict,
+            "local_play": None if not lp else bool(lp.get("ok")),
+            "offshore_play": None if not op else bool(op.get("ok")),
         })
 
     payload = {
@@ -94,6 +160,18 @@ def main():
         "local_total": local.get("total"),
         "local_ok": local.get("ok"),
         "tally": tally,
+        # 播放层汇总（无播放数据时为空 dict）
+        "play_tally": play_tally if have_play else {},
+        "play_data": {
+            "offshore_at": (json.load(open(OFFSHORE_PLAY, encoding="utf-8-sig")).get("at")
+                            if os.path.exists(OFFSHORE_PLAY) else ""),
+            "offshore_total": len(off_play_map),
+            "offshore_ok": sum(1 for e in off_play_map.values() if e.get("ok")),
+            "local_sampled": len(loc_play_map),
+            "local_ok": sum(1 for e in loc_play_map.values() if e.get("ok")),
+            "note": "本机播放为抽样（每轮十几个源），未抽到的记为 play_unknown，"
+                    "不计入 play_none",
+        } if have_play else {},
         "sites": rows,
     }
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
@@ -102,6 +180,24 @@ def main():
         json.dump(payload, f, ensure_ascii=False, indent=1)
         f.write("\n")
     os.replace(tmp, OUT)
+
+    # 精简版：只保留判定结果，不带 name/status 等细节。
+    # 完整版 242 个源有 76KB，推到仓库会占用空间且大部分字段用不上。
+    slim = {
+        "generated_at": payload["generated_at"],
+        "offshore_at": payload["offshore_at"],
+        "tally": tally,
+        "play_tally": payload["play_tally"],
+        "play_data": payload["play_data"],
+        "sites": [{"api": r["api"], "verdict": r["verdict"],
+                   "play_verdict": r["play_verdict"]} for r in rows],
+    }
+    slim_out = os.path.join(ROOT, "config", "dual-network-slim.json")
+    tmp2 = slim_out + ".tmp"
+    with open(tmp2, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(slim, f, ensure_ascii=False, indent=1)
+        f.write("\n")
+    os.replace(tmp2, slim_out)
 
     print("[对照] 本机 %s/%s　境外 %s/%s" % (
         payload["local_ok"], payload["local_total"],
@@ -114,7 +210,24 @@ def main():
         for r in rows:
             if r["verdict"] == "offshore_only":
                 print("     %s" % r["api"])
+
+    if have_play:
+        pd = payload["play_data"]
+        print()
+        print("[播放层] 境外 %s/%s（全量）　本机抽样 %s/%s" % (
+            pd["offshore_ok"], pd["offshore_total"],
+            pd["local_ok"], pd["local_sampled"]))
+        for k, v in play_tally.items():
+            if v:
+                print("  %-15s %d" % (k, v))
+        if play_tally["play_offshore"]:
+            print("  ⚠ 仅境外能播 %d 个（国内受限，值得考虑代理）"
+                  % play_tally["play_offshore"])
+        if play_tally["play_none"]:
+            print("  ⚠ 两边都播不了 %d 个（源活着但内容失效，建议降权）"
+                  % play_tally["play_none"])
     print("[输出] %s" % OUT)
+    print("[输出] %s" % slim_out)
     return 0
 
 
