@@ -17,7 +17,8 @@ on:
   workflow_dispatch: {}
 
 permissions:
-  contents: read
+  # 需要写权限：本工作流要把境外对照结果提交回 config/offshore-status.json
+  contents: write
 
 jobs:
   probe:
