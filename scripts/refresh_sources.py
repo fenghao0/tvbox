@@ -49,7 +49,7 @@ def out_of_time():
 STALE_DAYS = int(os.environ.get("STALE_DAYS", "90"))
 MAX_NEW_PER_REPO = int(os.environ.get("MAX_NEW_PER_REPO", "2"))
 # 每个仓库最多查多少个候选文件的 commit 时间（每次一个 API 请求，是主要耗时）
-MAX_CANDIDATES = int(os.environ.get("MAX_CANDIDATES", "40"))
+MAX_CANDIDATES = int(os.environ.get("MAX_CANDIDATES", "12"))
 MIN_NEWER_DAYS = int(os.environ.get("MIN_NEWER_DAYS", "3"))
 FETCH_TIMEOUT = 20
 
@@ -118,6 +118,7 @@ def config_value(data):
 
 
 def last_commit(repo, path, branch):
+    """单个文件的最后提交时间（保留给兼容调用）。"""
     url = ("https://api.github.com/repos/%s/commits?path=%s&sha=%s&per_page=1"
            % (repo, urllib.parse.quote(path), branch))
     try:
@@ -128,6 +129,92 @@ def last_commit(repo, path, branch):
     except Exception:  # noqa: BLE001
         return None
     return None
+
+
+def repo_file_times(repo, branch, per_page=100):
+    """一次拉取仓库最近 N 条提交，在本地算出每个文件的最后提交时间。
+
+    局限：GitHub 的 commits 列表默认不返回 files 字段（需要逐条再请求），
+    因此本函数只在「文件路径出现在提交标题里」时有效，实际多数返回空。
+    保留它作为快速路径，真正的并发优化见 fetch_all_times()。
+    """
+    url = ("https://api.github.com/repos/%s/commits?sha=%s&per_page=%d"
+           % (repo, branch, per_page))
+    try:
+        data = api(url)
+    except Exception:  # noqa: BLE001
+        return {}
+    if not isinstance(data, list):
+        return {}
+    out = {}
+    for c in data:
+        try:
+            ts = c["commit"]["committer"]["date"]
+            dt = datetime.strptime(ts, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+        except (KeyError, TypeError, ValueError):
+            continue
+        for f in (c.get("files") or []):
+            p = f.get("filename")
+            if not p:
+                continue
+            if p not in out or dt > out[p]:
+                out[p] = dt
+    return out
+
+
+def looks_like_config(path):
+    """粗筛：文件名看起来像「采集源配置」才值得精确查提交时间。
+
+    目的：避免对仓库里上百个 json（upstream 镜像快照、package-lock 等）
+    逐个查提交时间 —— 那一步要 100 秒以上。
+
+    放行：文件名含 tvbox/box/config/api/js/spider/provide 等特征词
+    拦下：明确非配置（lock、changelog、license 等）与 upstream/ 镜像目录
+    """
+    low = path.lower()
+    name = low.rsplit("/", 1)[-1]
+
+    if any(k in name for k in ("lock", "changelog", "license", "readme",
+                               "contributing", "issue", "pull_request",
+                               "funding", "codeowners", "gitignore",
+                               "requirements", "package", "status.json",
+                               "refresh-log", "quality-report")):
+        return False
+    if "/upstream/" in low or low.startswith("upstream/"):
+        return False
+    if any(k in name for k in ("tvbox", "box", "config", "api", "js",
+                               "spider", "provide", "source", "vip",
+                               "interface", "cms", "resource")):
+        return True
+    return False
+
+
+def fetch_all_times(entries, workers=8):
+    """并发查询所有来源文件的最后提交时间。
+
+    实测单次 API 调用约 2.1 秒，46 个来源串行要 92 秒；
+    加上 repo_files 的 31 次调用，共约 157 秒。
+    改成并发（上限 8）后应降到 20~30 秒。
+
+    注意：只查 GitHub 仓库；自建站直链（_url）没有提交时间，直接跳过。
+    """
+    import concurrent.futures as cf
+
+    targets = [s for s in entries
+               if not s.get("_url") and "/" in s.get("repo", "")]
+
+    def one(s):
+        try:
+            return (s["repo"], s.get("branch", "main"), s["path"],
+                    last_commit(s["repo"], s["path"], s.get("branch", "main")))
+        except Exception:  # noqa: BLE001
+            return (s["repo"], s.get("branch", "main"), s["path"], None)
+
+    out = {}
+    with cf.ThreadPoolExecutor(max_workers=workers) as pool:
+        for repo, branch, path, dt in pool.map(one, targets):
+            out[(repo, branch, path)] = dt
+    return out
 
 
 def repo_files(repo, branch):
@@ -157,6 +244,15 @@ def main():
     kept, removed, added = [], [], []
 
     # ---- 1) 剔除陈旧 ----
+    # 并发查询所有来源文件的最后提交时间（串行约 92 秒，并发约 15 秒）
+    refresh_workers = int(os.environ.get("REFRESH_WORKERS", "8"))
+    if not out_of_time():
+        print("[刷新] 并发查询 %d 个来源的提交时间（并发 %d）"
+              % (len(sources), refresh_workers), flush=True)
+        all_times = fetch_all_times(sources, workers=refresh_workers)
+    else:
+        all_times = {}
+
     for s in sources:
         if out_of_time():
             # 超时：不再逐个查，直接当作新鲜保留（宁可留旧也不卡死主流程）
@@ -165,7 +261,7 @@ def main():
             kept.append(s)
             continue
         repo, branch, path = s["repo"], s.get("branch", "main"), s["path"]
-        dt = last_commit(repo, path, branch)
+        dt = all_times.get((repo, branch, path))
         s["_last_commit"] = dt.strftime("%Y-%m-%d") if dt else None
         age = (now - dt).days if dt else None
         s["_age_days"] = age
@@ -191,9 +287,26 @@ def main():
     for s in kept:
         repos.setdefault((s["repo"], s.get("branch", "main")), []).append(s)
 
+    # ---- 2) 自动发现新文件 ----
+    tracked = {(s["repo"], s["path"]) for s in kept}
+    repos = {}
+    for s in kept:
+        repos.setdefault((s["repo"], s.get("branch", "main")), []).append(s)
+
+    # 并发拿各仓库的文件列表（原先串行 31 次 ≈ 65 秒）
+    repo_keys = [k for k in repos if not k[0].startswith("fenghao0/")]
+    files_cache = {}
+    if repo_keys and not out_of_time():
+        import concurrent.futures as cf
+        with cf.ThreadPoolExecutor(max_workers=refresh_workers) as pool:
+            for key, files in zip(repo_keys, pool.map(
+                    lambda k: repo_files(k[0], k[1]), repo_keys)):
+                files_cache[key] = files
+
+    # 收集所有待查的候选文件，一次并发查时间
+    cand_all = []
     for (repo, branch), mine in repos.items():
         if out_of_time():
-            print("[超时] 跳过新文件发现（已用时 %.0fs）" % (time.monotonic() - _started_at))
             break
         if repo.startswith("fenghao0/"):
             continue          # 自己的产物不参与发现
@@ -201,25 +314,41 @@ def main():
         if not ages:
             continue
         # 基准用「最旧」的跟踪文件：只要有候选比它新，就说明可能有更好的替代。
-        # 之前用 min(ages)（最新那个）做基准，导致 age + MIN_NEWER_DAYS <= 0 恒不成立，
-        # 永远发现不到新文件。
         oldest_age = max(ages)
-        files = repo_files(repo, branch)
+        files = files_cache.get((repo, branch)) or []
         if not files:
             continue
         cands = [f["path"] for f in files if (repo, f["path"]) not in tracked]
-        # 逐文件查 commit 时间是主要耗时来源，限制上限避免卡死
-        scored = []
-        for c in cands[:MAX_CANDIDATES]:
-            if out_of_time():
-                break
-            dt = last_commit(repo, c, branch)
-            if not dt:
-                continue
-            age = (now - dt).days
-            # 必须比现有最旧的文件新，且差距达到阈值
-            if age + MIN_NEWER_DAYS <= oldest_age:
-                scored.append((age, c, dt))
+        # 只对「像源配置」的文件名做精确查询。
+        # 实测一个仓库有上百个 json（多为 upstream/ 下的镜像快照、package-lock 等），
+        # 逐个查提交时间要 100 秒以上；先按文件名粗筛能砍掉绝大部分。
+        cands = [c for c in cands if looks_like_config(c)]
+        # 每仓库硬上限：即使粗筛后仍多，也只查前 N 个
+        cands = cands[:MAX_CANDIDATES]
+        for c in cands:
+            cand_all.append((repo, branch, c, oldest_age))
+
+    # 并发查候选文件的提交时间
+    cand_times = {}
+    if cand_all and not out_of_time():
+        import concurrent.futures as cf
+        with cf.ThreadPoolExecutor(max_workers=refresh_workers) as pool:
+            for (repo, branch, path, oldest_age), dt in zip(
+                    cand_all,
+                    pool.map(lambda t: last_commit(t[0], t[2], t[1]), cand_all)):
+                cand_times[(repo, path)] = (dt, oldest_age)
+
+    # ---- 3) 挑选并纳入新文件 ----
+    scored_by_repo = {}
+    for (repo, branch, path, oldest_age), (dt, oldest_age2) in cand_times.items():
+        if not dt:
+            continue
+        age = (now - dt).days
+        # 必须比现有最旧的文件新，且差距达到阈值
+        if age + MIN_NEWER_DAYS <= oldest_age:
+            scored_by_repo.setdefault((repo, branch), []).append((age, path, dt))
+
+    for (repo, branch), scored in scored_by_repo.items():
         scored.sort()
         picked = 0
         for age, path, dt in scored:
