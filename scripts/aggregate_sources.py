@@ -13,6 +13,7 @@
 """
 from __future__ import annotations
 
+import concurrent.futures as cf
 import json
 import os
 import sys
@@ -195,17 +196,31 @@ def main():
     spider_only = 0
     stats = {}
 
-    for entry in entries:
+    # ---- 1) 并发下载所有来源的文本 ----
+    # 原来逐个源串行下载（47 个来源 ≈ 100 秒）。这里只并发「下载」，
+    # 解析与合并仍串行，避免顺序错乱。并发上限 8：
+    # 拉的是 GitHub raw / jsDelivr，不会触发源站限流。
+    download_workers = int(os.environ.get("AGG_WORKERS", "8"))
+
+    def download_one(entry):
         label = "%s/%s" % (entry["repo"], entry["path"])
-        text = None
-        used = ""
         for url in urls_for(entry):
             try:
-                text = fetch(url)
-                used = url
-                break
-            except Exception:  # noqa: BLE001 - 逐个源试
+                return label, url, fetch(url)
+            except Exception:  # noqa: BLE001 - 逐个地址试
                 continue
+        return label, "", None
+
+    print("[下载] %d 个来源，并发 %d" % (len(entries), download_workers), flush=True)
+    fetched = {}
+    with cf.ThreadPoolExecutor(max_workers=download_workers) as pool:
+        for label, used, text in pool.map(download_one, entries):
+            fetched[label] = (used, text)
+
+    # ---- 2) 串行解析与合并 ----
+    for entry in entries:
+        label = "%s/%s" % (entry["repo"], entry["path"])
+        used, text = fetched.get(label, ("", None))
         if text is None:
             print("[失败] %s" % label)
             fail_src += 1
