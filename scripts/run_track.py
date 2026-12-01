@@ -28,6 +28,8 @@ sys.path.insert(0, HERE)
 
 HISTORY_DIR = os.path.join(ROOT, "data", "history")
 STATUS = os.path.join(ROOT, "config", "status.json")
+# 本轮各环节耗时（run() 追加，末尾写入 config/stage-timing.json）
+STAGE_TIMING = []
 RUN_LOG = os.path.join(ROOT, "data", "run-log.txt")
 KEEP_LOG_LINES = 500
 
@@ -65,23 +67,57 @@ def run(script, *args, extra_env=None):
     if extra_env:
         env.update(extra_env)
     started = time.monotonic()
+    started_at = time.strftime("%Y-%m-%d %H:%M:%S")
     # 子进程硬超时：refresh 最容易卡，给 300s；其余 600s
     limit = 300 if script == "refresh_sources.py" else 600
+    rc, out, timed_out = 0, "", False
     try:
         result = subprocess.run(cmd, cwd=ROOT, env=env,
                                 capture_output=True, text=True,
                                 encoding="utf-8", errors="replace",
                                 timeout=limit)
+        rc, out = result.returncode, result.stdout or ""
     except subprocess.TimeoutExpired:
         print("[超时] %s 超过 %ds，强制跳过" % (script, limit), file=sys.stderr)
-        return 124, ""
-    tail = (result.stdout or "").strip().splitlines()
+        rc, timed_out = 124, True
+    elapsed = time.monotonic() - started
+    tail = (out).strip().splitlines()
     for line in tail[-8:]:
         print("  " + line, flush=True)
-    print("  (用时 %.1fs)" % (time.monotonic() - started), flush=True)
-    if result.returncode != 0:
+    print("  (用时 %.1fs)" % elapsed, flush=True)
+    if rc != 0 and not timed_out:
         print((result.stderr or "")[-800:], file=sys.stderr)
-    return result.returncode, result.stdout or ""
+
+    # 记录本环节耗时，供统计
+    STAGE_TIMING.append({
+        "stage": script.replace(".py", ""),
+        "started_at": started_at,
+        "elapsed_sec": round(elapsed, 1),
+        "rc": rc,
+        "timed_out": timed_out,
+    })
+    return rc, out
+
+
+
+
+
+def record_timing(status):
+    """记录本轮各环节耗时并刷新统计页。任何入口结束前都应调用一次。"""
+    try:
+        import stage_timing
+        entry = stage_timing.record(STAGE_TIMING, extra={
+            "ok": status.get("ok"),
+            "total": status.get("total"),
+        })
+        if entry:
+            print("[计时] 本轮 %d 个环节，合计 %.1fs" % (
+                len(entry["stages"]), entry["total_sec"]))
+        md = stage_timing.render_markdown()
+        if md:
+            print("[计时] 统计页 %s" % os.path.basename(md))
+    except Exception as error:  # noqa: BLE001 - 计时失败不影响主流程
+        print("[警告] 计时记录失败：%s" % error)
 
 
 def archive_history():
@@ -240,6 +276,7 @@ def main():
     # 推送：只要验活成功就推（即使部分源不可用，产物本身是有效的）
     if "--no-push" in sys.argv:
         print("[跳过] 按参数要求不推送")
+        record_timing(status)
         return 0
     push_code, push_out = run("push_to_github.py")
     if push_code != 0:
@@ -335,6 +372,7 @@ def main():
     except OSError as error:
         print("[警告] 写汇总失败：%s" % error)
 
+    record_timing(status)
     return 0
 
 
