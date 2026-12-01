@@ -88,9 +88,12 @@ jobs:
           with cf.ThreadPoolExecutor(max_workers=32) as ex:
               results = list(ex.map(probe, sites))
           ok = sum(1 for r in results if r["ok"])
-          json.dump({"at": __import__("datetime").datetime.utcnow().isoformat() + "Z",
+          from datetime import datetime, timezone
+          import os
+          os.makedirs("config", exist_ok=True)
+          json.dump({"at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
                      "total": len(results), "ok": ok, "results": results},
-                    open("offshore-status.json", "w"), ensure_ascii=False, indent=1)
+                    open("config/offshore-status.json", "w"), ensure_ascii=False, indent=1)
           print("境外出口可达 %d / %d" % (ok, len(results)))
           PY
 
