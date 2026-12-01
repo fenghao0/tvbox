@@ -1105,11 +1105,24 @@ def rank_sites(sites, activity=None):
 # 部分影视壳对未知字段做严格校验，多余字段会导致整份配置加载失败。
 SHELL_SITE_FIELDS = ("key", "name", "type", "api", "searchable",
                      "quickSearch", "filterable", "ext", "group")
+# 附加的可选字段（检测到才写，没有就不写，保证壳能正常解析）
+SHELL_EXTRA_FIELDS = ("orientation", "resolution")
 
 
 def build(sites, name, activity=None):
     ordered = rank_sites(sites, activity)
     clean = []
+    # 读分辨率/方向映射（由 detect_resolution.py 累积生成，缺失时不影响）
+    res_map = {}
+    res_path = os.path.join(OUT_DIR, "resolution-map.json")
+    if os.path.exists(res_path):
+        try:
+            with open(res_path, encoding="utf-8-sig") as f:
+                for e in (json.load(f).get("entries") or []):
+                    if e.get("orientation"):
+                        res_map[e.get("api")] = e
+        except (OSError, ValueError):
+            res_map = {}
     for index, s in enumerate(ordered, 1):
         item = {k: s[k] for k in SHELL_SITE_FIELDS if k in s}
         # key 重新编号，保证与最终顺序一致（部分壳按 key 排序渲染）
@@ -1121,6 +1134,12 @@ def build(sites, name, activity=None):
         item.setdefault("filterable", 1)
         item.setdefault("ext", "")
         item.setdefault("group", "")
+        # 附加方向/分辨率标记（只在检测到时写）
+        r = res_map.get(s.get("api"))
+        if r:
+            item["orientation"] = r["orientation"]
+            if r.get("max_w") and r.get("max_h"):
+                item["resolution"] = "%dx%d" % (r["max_w"], r["max_h"])
         clean.append(item)
     return {"name": name, "spider": "", "wallpaper": "",
             "sites": clean, "lives": [], "parses": [], "flags": FLAGS}
