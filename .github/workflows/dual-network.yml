@@ -13,7 +13,8 @@ name: 双网络对照（境外出口）
 on:
   schedule:
     # 每天一次，北京时间 05:30（UTC 21:30）
-    - cron: '30 21 * * *'
+    # 北京 02:30：紧跟本机 01:00 的跟踪，读同一批产物
+    - cron: '30 18 * * *'
   workflow_dispatch: {}
 
 permissions:
