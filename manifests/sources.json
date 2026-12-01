@@ -31,7 +31,7 @@
       "branch": "main",
       "path": "1.json",
       "_note": "195 站/22 直连",
-      "_last_commit": "2026-11-30",
+      "_last_commit": "2026-12-01",
       "_age_days": 0
     },
     {
@@ -40,14 +40,14 @@
       "path": "output/laoliubei.json",
       "_note": "老刘备 234 站/15 直连",
       "_last_commit": "2026-10-16",
-      "_age_days": 45
+      "_age_days": 46
     },
     {
       "repo": "qist/tvbox",
       "branch": "master",
       "path": "jsm.json",
       "_note": "161 站/14 直连",
-      "_last_commit": "2026-11-30",
+      "_last_commit": "2026-12-01",
       "_age_days": 0
     },
     {
@@ -55,7 +55,7 @@
       "branch": "master",
       "path": "dianshi.json",
       "_note": "162 站/14 直连",
-      "_last_commit": "2026-11-30",
+      "_last_commit": "2026-12-01",
       "_age_days": 0
     },
     {
@@ -72,7 +72,7 @@
       "path": "output/xiaoma.json",
       "_note": "62 站/15 直连",
       "_last_commit": "2026-10-16",
-      "_age_days": 45
+      "_age_days": 46
     },
     {
       "repo": "Lightconer/tvbox-ysc-config",
@@ -119,7 +119,7 @@
       "branch": "main",
       "path": "tv8.json",
       "_note": "多仓 16 个",
-      "_last_commit": "2026-11-30",
+      "_last_commit": "2026-12-01",
       "_age_days": 0
     },
     {
@@ -128,7 +128,7 @@
       "path": "tvboxmuti.json",
       "_note": "多仓 15 个",
       "_last_commit": "2026-11-25",
-      "_age_days": 5
+      "_age_days": 6
     },
     {
       "repo": "Lightconer/tvbox-ysc-config",
@@ -136,7 +136,7 @@
       "path": "output/tinghao.json",
       "_note": "多仓 32 个",
       "_last_commit": "2026-10-16",
-      "_age_days": 45
+      "_age_days": 46
     },
     {
       "repo": "Lightconer/tvbox-ysc-config",
@@ -144,7 +144,7 @@
       "path": "output/shiguang.json",
       "_note": "多仓 54 个",
       "_last_commit": "2026-10-16",
-      "_age_days": 45
+      "_age_days": 46
     },
     {
       "repo": "mcp2016/TVBox",
@@ -152,7 +152,7 @@
       "path": "urls.json",
       "_note": "多仓 4 个",
       "_last_commit": "2026-10-09",
-      "_age_days": 52
+      "_age_days": 53
     },
     {
       "repo": "Lightconer/tvbox-ysc-config",
@@ -167,7 +167,7 @@
       "branch": "master",
       "path": "tools/dianshi.json",
       "_note": "auto-discovered 2026-11-30",
-      "_last_commit": "2026-11-30",
+      "_last_commit": "2026-12-01",
       "_age_days": 0
     },
     {
@@ -175,7 +175,7 @@
       "branch": "master",
       "path": "tools/jsm.json",
       "_note": "auto-discovered 2026-11-30",
-      "_last_commit": "2026-11-30",
+      "_last_commit": "2026-12-01",
       "_age_days": 0
     }
   ],
