@@ -1,0 +1,137 @@
+# -*- coding: utf-8 -*-
+"""辅助任务：错过补偿检查 + 双网络对照补跑。
+
+两个用途：
+
+1. 补跑（--catchup）
+   凌晨 1 点的主任务依赖本机开机。机器休眠时整轮会被跳过，
+   而跟踪的时效性要求「24 小时内至少覆盖一次」。
+   本脚本检查上次成功运行距今是否超过阈值，超过则补跑一轮。
+
+2. 双网络对照补跑（--dual-refresh）
+   本机 01:00 跑对照时，用的是 Actions 前一天 02:40 的境外数据，滞后 22 小时。
+   Actions 每天 02:30 跑完后，本机再补跑一次对照（只读文件，5 秒），
+   把滞后压到 1 小时以内。
+
+用法：
+  python catchup.py --catchup          # 检查并补跑主任务
+  python catchup.py --dual-refresh     # 只补跑双网络对照
+  python catchup.py --check            # 只检查状态，不执行
+"""
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import sys
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+PY = sys.executable
+RUN_TRACK = os.path.join(HERE, "run_track.py")
+DUAL = os.path.join(HERE, "dual_network.py")
+SUMMARY = os.path.join(ROOT, "config", "latest-summary.json")
+STATE = os.path.join(ROOT, "config", "catchup-state.json")
+
+# 超过这个小时数就算「错过」
+CATCHUP_AFTER_HOURS = float(os.environ.get("CATCHUP_AFTER_HOURS", "20"))
+
+
+def load(path, default=None):
+    if not os.path.exists(path):
+        return default
+    try:
+        with open(path, encoding="utf-8-sig") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return default
+
+
+def save(path, data):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(data, f, ensure_ascii=False, indent=1)
+        f.write("\n")
+    os.replace(tmp, path)
+
+
+def last_success_time():
+    """上次成功运行的时刻：优先看状态文件，其次看摘要里的时间。"""
+    st = load(STATE) or {}
+    ts = st.get("last_success_ts")
+    if ts:
+        return ts
+    s = load(SUMMARY) or {}
+    at = s.get("at")
+    if at:
+        try:
+            return time.mktime(time.strptime(at, "%Y-%m-%d %H:%M:%S")) - time.timezone
+        except (ValueError, OverflowError):
+            pass
+    return 0
+
+
+def mark_success():
+    st = load(STATE) or {}
+    st["last_success_ts"] = time.time()
+    st["last_success_at"] = time.strftime("%Y-%m-%d %H:%M:%S")
+    save(STATE, st)
+
+
+def run_script(script, args=None):
+    cmd = [PY, script] + (args or [])
+    print("[运行] %s %s" % (os.path.basename(script), " ".join(args or [])))
+    p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True,
+                       encoding="utf-8", errors="replace")
+    for line in (p.stdout or "").strip().splitlines()[-10:]:
+        print("  " + line)
+    if p.returncode != 0:
+        print((p.stderr or "")[-500:], file=sys.stderr)
+    return p.returncode
+
+
+def do_catchup(check_only=False):
+    last = last_success_time()
+    now = time.time()
+    hours = (now - last) / 3600.0 if last else 999
+    print("[补偿检查] 上次成功运行距今 %.1f 小时（阈值 %.0f）"
+          % (hours, CATCHUP_AFTER_HOURS))
+    if hours <= CATCHUP_AFTER_HOURS:
+        print("[补偿检查] 未超过阈值，无需补跑")
+        return 0
+    if check_only:
+        print("[补偿检查] 需要补跑（--check 模式不执行）")
+        return 1
+    print("[补偿检查] 超过阈值，补跑一轮完整跟踪")
+    code = run_script(RUN_TRACK)
+    if code == 0:
+        mark_success()
+        print("[补偿检查] 补跑成功")
+    else:
+        print("[补偿检查] 补跑失败（exit=%s），下轮再试" % code, file=sys.stderr)
+    return code
+
+
+def do_dual_refresh():
+    print("[双网络补跑] 用最新的境外数据重算对照")
+    code = run_script(DUAL)
+    if code == 0:
+        s = load(SUMMARY) or {}
+        print("[双网络补跑] 完成")
+    return code
+
+
+def main():
+    check_only = "--check" in sys.argv
+    if "--dual-refresh" in sys.argv:
+        return do_dual_refresh()
+    if "--catchup" in sys.argv or check_only:
+        return do_catchup(check_only)
+    print("用法: python catchup.py [--catchup | --dual-refresh | --check]")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
