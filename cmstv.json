@@ -1,7 +1,7 @@
 {
   "name": "tvbox-jk 聚合源",
   "format": "cmstv/1",
-  "updated": "2026-12-02 00:47 UTC+8",
+  "updated": "2026-12-02 01:10 UTC+8",
   "count": 242,
   "note": "由 manifests/sources.json 聚合外部仓库得来，未验活；每个源保留 source 字段可追溯",
   "sources_ok": 36,
