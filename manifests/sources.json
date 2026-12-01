@@ -8,7 +8,7 @@
       "path": "tvbox.json",
       "_note": "现有主源（zknjjjx 镜像），328 站/68 直连",
       "_last_commit": "2026-11-30",
-      "_age_days": 0
+      "_age_days": 1
     },
     {
       "repo": "Lightconer/tvbox-ysc-config",
@@ -103,7 +103,7 @@
       "branch": "main",
       "path": "config/tvbox-ok.json",
       "_note": "上一轮验活版，作为兜底",
-      "_last_commit": "2026-11-30",
+      "_last_commit": "2026-12-01",
       "_age_days": 0
     },
     {
