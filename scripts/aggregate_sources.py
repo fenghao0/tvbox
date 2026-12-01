@@ -1,0 +1,272 @@
+# -*- coding: utf-8 -*-
+"""把多个外部仓库的源配置聚合成一份跟踪清单。
+
+替代原来的 sync_upstream.py（那个只拉 fenghao0/tvbox 一个 cmstv.json）。
+现在 tvbox-jk 的职责是「深挖外部源」，所以从 manifests/sources.json
+里读取全部来源，逐个拉取，抽取 type=1 直连源，去重后写出 cmstv.json。
+
+设计要点：
+  - 单个来源失败不影响整体（外部仓库经常改名/删文件）
+  - 每个源记录来源仓库与文件，便于追溯
+  - 去重键用 normalize_api（大小写、尾斜杠归一）
+  - 已知的纯 spider 站（type=3）跳过，ac=list 测不到
+"""
+from __future__ import annotations
+
+import json
+import os
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+from datetime import datetime, timedelta, timezone
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+MANIFEST = os.path.join(ROOT, "manifests", "sources.json")
+OUT = os.path.join(ROOT, "cmstv.json")
+
+UA = {"User-Agent": "tvbox-jk-aggregator/1.0"}
+TIMEOUT = 25
+
+
+def now_text():
+    return datetime.now(timezone.utc).astimezone(
+        timezone(timedelta(hours=8))).strftime("%Y-%m-%d %H:%M UTC+8")
+
+
+def strip_comments(text):
+    out = []
+    for line in text.splitlines():
+        s = line.strip()
+        if s.startswith("//") or s.startswith("#"):
+            continue
+        out.append(line)
+    return "\n".join(out)
+
+
+def load_json(text):
+    for attempt in (text, strip_comments(text)):
+        try:
+            return json.loads(attempt.lstrip("\ufeff"))
+        except (json.JSONDecodeError, ValueError):
+            continue
+    return None
+
+
+def normalize_api(api):
+    api = str(api or "").strip()
+    if not api:
+        return ""
+    try:
+        p = urllib.parse.urlsplit(api)
+        if p.scheme and p.netloc:
+            return urllib.parse.urlunsplit(
+                (p.scheme.lower(), p.netloc.lower(), p.path.rstrip("/"), p.query, ""))
+    except ValueError:
+        pass
+    return api.rstrip("/")
+
+
+def fetch(url):
+    req = urllib.request.Request(url, headers=UA, method="GET")
+    with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:
+        if getattr(resp, "status", 200) != 200:
+            raise RuntimeError("HTTP %s" % resp.status)
+        return resp.read().decode("utf-8-sig", errors="replace")
+
+
+def urls_for(entry):
+    repo, branch, path = entry["repo"], entry.get("branch", "main"), entry["path"]
+    quoted = urllib.parse.quote(path)
+    return [
+        "https://raw.githubusercontent.com/%s/%s/%s" % (repo, branch, quoted),
+        "https://cdn.jsdelivr.net/gh/%s@%s/%s" % (repo, branch, quoted),
+    ]
+
+
+# 不可用于他人的地址：本机回环、私有网段、局域网
+LOCAL_HINTS = (
+    "127.0.0.1", "localhost", "0.0.0.0", "[::1]",
+    "192.168.", "10.", "172.16.", "172.17.", "172.18.", "172.19.",
+    "172.2", "172.30.", "172.31.",
+)
+
+
+def is_local_api(api):
+    """判断是否是只对本机/内网有效的地址。
+
+    这类源常见于「壳软件内置本地代理」（如 127.0.0.1:10079/p/0/proxy/...），
+    对别人完全无效，聚合时必须剔除。
+    """
+    low = str(api or "").lower()
+    if not low.startswith(("http://", "https://")):
+        return True
+    try:
+        host = urllib.parse.urlsplit(low).hostname or ""
+    except ValueError:
+        return True
+    if host in ("127.0.0.1", "localhost", "0.0.0.0", "::1"):
+        return True
+    if host.startswith(("192.168.", "10.", "169.254.")):
+        return True
+    if host.startswith("172."):
+        try:
+            second = int(host.split(".")[1])
+            if 16 <= second <= 31:
+                return True
+        except (IndexError, ValueError):
+            pass
+    return False
+
+
+def looks_adult(site_name, api):
+    """上游很多源不带 adult 字段，需要按名字兜底判断。
+
+    宁可多标：壳侧可以按 adult 过滤，标错只会少一个源；
+    反过来漏标则会把成人内容混进默认片单。
+    """
+    text = (str(site_name or "") + " " + str(api or "")).upper()
+    hints = ("AV-", "AV_", "ADULT", "18+", "🈲", "麻豆", "老色", "黄色", "色嗨",
+             "性吧", "细胞采集", "番号", "souav", "hsck", "91AV", "91JP", "91MD",
+             "DADIAPI", "SEXNGUON", "LOVEDAN", "SIWAZY", "VNZYZ", "XXAVS",
+             "APIDANAIZI", "XINGBA", "SLAPIBF", "BWZYZ", "CKZY", "APILS", "APILJ",
+             "SHAYUAPI", "JINGPINX", "NAIXXZY", "APIYUTU", "AOSIKAZY", "JKUNZY",
+             # 黑料/吃瓜类（域名常含 heiliao，名称本身可能看不出）
+             "HEILIAO", "黑料", "黑色料理", "吃瓜", "成人")
+    return any(h in text for h in hints)
+
+
+def extract_sites(data, label, stats=None):
+    """从一份配置里抽出 type=1 源。返回 (sites, kind)。"""
+    if stats is None:
+        stats = {}
+    if not isinstance(data, dict):
+        return [], "unknown"
+    if isinstance(data.get("sites"), list):
+        out = []
+        for item in data["sites"]:
+            if not isinstance(item, dict):
+                continue
+            if item.get("type") != 1:
+                continue
+            api = str(item.get("api") or "").strip()
+            if not api.lower().startswith(("http://", "https://")):
+                continue
+            if is_local_api(api):
+                stats["local"] = stats.get("local", 0) + 1
+                continue          # 本机/内网地址对他人无效
+            name = str(item.get("name") or api).strip() or api
+            adult = bool(item.get("adult")) or looks_adult(name, api)
+            out.append({
+                "name": name,
+                "api": api,
+                "adult": adult,
+                "source": label,
+            })
+        return out, "single"
+    if isinstance(data.get("urls"), list):
+        # 多仓：只记录仓库地址，不展开（逐个展开会指数爆炸）
+        return [], "multi"
+    return [], "unknown"
+
+
+def main():
+    if not os.path.exists(MANIFEST):
+        print("[错误] 找不到清单 %s" % MANIFEST, file=sys.stderr)
+        return 2
+    with open(MANIFEST, encoding="utf-8-sig") as f:
+        manifest = json.load(f)
+    entries = manifest.get("sources") or []
+    print("[清单] %d 个来源" % len(entries))
+
+    collected = {}     # key -> site dict
+    ok_src = fail_src = 0
+    multi_repos = []
+    spider_only = 0
+    stats = {}
+
+    for entry in entries:
+        label = "%s/%s" % (entry["repo"], entry["path"])
+        text = None
+        used = ""
+        for url in urls_for(entry):
+            try:
+                text = fetch(url)
+                used = url
+                break
+            except Exception:  # noqa: BLE001 - 逐个源试
+                continue
+        if text is None:
+            print("[失败] %s" % label)
+            fail_src += 1
+            continue
+        data = load_json(text)
+        if data is None:
+            print("[跳过] %s（解析失败）" % label)
+            fail_src += 1
+            continue
+        sites, kind = extract_sites(data, entry["repo"], stats)
+        if kind == "multi":
+            multi_repos.append({"repo": entry["repo"], "path": entry["path"],
+                                "url": used, "count": len(data.get("urls") or [])})
+            print("[多仓] %-52s %d 个仓库" % (label, len(data.get("urls") or [])))
+            ok_src += 1
+            continue
+        if not sites:
+            spider_only += 1
+            print("[跳过] %-52s 无 type=1 源" % label)
+            continue
+        new = 0
+        for s in sites:
+            key = normalize_api(s["api"])
+            if not key:
+                continue
+            if key in collected:
+                continue
+            collected[key] = s
+            new += 1
+        print("[单仓] %-52s +%d（累计 %d）" % (label, new, len(collected)))
+        ok_src += 1
+
+    if not collected:
+        print("[错误] 一个源都没抽到，保留现有 cmstv.json", file=sys.stderr)
+        return 1
+
+    sites = sorted(collected.values(),
+                   key=lambda s: (not s["adult"], -len(s["name"])))
+    payload = {
+        "name": "tvbox-jk 聚合源",
+        "format": "cmstv/1",
+        "updated": now_text(),
+        "count": len(sites),
+        "note": "由 manifests/sources.json 聚合外部仓库得来，未验活；每个源保留 source 字段可追溯",
+        "sources_ok": ok_src,
+        "sources_failed": fail_src,
+        "spider_only_skipped": spider_only,
+        "filtered_local": stats.get("local", 0),
+        "sites": sites,
+    }
+    tmp = OUT + ".tmp"
+    with open(tmp, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(payload, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+    os.replace(tmp, OUT)
+
+    # 多仓清单另存，作为参考产物
+    multi_out = os.path.join(ROOT, "config", "multi-repos.json")
+    os.makedirs(os.path.dirname(multi_out), exist_ok=True)
+    with open(multi_out, "w", encoding="utf-8", newline="\n") as f:
+        json.dump({"generated_at": payload["updated"], "repos": multi_repos},
+                  f, ensure_ascii=False, indent=2)
+
+    print()
+    print("[完成] 聚合 %d 个 type=1 源（来源成功 %d / 失败 %d，纯 spider 跳过 %d）"
+          % (len(sites), ok_src, fail_src, spider_only))
+    print("[输出] %s" % OUT)
+    print("[输出] %s（%d 个多仓地址）" % (multi_out, len(multi_repos)))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
