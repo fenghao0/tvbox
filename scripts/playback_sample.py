@@ -237,13 +237,15 @@ def main():
     # 如果只按验活成功率挑，会一直抽到播放必然失败的源，白花时间。
     prev_path = OUT
     prev_play = {}
+    prev_results = []
     if os.path.exists(prev_path):
         try:
             with open(prev_path, encoding="utf-8-sig") as f:
-                for r in json.load(f).get("results") or []:
-                    prev_play[r.get("api")] = bool(r.get("ok"))
+                prev_results = json.load(f).get("results") or []
+            prev_play = {r.get("api"): bool(r.get("ok")) for r in prev_results}
         except (OSError, ValueError):
             prev_play = {}
+            prev_results = []
 
     # 有一半名额给「上次能播」的源，保证能持续跟踪它们的退化
     proven = [e for e in pool if prev_play.get(e["api"])]
@@ -288,6 +290,16 @@ def main():
     ok_n = sum(1 for r in results if r["ok"])
     played = [r for r in results if "avg_kbps" in r]
     smooth = sum(1 for r in played if r.get("verdict") == "流畅")
+    # 累积：把历史结果并进来，按 api 覆盖（旧记录保留未被本轮抽到的源）。
+    # 目的：双网络对照需要「本机某个源能不能播」的判断，
+    # 抽样每轮只测十几个源，不累积的话永远只有十几个源有播放数据。
+    merged = {}
+    for r in prev_results:
+        merged[r.get("api")] = r
+    for r in results:
+        merged[r.get("api")] = r
+    all_results = list(merged.values())
+
     payload = {
         "at": time.strftime("%Y-%m-%d %H:%M:%S"),
         "sampled": len(results),
@@ -296,16 +308,19 @@ def main():
         "sustained_tested": len(played),
         "smooth": smooth,
         "elapsed_sec": round(time.monotonic() - t0, 1),
+        "cumulative": len(all_results),
         "note": "抽样检测：只验证三关全通与内容格式，不等于能解码播放；"
                 "持续播放的卡顿判定按分辨率门槛（480P=600/720P=1200/1080P=2500 kbps）",
-        "results": results,
+        "results": all_results,
     }
     with open(OUT, "w", encoding="utf-8", newline="\n") as f:
         json.dump(payload, f, ensure_ascii=False, indent=1)
         f.write("\n")
     print()
-    print("[完成] 抽样 %d 个，可播 %d，持续播放 %d（流畅 %d），用时 %.0fs"
+    print("[完成] 本轮抽样 %d，可播 %d，持续播放 %d（流畅 %d），用时 %.0fs"
           % (len(results), ok_n, len(played), smooth, payload["elapsed_sec"]))
+    print("[累计] %d 个源有播放记录（%d 个能播）"
+          % (len(all_results), sum(1 for r in all_results if r.get("ok"))))
     print("[输出] %s" % OUT)
     return 0
 
