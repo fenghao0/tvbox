@@ -3,31 +3,33 @@
 > 本文件由 `scripts/run_track.py` 每轮自动更新，记录各环节执行时间。
 > 明细数据在 `config/stage-timing.json`（保留最近 200 轮）。
 
-## 最近一轮（2026-12-01 23:31:38）
+## 最近一轮（2026-12-01 23:47:31）
 
 | 环节 | 耗时 | 状态 |
 |---|---|---|
-| refresh_sources | 62.6s | ❌ |
-| aggregate_sources | 23.9s | ✅ |
-| probe_sources | 50.5s | ✅ |
+| refresh_sources | 63.0s | ❌ |
+| aggregate_sources | 23.1s | ✅ |
+| probe_sources | 49.6s | ✅ |
 | dual_network | 0.1s | ✅ |
-| push_to_github | 76.5s | ✅ |
-| check_endpoints | 18.5s | ✅ |
-| **合计** | **232.1s** | |
+| playback_sample | 45.5s | ✅ |
+| push_to_github | 91.5s | ✅ |
+| check_endpoints | 11.2s | ✅ |
+| **合计** | **284.0s** | |
 
 ## 近 7 轮 vs 近 30 轮
 
 | 环节 | 7轮中位 | 30轮中位 | 最小 | 最大 | 失败率 |
 |---|---|---|---|---|---|
-| aggregate_sources | 33.2s | 33.2s | 23.9s | 121.1s | 0% |
-| check_endpoints | 18.5s | 18.5s | 13.3s | 18.5s | 0% |
+| aggregate_sources | 28.6s | 28.6s | 23.1s | 121.1s | 0% |
+| check_endpoints | 15.9s | 15.9s | 11.2s | 18.5s | 0% |
 | dual_network | 0.1s | 0.1s | 0.1s | 0.1s | 0% |
-| probe_sources | 148.2s | 148.2s | 50.5s | 155.2s | 0% |
-| push_to_github | 92.9s | 92.9s | 76.5s | 189.1s | 0% |
-| refresh_sources | 73.6s | 73.6s | 62.6s | 175.5s | 67% |
-| **合计** | | **300.2s** | 151.0s | 649.8s | |
+| playback_sample | 45.5s | 45.5s | 45.5s | 45.5s | 0% |
+| probe_sources | 145.5s | 145.5s | 49.6s | 155.2s | 0% |
+| push_to_github | 92.2s | 92.2s | 76.5s | 189.1s | 0% |
+| refresh_sources | 68.3s | 68.3s | 62.6s | 175.5s | 75% |
+| **合计** | | **284.0s** | 151.0s | 649.8s | |
 
-## 最近 4 轮总时长
+## 最近 5 轮总时长
 
 | 时间 | 总耗时 | 可用源 |
 |---|---|---|
@@ -35,6 +37,7 @@
 | 12-01 22:51 | 650s | 179/244 |
 | 12-01 23:19 | 368s | 181/242 |
 | 12-01 23:31 | 232s | 181/242 |
+| 12-01 23:47 | 284s | 181/242 |
 
 ---
 
