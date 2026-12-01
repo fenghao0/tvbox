@@ -1,179 +1,11 @@
 {
- "at": "2026-12-02 01:16:18",
+ "at": "2026-12-02 01:47:53",
  "total": 20,
- "with_resolution": 13,
- "vertical": 1,
- "vertical_ratio": 0.08,
+ "with_resolution": 16,
+ "vertical": 0,
+ "vertical_ratio": 0.0,
  "note": "分辨率取自 m3u8 的 RESOLUTION 标签；bandwidth 为源自报，可能虚标",
  "entries": [
-  {
-   "api": "https://www.heiliaozyapi.com/api.php/provide/vod/",
-   "name": "[120ms|apple] 黑料 「tvyuan」 [2.4s]",
-   "resolutions": [],
-   "orientation": "",
-   "max_bandwidth": 0,
-   "m3u8": "https://bf.qugt.com:65/videos/20261118/6afe0e4d58988caf1e3d11b0/gda1fa/index.m3u8",
-   "error": "URLError: <urlopen error [SSL: CERTIFICATE_VERIFY_"
-  },
-  {
-   "api": "https://apilsbzy1.com/api.php/provide/vod",
-   "name": "老色逼 - NSFW",
-   "resolutions": [
-    {
-     "w": 720,
-     "h": 406,
-     "bandwidth": 1500000
-    }
-   ],
-   "orientation": "横屏",
-   "max_bandwidth": 1500000,
-   "m3u8": "https://lsbbf12.com/20261130/T5XOqYsR/index.m3u8",
-   "max_w": 720,
-   "max_h": 406,
-   "declared_kbps": 1500
-  },
-  {
-   "api": "https://jkunzyapi.com/api.php/provide/vod/?ac=list",
-   "name": "💕jkun(直连)",
-   "resolutions": [
-    {
-     "w": 1280,
-     "h": 720,
-     "bandwidth": 2000000
-    }
-   ],
-   "orientation": "横屏",
-   "max_bandwidth": 2000000,
-   "m3u8": "https://sryndbsfvd.com/20261130/lgZASG5b/index.m3u8",
-   "max_w": 1280,
-   "max_h": 720,
-   "declared_kbps": 2000
-  },
-  {
-   "api": "https://beiyong.slapibf.com/api.php/provide/vod",
-   "name": "森林 - NSFW",
-   "resolutions": [
-    {
-     "w": 1280,
-     "h": 720,
-     "bandwidth": 1500000
-    }
-   ],
-   "orientation": "横屏",
-   "max_bandwidth": 1500000,
-   "m3u8": "https://2609.senlin2026.com/20261130/OfnuE1DG/index.m3u8",
-   "max_w": 1280,
-   "max_h": 720,
-   "declared_kbps": 1500
-  },
-  {
-   "api": "https://xingba222.com/api.php/provide/vod",
-   "name": "杏吧 - NSFW",
-   "resolutions": [
-    {
-     "w": 720,
-     "h": 1280,
-     "bandwidth": 2427000
-    }
-   ],
-   "orientation": "竖屏",
-   "max_bandwidth": 2427000,
-   "m3u8": "https://2608.xbv2608.com/20261130/AzZ1LDQ0/index.m3u8",
-   "max_w": 720,
-   "max_h": 1280,
-   "declared_kbps": 2427
-  },
-  {
-   "api": "https://dadiapi.com/feifei",
-   "name": "大地 - NSFW",
-   "resolutions": [],
-   "orientation": "",
-   "max_bandwidth": 0,
-   "error": "无 m3u8"
-  },
-  {
-   "api": "https://apidanaizi.com/api.php/provide/vod",
-   "name": "大奶子 | 采集",
-   "resolutions": [],
-   "orientation": "",
-   "max_bandwidth": 0,
-   "m3u8": "https://voddadaizi7.com:52866/videos/202611/29/6b0c0756fe3bf7d4c60e1f67/098c28/index.m3u8"
-  },
-  {
-   "api": "https://aosikazy.com/api.php/provide/vod/",
-   "name": "奥斯卡 | 采集",
-   "resolutions": [
-    {
-     "w": 1280,
-     "h": 720,
-     "bandwidth": 2000000
-    }
-   ],
-   "orientation": "横屏",
-   "max_bandwidth": 2000000,
-   "m3u8": "https://sghiwygwns.com/20261130/5IukjzYH/index.m3u8",
-   "max_w": 1280,
-   "max_h": 720,
-   "declared_kbps": 2000
-  },
-  {
-   "api": "https://apilsbzy1.com/api.php/provide/vod/?ac=list",
-   "name": "💕老色逼(直连)",
-   "resolutions": [
-    {
-     "w": 720,
-     "h": 406,
-     "bandwidth": 1500000
-    }
-   ],
-   "orientation": "横屏",
-   "max_bandwidth": 1500000,
-   "m3u8": "https://lsbbf12.com/20261130/T5XOqYsR/index.m3u8",
-   "max_w": 720,
-   "max_h": 406,
-   "declared_kbps": 1500
-  },
-  {
-   "api": "http://www.jingpinx.com/api.php/provide/vod/?ac=list",
-   "name": "★精品下(直连)",
-   "resolutions": [],
-   "orientation": "",
-   "max_bandwidth": 0,
-   "m3u8": "https://aim3u8.vip/20261130/e9db17414462eb4c/index.m3u8"
-  },
-  {
-   "api": "https://www.lovedan.net/api.php/provide/vod/",
-   "name": "艾旦 | 采集",
-   "resolutions": [],
-   "orientation": "",
-   "max_bandwidth": 0,
-   "m3u8": "https://hn.bfvvs.com/play/ejRAmGve/index.m3u8"
-  },
-  {
-   "api": "https://www.jingpinx.com/api.php/provide/vod/",
-   "name": "精品 | 采集",
-   "resolutions": [],
-   "orientation": "",
-   "max_bandwidth": 0,
-   "m3u8": "https://aim3u8.vip/20261130/e9db17414462eb4c/index.m3u8"
-  },
-  {
-   "api": "https://shayuapi.com/api.php/provide/vod/",
-   "name": "沙鱼 | 采集",
-   "resolutions": [
-    {
-     "w": 1920,
-     "h": 1080,
-     "bandwidth": 3375000
-    }
-   ],
-   "orientation": "横屏",
-   "max_bandwidth": 3375000,
-   "m3u8": "https://2611.sysl2026.com/20261130/cDMNJGzE/index.m3u8",
-   "max_w": 1920,
-   "max_h": 1080,
-   "declared_kbps": 3375
-  },
   {
    "api": "https://91md.me/api.php/provide/vod/",
    "name": "麻豆 | 采集",
@@ -181,74 +13,6 @@
    "orientation": "",
    "max_bandwidth": 0,
    "m3u8": "https://t27.cdn2020.com/video/m3u8/2026/12/01/34f229ce/index.m3u8"
-  },
-  {
-   "api": "http://fhapi9.com/api.php/provide/vod/",
-   "name": "番号 | 采集",
-   "resolutions": [
-    {
-     "w": 1280,
-     "h": 720,
-     "bandwidth": 1500000
-    }
-   ],
-   "orientation": "横屏",
-   "max_bandwidth": 1500000,
-   "m3u8": "https://2611.fhv2026.com/20261130/b5h9rEX6/index.m3u8",
-   "max_w": 1280,
-   "max_h": 720,
-   "declared_kbps": 1500
-  },
-  {
-   "api": "https://apilj.com/api.php/provide/vod/",
-   "name": "辣椒 | 采集",
-   "resolutions": [
-    {
-     "w": 1280,
-     "h": 720,
-     "bandwidth": 1500000
-    }
-   ],
-   "orientation": "横屏",
-   "max_bandwidth": 1500000,
-   "m3u8": "https://2611.lajiao2026.com/20261130/I0h8yabw/index.m3u8",
-   "max_w": 1280,
-   "max_h": 720,
-   "declared_kbps": 1500
-  },
-  {
-   "api": "https://naixxzy.com/api.php/provide/vod/",
-   "name": "奶香 | 采集",
-   "resolutions": [
-    {
-     "w": 1280,
-     "h": 720,
-     "bandwidth": 2000000
-    }
-   ],
-   "orientation": "横屏",
-   "max_bandwidth": 2000000,
-   "m3u8": "https://vostrely.com/20261130/VjrGF53T/index.m3u8",
-   "max_w": 1280,
-   "max_h": 720,
-   "declared_kbps": 2000
-  },
-  {
-   "api": "https://jkunzyapi.com/api.php/provide/vod/",
-   "name": "鸡坤 | 采集",
-   "resolutions": [
-    {
-     "w": 1280,
-     "h": 720,
-     "bandwidth": 2000000
-    }
-   ],
-   "orientation": "横屏",
-   "max_bandwidth": 2000000,
-   "m3u8": "https://sryndbsfvd.com/20261130/lgZASG5b/index.m3u8",
-   "max_w": 1280,
-   "max_h": 720,
-   "declared_kbps": 2000
   },
   {
    "api": "https://apiyutu.com/api.php/provide/vod/",
@@ -283,6 +47,268 @@
    "max_w": 1280,
    "max_h": 720,
    "declared_kbps": 1500
+  },
+  {
+   "api": "http://fhapi9.com/api.php/provide/vod/",
+   "name": "番号 | 采集",
+   "resolutions": [
+    {
+     "w": 1280,
+     "h": 720,
+     "bandwidth": 1500000
+    }
+   ],
+   "orientation": "横屏",
+   "max_bandwidth": 1500000,
+   "m3u8": "https://2611.fhv2026.com/20261130/b5h9rEX6/index.m3u8",
+   "max_w": 1280,
+   "max_h": 720,
+   "declared_kbps": 1500
+  },
+  {
+   "api": "https://jkunzyapi.com/api.php/provide/vod/?ac=list",
+   "name": "💕jkun(直连)",
+   "resolutions": [
+    {
+     "w": 1280,
+     "h": 720,
+     "bandwidth": 2000000
+    }
+   ],
+   "orientation": "横屏",
+   "max_bandwidth": 2000000,
+   "m3u8": "https://sryndbsfvd.com/20261130/lgZASG5b/index.m3u8",
+   "max_w": 1280,
+   "max_h": 720,
+   "declared_kbps": 2000
+  },
+  {
+   "api": "https://jkunzyapi.com/api.php/provide/vod/",
+   "name": "鸡坤 | 采集",
+   "resolutions": [
+    {
+     "w": 1280,
+     "h": 720,
+     "bandwidth": 2000000
+    }
+   ],
+   "orientation": "横屏",
+   "max_bandwidth": 2000000,
+   "m3u8": "https://sryndbsfvd.com/20261130/lgZASG5b/index.m3u8",
+   "max_w": 1280,
+   "max_h": 720,
+   "declared_kbps": 2000
+  },
+  {
+   "api": "https://taopianapi.com/cjapi/mc/vod/json.html",
+   "name": "🕹️淘片┃采集",
+   "resolutions": [],
+   "orientation": "",
+   "max_bandwidth": 0,
+   "m3u8": "https://sd8.taopianplay1.com:43333/c56b1bc09da3/HD/2026-09-16/15/89606b6601da/6e607064052f/playlist.m3u8"
+  },
+  {
+   "api": "http://api.1080zyku.com/inc/api.php/provide/vod/",
+   "name": "api.1080zyku.com┃采集",
+   "resolutions": [],
+   "orientation": "",
+   "max_bandwidth": 0,
+   "error": "无 m3u8"
+  },
+  {
+   "api": "https://api.1080zyku.com/inc/api_mac10.php",
+   "name": "1080资源",
+   "resolutions": [
+    {
+     "w": 1920,
+     "h": 1080,
+     "bandwidth": 800000
+    }
+   ],
+   "orientation": "横屏",
+   "max_bandwidth": 800000,
+   "m3u8": "https://cdn.yzzy31-play.com/20260813/23871_bbb8f66a/index.m3u8",
+   "max_w": 1920,
+   "max_h": 1080,
+   "declared_kbps": 800
+  },
+  {
+   "api": "https://api.1080zyku.com/inc/api_mac10.php?ac=list",
+   "name": "❤优质资源",
+   "resolutions": [
+    {
+     "w": 1920,
+     "h": 1080,
+     "bandwidth": 800000
+    }
+   ],
+   "orientation": "横屏",
+   "max_bandwidth": 800000,
+   "m3u8": "https://cdn.yzzy31-play.com/20260813/23871_bbb8f66a/index.m3u8",
+   "max_w": 1920,
+   "max_h": 1080,
+   "declared_kbps": 800
+  },
+  {
+   "api": "https://api.1080zyku.com/inc/apijson.php/",
+   "name": "神马云",
+   "resolutions": [
+    {
+     "w": 1920,
+     "h": 1080,
+     "bandwidth": 800000
+    }
+   ],
+   "orientation": "横屏",
+   "max_bandwidth": 800000,
+   "m3u8": "https://cdn.yzzy31-play.com/20260813/23871_bbb8f66a/index.m3u8",
+   "max_w": 1920,
+   "max_h": 1080,
+   "declared_kbps": 800
+  },
+  {
+   "api": "https://ys.cxkjg.cn/api/provide/vod/",
+   "name": "创享 | 采集",
+   "resolutions": [],
+   "orientation": "",
+   "max_bandwidth": 0,
+   "m3u8": "https://ys.cxkjg.cn/api/shield/m3u8?u=https%3A%2F%2Fhd.kuktxu.com%2Fplay%2Fmep7jN2d%2Findex.m3u8&sig=8nAQuTKz36niiTH9&fb=https%3A%2F%2Fhd.kuktxu.com%2Fplay%2Fmep7jN2d%2Findex.m3u8"
+  },
+  {
+   "api": "http://cj.rycjapi.com/api.php/provide/vod",
+   "name": "[595ms|直播] 🌼如意┃影视🌼 「tvyuan」 [2.6s]",
+   "resolutions": [
+    {
+     "w": 1080,
+     "h": 608,
+     "bandwidth": 800000
+    }
+   ],
+   "orientation": "横屏",
+   "max_bandwidth": 800000,
+   "m3u8": "https://svip.ryiplay18.com/20260812/9341_467a6157/index.m3u8",
+   "max_w": 1080,
+   "max_h": 608,
+   "declared_kbps": 800
+  },
+  {
+   "api": "https://cj.rycjapi.com/api.php/provide/vod/",
+   "name": "如意资源┃采集",
+   "resolutions": [
+    {
+     "w": 1080,
+     "h": 608,
+     "bandwidth": 800000
+    }
+   ],
+   "orientation": "横屏",
+   "max_bandwidth": 800000,
+   "m3u8": "https://svip.ryiplay18.com/20260812/9341_467a6157/index.m3u8",
+   "max_w": 1080,
+   "max_h": 608,
+   "declared_kbps": 800
+  },
+  {
+   "api": "https://cj.rycjapi.com/api.php/provide/vod/?ac=list",
+   "name": "如意资源",
+   "resolutions": [
+    {
+     "w": 1080,
+     "h": 608,
+     "bandwidth": 800000
+    }
+   ],
+   "orientation": "横屏",
+   "max_bandwidth": 800000,
+   "m3u8": "https://svip.ryiplay18.com/20260812/9341_467a6157/index.m3u8",
+   "max_w": 1080,
+   "max_h": 608,
+   "declared_kbps": 800
+  },
+  {
+   "api": "https://suoniapi.com/api.php/provide/vod/?ac=list",
+   "name": "🐉┃索尼┃高清",
+   "resolutions": [
+    {
+     "w": 1920,
+     "h": 1080,
+     "bandwidth": 128
+    }
+   ],
+   "orientation": "横屏",
+   "max_bandwidth": 128,
+   "m3u8": "https://v14.rstu6.com/202610/03/KzTS3m8D7B27/video/index.m3u8",
+   "max_w": 1920,
+   "max_h": 1080,
+   "declared_kbps": 0
+  },
+  {
+   "api": "https://suoniapi.com/api.php/provide/vod/",
+   "name": "🎥┃索尼┃资源",
+   "resolutions": [
+    {
+     "w": 1920,
+     "h": 1080,
+     "bandwidth": 128
+    }
+   ],
+   "orientation": "横屏",
+   "max_bandwidth": 128,
+   "m3u8": "https://v14.rstu6.com/202610/03/KzTS3m8D7B27/video/index.m3u8",
+   "max_w": 1920,
+   "max_h": 1080,
+   "declared_kbps": 0
+  },
+  {
+   "api": "https://suoniapi.com/api.php/provide/vod/from/snm3u8/",
+   "name": "索尼┃资源",
+   "resolutions": [
+    {
+     "w": 1920,
+     "h": 1080,
+     "bandwidth": 128
+    }
+   ],
+   "orientation": "横屏",
+   "max_bandwidth": 128,
+   "m3u8": "https://v14.rstu6.com/202610/03/KzTS3m8D7B27/video/index.m3u8",
+   "max_w": 1920,
+   "max_h": 1080,
+   "declared_kbps": 0
+  },
+  {
+   "api": "https://api.yyzy-tv.vip/inc/api_mac10.php",
+   "name": "优质库1080zyk",
+   "resolutions": [
+    {
+     "w": 1920,
+     "h": 1080,
+     "bandwidth": 800000
+    }
+   ],
+   "orientation": "横屏",
+   "max_bandwidth": 800000,
+   "m3u8": "https://cdn.yzzy31-play.com/20260813/23871_bbb8f66a/index.m3u8",
+   "max_w": 1920,
+   "max_h": 1080,
+   "declared_kbps": 800
+  },
+  {
+   "api": "https://api.yyzy-tv.vip/inc/apijson.php",
+   "name": "优质 | 采集",
+   "resolutions": [
+    {
+     "w": 1920,
+     "h": 1080,
+     "bandwidth": 800000
+    }
+   ],
+   "orientation": "横屏",
+   "max_bandwidth": 800000,
+   "m3u8": "https://cdn.yzzy31-play.com/20260813/23871_bbb8f66a/index.m3u8",
+   "max_w": 1920,
+   "max_h": 1080,
+   "declared_kbps": 800
   }
  ]
 }
