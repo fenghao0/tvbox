@@ -228,7 +228,57 @@
    ],
    "ok": 181,
    "total": 242
+  },
+  {
+   "at": "2026-12-01 23:59:54",
+   "total_sec": 230.2,
+   "stages": [
+    {
+     "stage": "refresh_sources",
+     "started_at": "2026-12-01 23:56:04",
+     "elapsed_sec": 64.2,
+     "rc": 1,
+     "timed_out": false
+    },
+    {
+     "stage": "aggregate_sources",
+     "started_at": "2026-12-01 23:57:08",
+     "elapsed_sec": 17.5,
+     "rc": 0,
+     "timed_out": false
+    },
+    {
+     "stage": "probe_sources",
+     "started_at": "2026-12-01 23:57:26",
+     "elapsed_sec": 48.2,
+     "rc": 0,
+     "timed_out": false
+    },
+    {
+     "stage": "dual_network",
+     "started_at": "2026-12-01 23:58:14",
+     "elapsed_sec": 0.1,
+     "rc": 0,
+     "timed_out": false
+    },
+    {
+     "stage": "playback_sample",
+     "started_at": "2026-12-01 23:58:14",
+     "elapsed_sec": 40.7,
+     "rc": 0,
+     "timed_out": false
+    },
+    {
+     "stage": "detect_resolution",
+     "started_at": "2026-12-01 23:58:55",
+     "elapsed_sec": 59.5,
+     "rc": 0,
+     "timed_out": false
+    }
+   ],
+   "ok": 181,
+   "total": 242
   }
  ],
- "updated_at": "2026-12-01 23:47:31"
+ "updated_at": "2026-12-01 23:59:54"
 }
