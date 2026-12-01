@@ -1,0 +1,113 @@
+name: TLS 对照诊断（从美国出口测同一批域名）
+
+# 用途：本机测出的 TLS_EOF 到底属于
+#   (a) 源站真的不可用，还是
+#   (b) 本机网络出口被干扰？
+#
+# 从 GitHub Actions（美国 IP）用同样的握手方式测同一批域名。
+# 结果只上传 artifact，不写仓库、不影响任何产物。
+
+on:
+  workflow_dispatch:
+    inputs:
+      domains:
+        description: '逗号分隔的域名；留空则读仓库内 tls-targets.txt'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 读取待测域名
+        id: targets
+        run: |
+          if [ -n "${{ inputs.domains }}" ]; then
+            echo "${{ inputs.domains }}" | tr ',' '\n' | sed '/^$/d' > targets.txt
+          elif [ -f tls-targets.txt ]; then
+            sed '/^\s*#/d; /^\s*$/d' tls-targets.txt > targets.txt
+          fi
+          echo "count=$(wc -l < targets.txt)" >> $GITHUB_OUTPUT
+          echo "待测域名数: $(wc -l < targets.txt)"
+
+      - name: 握手诊断
+        run: |
+          python - <<'PY'
+          import json, socket, ssl, time
+
+          VARIANT = {
+              "default":   ssl.create_default_context(),
+          }
+          def ctx_noverify():
+              c = ssl.create_default_context()
+              c.check_hostname = False
+              c.verify_mode = ssl.CERT_NONE
+              return c
+
+          rows = []
+          for host in [l.strip() for l in open("targets.txt") if l.strip()]:
+              for variant, maker in (("default", lambda: ssl.create_default_context()),
+                                     ("noverify", ctx_noverify)):
+                  t0 = time.monotonic()
+                  s = None
+                  try:
+                      s = socket.create_connection((host, 443), timeout=10)
+                      ss = maker().wrap_socket(s, server_hostname=host)
+                      ver = ss.version()
+                      ss.close()
+                      rows.append({"host": host, "variant": variant, "ok": True,
+                                   "detail": ver, "ms": int((time.monotonic()-t0)*1000)})
+                      break
+                  except Exception as e:
+                      rows.append({"host": host, "variant": variant, "ok": False,
+                                   "detail": "%s: %s" % (type(e).__name__, str(e)[:80]),
+                                   "ms": int((time.monotonic()-t0)*1000)})
+                  finally:
+                      try:
+                          if s: s.close()
+                      except Exception:
+                          pass
+
+          json.dump(rows, open("tls-result.json", "w"), ensure_ascii=False, indent=2)
+
+          ok = sum(1 for r in rows if r["ok"])
+          total = len({r["host"] for r in rows})
+          print("=== 从 GitHub Actions 出口握手结果 ===")
+          for r in rows:
+              print("  %-32s %-9s %s %s" % (r["host"], r["variant"],
+                                            "OK " if r["ok"] else "FAIL", r["detail"]))
+          print()
+          print("可达 %d / %d" % (ok, total))
+          PY
+
+      - name: 上传结果
+        uses: actions/upload-artifact@v4
+        with:
+          name: tls-diagnosis
+          path: tls-result.json
+
+      - name: 摘要
+        run: |
+          python - <<'PY'
+          import json, os
+          rows = json.load(open("tls-result.json"))
+          hosts = {}
+          for r in rows:
+              hosts.setdefault(r["host"], []).append(r)
+          lines = ["| 域名 | 结果 | 握手详情 |", "|---|---|---|"]
+          for h, rs in hosts.items():
+              r = next((x for x in rs if x["ok"]), rs[-1])
+              lines.append("| %s | %s | %s |" % (h, "OK" if r["ok"] else "FAIL", r["detail"]))
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
+              f.write("\n".join(lines) + "\n")
+          PY
