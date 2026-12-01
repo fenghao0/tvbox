@@ -293,6 +293,22 @@ def main():
     if snap:
         print("[归档] %s" % os.path.relpath(snap, ROOT))
 
+    # 分辨率/方向检测：读 m3u8 的 RESOLUTION 标签，给配置加 orientation 标记。
+    # 只做抽样（每轮 20 个），结果累积到 config/resolution-map.json。
+    res_summary = ""
+    if os.environ.get("RES_SAMPLE_N", "20") != "0":
+        run("detect_resolution.py")
+        res_path = os.path.join(ROOT, "config", "resolution-map.json")
+        if os.path.exists(res_path):
+            try:
+                with open(res_path, encoding="utf-8-sig") as f:
+                    rm = json.load(f)
+                res_summary = "已标 %d/%d，竖屏 %d" % (
+                    rm.get("with_resolution", 0), rm.get("total", 0),
+                    rm.get("vertical", 0))
+            except (OSError, ValueError):
+                pass
+
     # 推送：只要验活成功就推（即使部分源不可用，产物本身是有效的）
     if "--no-push" in sys.argv:
         print("[跳过] 按参数要求不推送")
