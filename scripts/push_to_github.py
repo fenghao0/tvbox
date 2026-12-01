@@ -99,6 +99,7 @@ FILES = [
     "config/playback-sample.json",
     "config/resolution-map.json",
     "config/resolution-slim.json",
+    "config/dual-network-slim.json",
 ]
 # 只在本地保留、不推送的：data/seed.json、data/history/*（体积与隐私考虑）
 
