@@ -81,10 +81,17 @@ FILES = [
     "scripts/playback_via_spider.py",
     "scripts/misatv_spider_check.py",
     "scripts/sync_upstream.py",
+    "scripts/playback_sample.py",
+    "scripts/catchup.py",
+    "scripts/source_quota.py",
+    "scripts/expand_sources.py",
+    "scripts/discover_repos.py",
+    "scripts/stage_timing.py",
     "README.md",
     "BACKUP-NOTE.md",
     "TIMING.md",
     "config/stage-timing.json",
+    "config/playback-sample.json",
 ]
 # 只在本地保留、不推送的：data/seed.json、data/history/*（体积与隐私考虑）
 
