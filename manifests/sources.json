@@ -1,0 +1,360 @@
+{
+  "_comment": "tvbox-jk 跟踪来源清单。aggregate_sources.py 会逐个拉取并抽取 type=1 直连源。新增来源只需在此追加一项。",
+  "_updated": "2026-12-01",
+  "sources": [
+    {
+      "repo": "fenghao0/tvbox",
+      "branch": "main",
+      "path": "tvbox.json",
+      "_note": "现有主源（zknjjjx 镜像），328 站/68 直连",
+      "_last_commit": "2026-11-30",
+      "_age_days": 0
+    },
+    {
+      "repo": "Lightconer/tvbox-ysc-config",
+      "branch": "main",
+      "path": "output/单仓聚合.json",
+      "_note": "549 站/39 直连",
+      "_last_commit": "2026-11-27",
+      "_age_days": 3
+    },
+    {
+      "repo": "cluntop/tvbox",
+      "branch": "main",
+      "path": "box.json",
+      "_note": "101 站/20 直连",
+      "_last_commit": "2026-11-11",
+      "_age_days": 19
+    },
+    {
+      "repo": "niubihu1/tvbox",
+      "branch": "main",
+      "path": "1.json",
+      "_note": "195 站/22 直连",
+      "_last_commit": "2026-11-30",
+      "_age_days": 0
+    },
+    {
+      "repo": "Lightconer/tvbox-ysc-config",
+      "branch": "main",
+      "path": "output/laoliubei.json",
+      "_note": "老刘备 234 站/15 直连",
+      "_last_commit": "2026-10-16",
+      "_age_days": 45
+    },
+    {
+      "repo": "qist/tvbox",
+      "branch": "master",
+      "path": "jsm.json",
+      "_note": "161 站/14 直连",
+      "_last_commit": "2026-11-30",
+      "_age_days": 0
+    },
+    {
+      "repo": "qist/tvbox",
+      "branch": "master",
+      "path": "dianshi.json",
+      "_note": "162 站/14 直连",
+      "_last_commit": "2026-11-30",
+      "_age_days": 0
+    },
+    {
+      "repo": "cluntop/tvbox",
+      "branch": "main",
+      "path": "fun.json",
+      "_note": "87 站/28 直连",
+      "_last_commit": "2026-11-09",
+      "_age_days": 21
+    },
+    {
+      "repo": "Lightconer/tvbox-ysc-config",
+      "branch": "main",
+      "path": "output/xiaoma.json",
+      "_note": "62 站/15 直连",
+      "_last_commit": "2026-10-16",
+      "_age_days": 45
+    },
+    {
+      "repo": "Lightconer/tvbox-ysc-config",
+      "branch": "main",
+      "path": "output/4k.json",
+      "_note": "53 站/9 直连，4K 专用",
+      "_last_commit": "2026-08-28",
+      "_age_days": 95
+    },
+    {
+      "repo": "qist/tvbox",
+      "branch": "master",
+      "path": "99188.json",
+      "_note": "64 站/23 直连",
+      "_last_commit": "2026-09-07",
+      "_age_days": 84
+    },
+    {
+      "repo": "cluntop/tvbox",
+      "branch": "main",
+      "path": "jsm.json",
+      "_note": "79 站/6 直连",
+      "_last_commit": "2026-11-18",
+      "_age_days": 12
+    },
+    {
+      "repo": "fenghao0/tvbox",
+      "branch": "main",
+      "path": "config/tvbox-ok.json",
+      "_note": "上一轮验活版，作为兜底",
+      "_last_commit": "2026-11-30",
+      "_age_days": 0
+    },
+    {
+      "repo": "niubihu1/tvbox",
+      "branch": "main",
+      "path": "自用仓库.txt",
+      "_note": "多仓 22 个",
+      "_last_commit": "2026-11-26",
+      "_age_days": 4
+    },
+    {
+      "repo": "niubihu1/tvbox",
+      "branch": "main",
+      "path": "tv8.json",
+      "_note": "多仓 16 个",
+      "_last_commit": "2026-11-30",
+      "_age_days": 0
+    },
+    {
+      "repo": "noimank/tvbox",
+      "branch": "main",
+      "path": "tvboxmuti.json",
+      "_note": "多仓 15 个",
+      "_last_commit": "2026-11-25",
+      "_age_days": 5
+    },
+    {
+      "repo": "Lightconer/tvbox-ysc-config",
+      "branch": "main",
+      "path": "output/tinghao.json",
+      "_note": "多仓 32 个",
+      "_last_commit": "2026-10-16",
+      "_age_days": 45
+    },
+    {
+      "repo": "Lightconer/tvbox-ysc-config",
+      "branch": "main",
+      "path": "output/shiguang.json",
+      "_note": "多仓 54 个",
+      "_last_commit": "2026-10-16",
+      "_age_days": 45
+    },
+    {
+      "repo": "mcp2016/TVBox",
+      "branch": "main",
+      "path": "urls.json",
+      "_note": "多仓 4 个",
+      "_last_commit": "2026-10-09",
+      "_age_days": 52
+    },
+    {
+      "repo": "Lightconer/tvbox-ysc-config",
+      "branch": "main",
+      "path": "output/多仓订阅.json",
+      "_note": "auto-discovered 2026-10-16",
+      "_last_commit": "2026-10-16",
+      "_age_days": 45
+    },
+    {
+      "repo": "qist/tvbox",
+      "branch": "master",
+      "path": "tools/dianshi.json",
+      "_note": "auto-discovered 2026-11-30",
+      "_last_commit": "2026-11-30",
+      "_age_days": 0
+    },
+    {
+      "repo": "qist/tvbox",
+      "branch": "master",
+      "path": "tools/jsm.json",
+      "_note": "auto-discovered 2026-11-30",
+      "_last_commit": "2026-11-30",
+      "_age_days": 0
+    }
+  ],
+  "retired": [
+    {
+      "repo": "xiongjian83/TvBox",
+      "branch": "main",
+      "path": "19.json",
+      "last_commit": "2023-09-15",
+      "age_days": 1172,
+      "reason": "stale>90d"
+    },
+    {
+      "repo": "xiongjian83/TvBox",
+      "branch": "main",
+      "path": "XJ.json",
+      "last_commit": "2023-11-28",
+      "age_days": 1098,
+      "reason": "stale>90d"
+    },
+    {
+      "repo": "franksun1211/TVBOX",
+      "branch": "main",
+      "path": "test.txt",
+      "last_commit": "2022-09-17",
+      "age_days": 1535,
+      "reason": "stale>90d"
+    },
+    {
+      "repo": "dlgt7/TVbox-interface",
+      "branch": "main",
+      "path": "jj.json",
+      "last_commit": "2025-08-04",
+      "age_days": 483,
+      "reason": "stale>90d"
+    },
+    {
+      "repo": "franksun1211/TVBOX",
+      "branch": "main",
+      "path": "nite0827.txt",
+      "last_commit": "2022-09-10",
+      "age_days": 1543,
+      "reason": "stale>90d"
+    },
+    {
+      "repo": "franksun1211/TVBOX",
+      "branch": "main",
+      "path": "miaotv.txt",
+      "last_commit": "2022-09-15",
+      "age_days": 1538,
+      "reason": "stale>90d"
+    },
+    {
+      "repo": "mcp2016/TVBox",
+      "branch": "main",
+      "path": "backup/多多┃星辰线路.json",
+      "last_commit": "2024-10-21",
+      "age_days": 770,
+      "reason": "stale>90d"
+    },
+    {
+      "repo": "qist/tvbox",
+      "branch": "master",
+      "path": "9918.json",
+      "last_commit": "2026-08-16",
+      "age_days": 106,
+      "reason": "stale>90d"
+    },
+    {
+      "repo": "franksun1211/TVBOX",
+      "branch": "main",
+      "path": "cks2K01.txt",
+      "last_commit": "2022-09-15",
+      "age_days": 1538,
+      "reason": "stale>90d"
+    },
+    {
+      "repo": "mcp2016/TVBox",
+      "branch": "main",
+      "path": "backup/多多┃不良帅线路.json",
+      "last_commit": "2024-06-27",
+      "age_days": 886,
+      "reason": "stale>90d"
+    },
+    {
+      "repo": "mcp2016/TVBox",
+      "branch": "main",
+      "path": "backup/多多┃潇洒线路.json",
+      "last_commit": "2024-10-21",
+      "age_days": 770,
+      "reason": "stale>90d"
+    },
+    {
+      "repo": "yangxiaoge/tvbox_cust",
+      "branch": "master",
+      "path": "tvbox/fongmi_adult.json",
+      "last_commit": "2024-03-12",
+      "age_days": 993,
+      "reason": "stale>90d"
+    },
+    {
+      "repo": "mcp2016/TVBox",
+      "branch": "main",
+      "path": "backup/多多┃喵影视.json",
+      "last_commit": "2024-10-21",
+      "age_days": 770,
+      "reason": "stale>90d"
+    },
+    {
+      "repo": "mcp2016/TVBox",
+      "branch": "main",
+      "path": "backup/多多┃网盘线路.json",
+      "last_commit": "2024-10-21",
+      "age_days": 770,
+      "reason": "stale>90d"
+    },
+    {
+      "repo": "qist/tvbox",
+      "branch": "master",
+      "path": "0825.json",
+      "last_commit": "2026-08-16",
+      "age_days": 106,
+      "reason": "stale>90d"
+    },
+    {
+      "repo": "qist/tvbox",
+      "branch": "master",
+      "path": "0827.json",
+      "last_commit": "2026-08-15",
+      "age_days": 107,
+      "reason": "stale>90d"
+    },
+    {
+      "repo": "mcp2016/TVBox",
+      "branch": "main",
+      "path": "backup/多多┃Ray线路.json",
+      "last_commit": "2024-10-21",
+      "age_days": 770,
+      "reason": "stale>90d"
+    },
+    {
+      "repo": "qist/tvbox",
+      "branch": "master",
+      "path": "0821.json",
+      "last_commit": "2026-08-15",
+      "age_days": 107,
+      "reason": "stale>90d"
+    },
+    {
+      "repo": "franksun1211/TVBOX",
+      "branch": "main",
+      "path": "FZL.json",
+      "last_commit": "2026-07-22",
+      "age_days": 131,
+      "reason": "stale>90d"
+    },
+    {
+      "repo": "cluntop/tvbox",
+      "branch": "main",
+      "path": "lib/海马影视.txt",
+      "last_commit": "2026-02-25",
+      "age_days": 278,
+      "reason": "stale>90d"
+    },
+    {
+      "repo": "yangxiaoge/tvbox_cust",
+      "branch": "master",
+      "path": "tvbox/多仓.json",
+      "last_commit": "2026-06-22",
+      "age_days": 161,
+      "reason": "stale>90d"
+    },
+    {
+      "repo": "xiongjian83/TvBox",
+      "branch": "main",
+      "path": "YZ.json",
+      "last_commit": "2023-12-22",
+      "age_days": 1074,
+      "reason": "stale>90d"
+    }
+  ]
+}
