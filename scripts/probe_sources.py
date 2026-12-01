@@ -1,0 +1,1450 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""影视壳（TVBox 类）源接口跟踪与验活。
+
+设计要点（相对仓库原有 build_config.py 的改动）：
+1. 由本机（DSH 定时任务）调度，每天 4 次（北京 07:00 / 12:00 / 18:00 / 23:00），
+   不走 GitHub Actions，产物推送到 fenghao0/tvbox-jk。
+2. 先去重再验活：同一 API 只测一次；同一域名串行、不同域名并行，
+   避免把同一个源站打爆被限速。
+3. 验活口径与 build_config.py 保持一致：请求 `?ac=list`，
+   能解析出 CMS JSON（含 list/class）或 XML（含 list 节点）才算通过。
+4. 新增两样产物：
+   - status.json：机器可读跟踪快照，含历史健康度、连续失败次数、成功次数。
+   - LINKS.md：在原内容基础上追加“本轮可用源清单”和“状态变化”。
+5. 复用上一轮成功的验活结果做兜底：某源本轮只是临时超时，
+   不会立刻从 tvbox-ok.json 里消失（可用 OK_GRACE 控制）。
+
+只在 GitHub Actions 里运行，仅用 Python 标准库，无第三方依赖。
+"""
+from __future__ import annotations
+
+import concurrent.futures as cf
+import http.client
+import json
+import os
+import random
+import re
+import socket
+import ssl
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
+import zlib
+from collections import defaultdict
+from datetime import datetime, timedelta, timezone
+
+SRC = "cmstv.json"
+UPSTREAM_DIR = "upstream"
+OUT_DIR = "config"
+ALL_OUT = os.path.join(OUT_DIR, "tvbox-all.json")
+OK_OUT = os.path.join(OUT_DIR, "tvbox-ok.json")
+# 普通源 / 成人源分开出档：便于按类使用与按类判定
+OK_NORMAL_OUT = os.path.join(OUT_DIR, "tvbox-ok-normal.json")
+OK_ADULT_OUT = os.path.join(OUT_DIR, "tvbox-ok-adult.json")
+STATUS_OUT = os.path.join(OUT_DIR, "status.json")
+LINKS_OUT = "LINKS.md"
+
+REPO = os.environ.get("TARGET_REPO", "fenghao0/tvbox-jk")
+BRANCH = "main"
+TIMEOUT = int(os.environ.get("PROBE_TIMEOUT", "10"))
+# 慢源放宽档：实测有源站 TCP 握手就要 8 秒，只给 10s 会被误杀
+TIMEOUT_MAX = int(os.environ.get("PROBE_TIMEOUT_MAX", "25"))
+RETRIES = int(os.environ.get("PROBE_RETRIES", "1"))
+MAX_RESPONSE_BYTES = 8 * 1024 * 1024
+# 同一域名两次请求之间的最小间隔（秒），带抖动，进一步降速
+HOST_DELAY = float(os.environ.get("PROBE_HOST_DELAY", "0.3"))
+# 兜底：上轮可用、本轮只是超时/连不上的源，继续保留在验活版里，避免一次抖动就掉源
+OK_GRACE = os.environ.get("OK_GRACE", "1") not in ("0", "false", "False")
+# 4K 内容检测：对每个验活通过的源，翻一次分类找 4K 类，再拉该类确认是否有货。
+# 每源额外最多 4 个请求（1 次分类 + 3 次 4K 分类），仅对可用源生效。
+FOUR_K_SCAN = os.environ.get("FOUR_K_SCAN", "1") not in ("0", "false", "False")
+# 证书降级：证书链不完整/自签时，跳过校验再试一次。
+# 实测能救回一批「服务器本身是通的，只是证书不被信任」的源。
+CERT_FALLBACK = os.environ.get("CERT_FALLBACK", "1") not in ("0", "false", "False")
+# 轮换验活：A/B 只测一半，未测的那半沿用上一轮结论。
+# 留空或 all = 全量验活。由 run_track.py 按轮次自动传入。
+ROTATE_GROUP = os.environ.get("ROTATE_GROUP", "").strip()
+
+UA = {
+    "User-Agent": "Mozilla/5.0 (compatible; CineNest-TVBox-Mirror/1.0)",
+    "Accept": "application/json, application/xml, text/xml, */*",
+    "Connection": "close",
+}
+FLAGS = [
+    "youku", "qq", "iqiyi", "qiyi", "letv", "sohu",
+    "tudou", "pptv", "mgtv", "wasu", "bilibili",
+]
+VALID_STATUSES = ("JSON", "XML")
+
+
+# ---------------------------------------------------------------- 数据装载
+
+def normalize_api(api):
+    """规范化去重键，不改变写入配置的 API 原文。"""
+    api = str(api or "").strip()
+    if not api:
+        return ""
+    try:
+        p = urllib.parse.urlsplit(api)
+        if p.scheme and p.netloc:
+            return urllib.parse.urlunsplit((
+                p.scheme.lower(), p.netloc.lower(),
+                p.path.rstrip("/"), p.query, ""
+            ))
+    except ValueError:
+        pass
+    return api.rstrip("/")
+
+
+def make_probe_url(api):
+    """兼容已有查询参数，正确添加 ac=list。"""
+    p = urllib.parse.urlsplit(api)
+    query = urllib.parse.parse_qsl(p.query, keep_blank_values=True)
+    query = [(k, v) for k, v in query if k.lower() != "ac"]
+    query.append(("ac", "list"))
+    return urllib.parse.urlunsplit((
+        p.scheme, p.netloc, p.path, urllib.parse.urlencode(query), ""
+    ))
+
+
+def load_upstream_repos():
+    """从已镜像的 upstream/*.json 提取可独立使用的 type=1 采集源。"""
+    import glob
+    found, skipped = [], 0
+    paths = sorted(glob.glob(os.path.join(UPSTREAM_DIR, "*.json")))
+    for path in paths:
+        repo = os.path.splitext(os.path.basename(path))[0]
+        try:
+            with open(path, "r", encoding="utf-8-sig") as f:
+                data = json.load(f)
+        except (OSError, ValueError) as error:
+            print("警告：读取 %s 失败（%s）" % (path, error))
+            continue
+        conf = data.get("conf") if isinstance(data, dict) else None
+        if not isinstance(conf, dict):
+            conf = data
+        if not isinstance(conf, dict):
+            continue
+        for item in conf.get("sites") or []:
+            if not isinstance(item, dict):
+                continue
+            api = str(item.get("api") or "").strip()
+            if item.get("type") != 1 or not api.lower().startswith(("http://", "https://")):
+                skipped += 1
+                continue
+            found.append({
+                "name": "%s·%s" % (repo, str(item.get("name") or repo).strip()),
+                "api": api, "hot": 0, "first": "", "group": "单仓",
+            })
+    print("单仓快照：%d 个文件，提取直连源 %d 个（跳过 type3/非 http %d 个）"
+          % (len(paths), len(found), skipped))
+    return found
+
+
+def load_sites():
+    with open(SRC, "r", encoding="utf-8-sig") as f:
+        data = json.load(f)
+    if not isinstance(data, dict):
+        raise ValueError("上游 cmstv.json 顶层必须是 JSON 对象")
+    raw = data.get("sites", [])
+    if not isinstance(raw, list):
+        raise ValueError("上游 cmstv.json 的 sites 必须是数组")
+
+    collected, seen = [], set()
+    skipped_empty = skipped_duplicate = 0
+    for item in raw:
+        if not isinstance(item, dict):
+            continue
+        api = str(item.get("api") or "").strip()
+        if not api:
+            skipped_empty += 1
+            continue
+        key = normalize_api(api)
+        if key in seen:
+            skipped_duplicate += 1
+            continue
+        seen.add(key)
+        collected.append({
+            "name": str(item.get("name") or api).strip() or api,
+            "api": api,
+            "hot": int(item.get("hot") or 0),
+            "first": str(item.get("first") or ""),
+            "group": "采集源",
+            "source": str(item.get("source") or ""),
+            "adult": bool(item.get("adult")),
+        })
+
+    added = 0
+    for item in load_upstream_repos():
+        key = normalize_api(item["api"])
+        if not key or key in seen:
+            continue
+        seen.add(key)
+        collected.append(item)
+        added += 1
+
+    collected.sort(key=lambda s: (-s["hot"], s.get("first") or "9999"))
+    sites = []
+    for index, item in enumerate(collected, 1):
+        entry = {
+            "key": "c%03d" % index,
+            "name": item["name"],
+            "type": 1,
+            "api": item["api"],
+            "searchable": 1,
+            "quickSearch": 1,
+            "filterable": 1,
+            "ext": "",
+            "group": item["group"],
+        }
+        # 内部字段不写进壳配置（TVBox 对未知字段容忍，但保持配置干净）
+        if item.get("source"):
+            entry["_source"] = item["source"]
+        # adult 必须一路带到 status.json，否则过滤统计全是 0
+        if item.get("adult"):
+            entry["_adult"] = True
+        sites.append(entry)
+    return (str(data.get("updated") or ""), len(raw), sites,
+            skipped_empty, skipped_duplicate, added)
+
+
+def host_of(api):
+    try:
+        return (urllib.parse.urlsplit(api).netloc or "").lower() or "_"
+    except ValueError:
+        return "_"
+
+
+# ---------------------------------------------------------------- 验活
+
+def backoff(attempt):
+    time.sleep(0.5 * (2 ** attempt) + random.uniform(0, 0.3))
+
+
+def check_response(body):
+    body = body.lstrip("\ufeff \r\n\t")
+    if not body:
+        return "EMPTY"
+    if body.startswith("{") or body.startswith("["):
+        try:
+            obj = json.loads(body)
+        except (json.JSONDecodeError, ValueError):
+            return "INVALID_JSON"
+        if isinstance(obj, dict) and ("list" in obj or "class" in obj):
+            return "JSON"
+        return "INVALID_JSON"
+    if body.startswith("<"):
+        # 先剥掉 XML/HTML 注释与声明，再判断是不是网页。
+        # 很多源站返回 <!--数字--> <!DOCTYPE html> ...（Cloudflare 类挑战页或
+        # 广告跳转页），只看前 256 字节会被注释头挡住，误判成 INVALID_XML。
+        head = body[:2048]
+        head = re.sub(r"<!--.*?-->", "", head, flags=re.S).lstrip()
+        if head[:9].lower().startswith("<!doctype"):
+            head = head[9:].lstrip()
+        lowered = head[:512].lower()
+        if lowered.startswith(("html", "<html")):
+            return "HTML"
+        if any(marker in lowered for marker in (
+                "<title>", "<meta ", "<body", "</head>", "javascript")):
+            return "HTML"
+        try:
+            root = ET.fromstring(body)
+        except ET.ParseError:
+            return "INVALID_XML"
+        for node in root.iter():
+            if isinstance(node.tag, str) and node.tag.split("}")[-1].lower() == "list":
+                return "XML"
+        return "INVALID_XML"
+    return "UNKNOWN"
+
+
+class ProbeResult:
+    """一次探测的完整结果。
+
+    与旧版（只返回 status 字符串）相比，多了两样东西：
+      - layer：失败发生在哪一层（DNS / TCP / TLS / HTTP / CONTENT），
+        这样「握手 8 秒被超时杀掉」和「域名解析不了」不再是同一个红标签。
+      - quality：返回内容的量（分类数、条目数），用于区分「能连上但空库」。
+    """
+
+    __slots__ = ("site", "status", "ms", "error", "layer", "classes", "items",
+                 "attempts", "timeout_used", "four_k", "bytes", "kb_s")
+
+    def __init__(self, site, status, ms=0, error="", layer="", classes=0,
+                 items=0, attempts=1, timeout_used=TIMEOUT, four_k=None,
+                 bytes=0):
+        self.site = site
+        self.status = status
+        self.ms = ms
+        self.error = error
+        self.layer = layer
+        self.classes = classes
+        self.items = items
+        self.attempts = attempts
+        self.timeout_used = timeout_used
+        self.four_k = four_k
+        # 测速（零成本）：bytes 来自本次响应的实际字节数
+        self.bytes = bytes
+        self.kb_s = (bytes / 1024.0 / (ms / 1000.0)) if (bytes and ms) else 0.0
+
+    @property
+    def ok(self):
+        return self.status in VALID_STATUSES
+
+
+def parse_quality(body):
+    """从 CMS JSON/XML 响应里抽出分类数与条目数。
+
+    目的：`{"list":[]}` 也算通过验活，但那是个空库——
+    壳里打开就是「暂无数据」。有了这两个数字才能区分。
+    """
+    classes = items = 0
+    stripped = body.lstrip("\ufeff \r\n\t")
+    if stripped.startswith("{") or stripped.startswith("["):
+        try:
+            obj = json.loads(stripped)
+        except (json.JSONDecodeError, ValueError):
+            return 0, 0
+        if isinstance(obj, dict):
+            for key in ("class", "classes"):
+                value = obj.get(key)
+                if isinstance(value, list):
+                    classes = max(classes, len(value))
+            for key in ("list", "data"):
+                value = obj.get(key)
+                if isinstance(value, list):
+                    items = max(items, len(value))
+            # 有的源把分类塞在 class 字符串里："电影$电视剧"
+            if not classes and isinstance(obj.get("class"), str):
+                classes = len([x for x in obj["class"].split("$") if x.strip()])
+        elif isinstance(obj, list):
+            items = len(obj)
+        return classes, items
+    if stripped.startswith("<"):
+        try:
+            root = ET.fromstring(body)
+        except ET.ParseError:
+            return 0, 0
+        for node in root.iter():
+            tag = node.tag.split("}")[-1].lower() if isinstance(node.tag, str) else ""
+            if tag == "ty":
+                classes += 1
+            elif tag in ("video", "videoitem"):
+                items += 1
+    return classes, items
+
+
+# 4K 相关分类名关键字。注意「高清」太宽（大量源都有「高清资源」类），
+# 这里只认真正指向 4K/2160/UHD 的。
+FOUR_K_HINTS = ("4K", "2160", "UHD", "HDR")
+FOUR_K_CN = ("超清", "蓝光4K", "原生4K")
+
+
+def find_4k_categories(body):
+    """从 CACMS 的 class 列表里找出 4K 相关分类。
+
+    返回 [{"type_id": 62, "type_name": "4K电影"}]。
+    只解析 JSON 的 class 数组；XML 源（<ty>）较少且格式不一，跳过。
+    """
+    stripped = body.lstrip("\ufeff \r\n\t")
+    if not stripped.startswith("{"):
+        return []
+    try:
+        obj = json.loads(stripped)
+    except (json.JSONDecodeError, ValueError):
+        return []
+    if not isinstance(obj, dict):
+        return []
+    found = []
+    for item in obj.get("class") or []:
+        if not isinstance(item, dict):
+            continue
+        name = str(item.get("type_name") or "")
+        upper = name.upper()
+        if any(h in upper for h in FOUR_K_HINTS) or any(k in name for k in FOUR_K_CN):
+            found.append({"type_id": item.get("type_id"), "type_name": name})
+    return found
+
+
+def parse_items_4k(body):
+    """统计一个分类页里真正带 4K 标记的条目数。
+
+    判定依据：vod_remarks 里出现 4K/2160，或分类名本身含 4K
+    （分类已经叫「4K电影」，则整页条目都算 4K 内容）。
+    """
+    stripped = body.lstrip("\ufeff \r\n\t")
+    if not stripped.startswith("{"):
+        return 0
+    try:
+        obj = json.loads(stripped)
+    except (json.JSONDecodeError, ValueError):
+        return 0
+    if not isinstance(obj, dict):
+        return 0
+    count = 0
+    for item in obj.get("list") or []:
+        if not isinstance(item, dict):
+            continue
+        text = " ".join(str(item.get(k) or "") for k in
+                        ("vod_remarks", "vod_name", "type_name", "vod_blurb")).upper()
+        if any(h in text for h in FOUR_K_HINTS):
+            count += 1
+    return count
+
+
+def probe_4k(site, url):
+    """对单个源做 4K 内容检测。
+
+    返回 None 表示该源没有 4K 分类；否则返回:
+      {"categories": [...], "items_4k": N, "total_4k": N, "empty": bool}
+    额外请求：1 次分类页 + 最多 3 次 4K 分类列表（取第一个非空即止）。
+    """
+    try:
+        request = urllib.request.Request(url, headers=UA, method="GET")
+        with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
+            body = response.read(MAX_RESPONSE_BYTES).decode("utf-8", errors="replace")
+    except Exception:  # noqa: BLE001 - 4K 检测失败不影响主验活结论
+        return None
+
+    cats = find_4k_categories(body)
+    if not cats:
+        return None
+
+    items_4k = 0
+    total_4k = 0
+    for cat in cats[:3]:
+        tid = cat.get("type_id")
+        if tid is None:
+            continue
+        try:
+            cat_url = "%s&t=%s" % (url, urllib.parse.quote(str(tid)))
+            request = urllib.request.Request(cat_url, headers=UA, method="GET")
+            with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
+                cat_body = response.read(MAX_RESPONSE_BYTES).decode("utf-8", errors="replace")
+            obj = json.loads(cat_body.lstrip("\ufeff \r\n\t"))
+            page_items = obj.get("list") or []
+            total_4k = max(total_4k, int(obj.get("total") or 0))
+            # 分类本身叫 4K，则整页都算；否则按 remarks 过滤
+            if any(h in str(cat.get("type_name") or "").upper() for h in FOUR_K_HINTS):
+                items_4k += len(page_items)
+            else:
+                items_4k += parse_items_4k(cat_body)
+            if items_4k > 0:
+                break
+        except Exception:  # noqa: BLE001
+            continue
+
+    return {
+        "categories": cats,
+        "items_4k": items_4k,
+        "total_4k": total_4k,
+        # 分类在但一条内容都没有 → 壳里点进去是空的，这是最该暴露的情况
+        "empty": total_4k == 0,
+    }
+
+
+def classify_network_error(error):
+    """把底层异常翻译成 (状态码, 层级, 人话)。
+
+    注意 ssl.SSLEOFError / SSLError 的 args 是 (errno, message)，
+    直接取 args[0] 会拿到整数 8，之前因此把错误信息显示成「其它网络错误（8）」。
+    """
+    if isinstance(error, socket.gaierror):
+        return "DNS_ERROR", "DNS", "域名解析失败（DNS 无记录/被污染）"
+
+    # SSL 类错误优先于字符串匹配：SSLEOFError 属于 ssl.SSLError 子类
+    if isinstance(error, ssl.SSLEOFError):
+        # 对照实验（2026-12-01，美国出口）表明：TLS_EOF 的域名绝大多数
+        # 在境外同样解析不到，属于「域名已废 / 源站下线」，
+        # 而不是被 TLS 层干扰。归类为 DEAD_DOMAIN 更利于决策。
+        return "DEAD_DOMAIN", "TLS", "握手时对端关闭（多数为域名已废或源站下线）"
+    if isinstance(error, ssl.SSLError):
+        detail = str(error)
+        if "CERTIFICATE" in detail.upper():
+            return "TLS_CERT", "TLS", "证书链不完整或自签"
+        return "TLS_ERROR", "TLS", "TLS 握手失败（%s）" % detail[:60]
+
+    if isinstance(error, ConnectionResetError):
+        return "TLS_RESET", "TLS", "连接被重置（中间设备或源站反爬）"
+    if isinstance(error, ConnectionRefusedError):
+        return "CONN_REFUSED", "TCP", "端口拒绝连接"
+    if isinstance(error, ConnectionAbortedError):
+        return "CONN_ABORTED", "TCP", "连接被本机/对端中止"
+    if isinstance(error, TimeoutError) or isinstance(error, socket.timeout):
+        return "TIMEOUT", "TCP", "连接超时"
+
+    text = str(error).lower()
+    if "getaddrinfo" in text or "name or service not known" in text:
+        return "DNS_ERROR", "DNS", "域名解析失败（DNS 无记录/被污染）"
+    if "reset" in text or "10054" in text:
+        return "TLS_RESET", "TLS", "连接被重置（中间设备或源站反爬）"
+    if "ssl" in text or "certificate" in text:
+        return "TLS_ERROR", "TLS", "TLS/证书错误"
+    if "refused" in text or "10061" in text:
+        return "CONN_REFUSED", "TCP", "端口拒绝连接"
+    if "unreachable" in text or "10051" in text or "10065" in text:
+        return "CONN_UNREACHABLE", "TCP", "网络不可达"
+    if "timed out" in text or "timeout" in text:
+        return "TIMEOUT", "TCP", "连接超时（握手未完成）"
+    if "disconnected" in text or "10053" in text:
+        return "CONN_ABORTED", "TCP", "连接被对端中断"
+    return "CONNECTION_ERROR", "NET", "其它网络错误"
+
+
+def error_summary(error):
+    """把任意异常变成简短可读字符串，避免把 errno 当消息。"""
+    if isinstance(error, OSError) and error.args and isinstance(error.args[-1], str):
+        return error.args[-1][:120]
+    return (str(error) or type(error).__name__)[:120]
+
+
+def is_cert_error(error):
+    """判断是否属于「证书链不完整/自签」这类可降级重试的错误。
+
+    实测：一批 CMS 源的证书链缺中间证书，Python 默认校验必然失败，
+    但服务器本身是通的（TLS 握手能完成，只是证书不被信任）。
+    这类源对壳来说完全可用，不该判死。
+    """
+    if isinstance(error, ssl.SSLCertVerificationError):
+        return True
+    if isinstance(error, ssl.SSLError):
+        detail = str(error).upper()
+        return ("CERTIFICATE_VERIFY_FAILED" in detail
+                or "UNKNOWN_CA" in detail
+                or "SELF-SIGNED" in detail
+                or "CERTIFICATE" in detail and "VERIFY" in detail)
+    if isinstance(error, urllib.error.URLError):
+        reason = getattr(error, "reason", None)
+        if reason is not None and reason is not error:
+            return is_cert_error(reason)
+    text = str(error).upper()
+    return "CERTIFICATE_VERIFY_FAILED" in text
+
+
+def _make_insecure_opener():
+    """构造一个不校验证书的 urllib opener。
+
+    只在一轮「证书校验失败」之后才使用，且仅用于取 CMS JSON，
+    不涉及任何凭据传输，风险可控。
+    """
+    ctx = ssl.create_default_context()
+    ctx.check_hostname = False
+    ctx.verify_mode = ssl.CERT_NONE
+    handler = urllib.request.HTTPSHandler(context=ctx)
+    return urllib.request.build_opener(handler)
+
+
+def fetch_with_relaxed_tls(url, timeout):
+    """降级重试：跳过证书校验再取一次。返回 (status, body_text, note)。"""
+    opener = _make_insecure_opener()
+    req = urllib.request.Request(url, headers=UA, method="GET")
+    with opener.open(req, timeout=timeout) as response:
+        status = getattr(response, "status", 200)
+        body = response.read(MAX_RESPONSE_BYTES + 1)
+        if len(body) > MAX_RESPONSE_BYTES:
+            raise ValueError("TOO_LARGE")
+        charset = response.headers.get_content_charset() or "utf-8"
+        return status, body.decode(charset, errors="replace"), "证书链不完整，已降级跳过校验"
+
+
+def try_relaxed_once(site, url, timeout, started):
+    """证书错误后的一次降级尝试。成功返回 ProbeResult，失败返回 None。"""
+    try:
+        status, text, note = fetch_with_relaxed_tls(url, timeout)
+    except Exception:  # noqa: BLE001 - 降级失败就走原错误路径
+        return None
+    if status != 200:
+        return None
+    result = check_response(text)
+    if result not in VALID_STATUSES:
+        return None
+    classes, items = parse_quality(text)
+    four_k = probe_4k(site, url) if FOUR_K_SCAN else None
+    ms = int((time.monotonic() - started) * 1000)
+    return ProbeResult(site, result, ms, note, "CONTENT",
+                       classes=classes, items=items,
+                       attempts=2, timeout_used=timeout, four_k=four_k)
+
+
+def probe(site):
+    """探测单个源，返回 ProbeResult。
+
+    与旧版的关键差异：超时是「总预算」而不是「单次预算」。
+    实测有些源 TCP 握手就要 8 秒，旧版 10s/次 × 2 次仍会被误判成不可用。
+    这里第一次按 TIMEOUT 跑，若判定为超时类失败且有预算，就放宽到
+    TIMEOUT_MAX 再试一次——慢但能用的源不再被误杀。
+    """
+    api = site["api"]
+    started = time.monotonic()
+    try:
+        parts = urllib.parse.urlsplit(api)
+        if parts.scheme.lower() not in ("http", "https") or not parts.netloc:
+            return ProbeResult(site, "INVALID_URL", 0, "scheme/netloc 非法", "URL")
+        url = make_probe_url(api)
+    except (TypeError, ValueError) as error:
+        return ProbeResult(site, "INVALID_URL", 0, str(error)[:160], "URL")
+
+    elapsed = lambda: int((time.monotonic() - started) * 1000)  # noqa: E731
+    last_error = ""
+    attempts = 0
+    # 超时档位：首次 TIMEOUT，之后放宽到 TIMEOUT_MAX
+    timeouts = [TIMEOUT] + [TIMEOUT_MAX] * RETRIES
+    seen_layers = []
+
+    for attempt, timeout in enumerate(timeouts):
+        attempts += 1
+        try:
+            request = urllib.request.Request(url, headers=UA, method="GET")
+            with urllib.request.urlopen(request, timeout=timeout) as response:
+                status = getattr(response, "status", 200)
+                if status != 200:
+                    result = "HTTP_%s" % status
+                    if attempt < len(timeouts) - 1 and (status in (408, 425, 429)
+                                                        or status >= 500):
+                        seen_layers.append("HTTP")
+                        backoff(attempt)
+                        continue
+                    return ProbeResult(site, result, elapsed(),
+                                       "HTTP %s" % status, "HTTP",
+                                       attempts=attempts, timeout_used=timeout)
+                body = response.read(MAX_RESPONSE_BYTES + 1)
+                if len(body) > MAX_RESPONSE_BYTES:
+                    return ProbeResult(site, "TOO_LARGE", elapsed(),
+                                       "响应超过 8MB", "CONTENT",
+                                       attempts=attempts, timeout_used=timeout)
+                charset = response.headers.get_content_charset() or "utf-8"
+                text = body.decode(charset, errors="replace")
+                result = check_response(text)
+                classes, items = (0, 0)
+                four_k = None
+                if result in VALID_STATUSES:
+                    classes, items = parse_quality(text)
+                    # 4K 检测：只对验活通过的源做，且每源额外最多 4 个请求
+                    if FOUR_K_SCAN:
+                        four_k = probe_4k(site, url)
+                # 测速（零成本）：复用这次请求的字节数与耗时
+                elapsed_ms = elapsed()
+                return ProbeResult(site, result, elapsed_ms, "", "CONTENT",
+                                   classes=classes, items=items,
+                                   attempts=attempts, timeout_used=timeout,
+                                   four_k=four_k, bytes=len(body))
+
+        except urllib.error.HTTPError as error:
+            code = error.code
+            last_error = "HTTP %s" % code
+            if attempt < len(timeouts) - 1 and (code in (408, 425, 429) or code >= 500):
+                seen_layers.append("HTTP")
+                backoff(attempt)
+                continue
+            return ProbeResult(site, "HTTP_%s" % code, elapsed(),
+                               last_error, "HTTP",
+                               attempts=attempts, timeout_used=timeout)
+
+        except (socket.timeout, TimeoutError):
+            last_error = "超时（%ss）" % timeout
+            seen_layers.append("TCP")
+            if attempt < len(timeouts) - 1:
+                backoff(attempt)
+                continue
+            return ProbeResult(site, "TIMEOUT", elapsed(), last_error, "TCP",
+                               attempts=attempts, timeout_used=timeout)
+
+        except urllib.error.URLError as error:
+            # URLError.reason 可能是异常对象，也可能是字符串；
+            # ssl.SSLEOFError 的 args[0] 是 errno 整数，不能直接拿来当消息。
+            reason = getattr(error, "reason", error)
+
+            # 证书链不完整 -> 降级重试（实测可救回部分源）
+            if is_cert_error(reason) and CERT_FALLBACK:
+                relaxed = try_relaxed_once(site, url, timeout, started)
+                if relaxed is not None:
+                    return relaxed
+                last_error = "证书错误（降级重试后仍失败）：%s" % error_summary(reason)
+                return ProbeResult(site, "TLS_CERT", elapsed(), last_error, "TLS",
+                                   attempts=attempts + 1, timeout_used=timeout)
+
+            status_code, layer, human = classify_network_error(reason)
+            last_error = "%s：%s" % (human, error_summary(reason))
+            seen_layers.append(layer)
+            if attempt < len(timeouts) - 1:
+                backoff(attempt)
+                continue
+            return ProbeResult(site, status_code, elapsed(), last_error, layer,
+                               attempts=attempts, timeout_used=timeout)
+
+        except http.client.IncompleteRead:
+            last_error = "响应不完整（连接中途断开）"
+            seen_layers.append("HTTP")
+            if attempt < len(timeouts) - 1:
+                backoff(attempt)
+                continue
+            return ProbeResult(site, "INCOMPLETE_RESPONSE", elapsed(),
+                               last_error, "HTTP",
+                               attempts=attempts, timeout_used=timeout)
+
+        except Exception as error:  # noqa: BLE001 - 单源异常不能中断整轮
+            status_code, layer, human = classify_network_error(error)
+            last_error = "%s：%s" % (human, error_summary(error))
+            seen_layers.append(layer)
+            if attempt < len(timeouts) - 1:
+                backoff(attempt)
+                continue
+            return ProbeResult(site, status_code, elapsed(), last_error, layer,
+                               attempts=attempts, timeout_used=timeout)
+
+    return ProbeResult(site, "ERROR", elapsed(), last_error, "NET",
+                       attempts=attempts)
+
+
+def assign_group(api):
+    """把源稳定地分到 A/B 两组（轮换验活用）。
+
+    约束：**同一域名必须分到同一组**。
+    否则一个域名下的多个源会分属两组，每轮都会收到请求，轮换就白做了。
+    所以按「域名」做哈希，而不是按完整 URL。
+    """
+    try:
+        host = (urllib.parse.urlsplit(str(api)).hostname or "").lower()
+    except ValueError:
+        host = str(api)
+    if not host:
+        host = str(api)
+    return "A" if (zlib.crc32(host.encode("utf-8")) & 1) == 0 else "B"
+
+
+def balanced_groups(sites, previous=None):
+    """把源均衡分到 A/B 两组，同时保证同域名不拆开。
+
+    纯哈希分组会让两组严重不均（实测 A 组 99 源 / B 组 83 源，
+    且慢源分布不均），导致每轮耗时波动大。
+    这里改为：
+      1. 按域名聚类（同域名必须在同组）
+      2. 每个域名簇按「历史耗时」估价，用贪心装入较少的一组
+      3. 同估价时用域名哈希打散，保证结果稳定
+    previous: {normalized_api: entry}，用来估每个域的耗时；没有则按 2000ms。
+    """
+    previous = previous or {}
+
+    # 1) 按域名聚类
+    by_host = defaultdict(list)
+    for s in sites:
+        by_host[host_of(s.get("api", ""))].append(s)
+
+    # 2) 给每个域名簇估值（本轮历史耗时之和，失败源按 3000ms 估）
+    scored = []
+    for host, group in by_host.items():
+        cost = 0
+        for s in group:
+            e = previous.get(normalize_api(s.get("api", ""))) or {}
+            ms = e.get("ms")
+            cost += int(ms) if ms else 3000
+        tiebreak = zlib.crc32(host.encode("utf-8"))
+        scored.append((cost, tiebreak, host, group))
+
+    # 3) 贪心：大的先放，每次放进当前累计较小的一组
+    scored.sort(key=lambda x: (-x[0], x[1]))
+    buckets = {"A": [], "B": []}
+    load = {"A": 0, "B": 0}
+    for cost, tiebreak, host, group in scored:
+        target = "A" if load["A"] <= load["B"] else "B"
+        buckets[target].extend(group)
+        load[target] += cost
+
+    return buckets["A"], buckets["B"], load
+
+
+def split_sites_by_group(sites, group, previous=None):
+    """按均衡分组返回本轮要验活的源。"""
+    a, b, _ = balanced_groups(sites, previous)
+    return a if group == "A" else b
+
+
+def probe_all(sites):
+    """同域名串行、不同域名并行；返回值与 sites 顺序一一对应。"""
+    buckets = defaultdict(list)
+    for index, site in enumerate(sites):
+        buckets[host_of(site["api"])].append(index)
+
+    results = {}
+
+    def run_host(indices):
+        out = []
+        for position, index in enumerate(indices):
+            if position and HOST_DELAY > 0:
+                time.sleep(HOST_DELAY + random.uniform(0, HOST_DELAY))
+            out.append((index, probe(sites[index])))
+        return out
+
+    hosts = list(buckets.values())
+    # 域名多时并行域名数也跟着涨，但每个域名内部仍然是串行
+    workers = max(1, min(os.cpu_count() or 8, 32, len(hosts)))
+    total = len(sites)
+    done = 0
+    with cf.ThreadPoolExecutor(max_workers=workers) as executor:
+        for chunk in executor.map(run_host, hosts):
+            for index, result in chunk:
+                results[index] = result
+                done += 1
+                tag = result.status
+                if result.ok:
+                    tag = "%s/%s" % (result.status, result.items)
+                print("[%d/%d] %-36s %-14s %5dms %s" % (
+                    done, total, sites[index]["name"][:36], tag, result.ms,
+                    result.layer if not result.ok else ""))
+
+    return [results.get(i) or ProbeResult(sites[i], "ERROR", 0, "未执行", "NET")
+            for i in range(len(sites))]
+
+
+# ---------------------------------------------------------------- 状态与产物
+
+def load_previous_status():
+    """读取上一轮跟踪快照：{key: {...}}，缺失时返回空。"""
+    if not os.path.exists(STATUS_OUT):
+        return {}
+    try:
+        with open(STATUS_OUT, "r", encoding="utf-8-sig") as f:
+            data = json.load(f)
+    except (OSError, ValueError):
+        return {}
+    previous = {}
+    for item in (data.get("sites") or []):
+        if not isinstance(item, dict):
+            continue
+        key = normalize_api(item.get("api"))
+        if key:
+            previous[key] = item
+    return previous
+
+
+def dedupe_same_endpoint(sites):
+    """去重「同域名 + 同路径」的源（P2）。
+
+    注意只按域名去重是错的：同一域名下 /api.php/provide/vod/ 和
+    /api.php/provide/vod/from/ikm3u8/ 是不同线路，都能用，砍掉会少线路。
+
+    真正的重复是「域名 + 路径」完全相同，只是名称不同（上游多位作者
+    收录同一后端时会产生这种冗余）。这里保留内容量更大、可用率更高的那个。
+    """
+    groups = defaultdict(list)
+    for s in sites:
+        try:
+            p = urllib.parse.urlsplit(s["api"])
+            key = ((p.hostname or "").lower(), p.path.rstrip("/").lower())
+        except ValueError:
+            key = (s["api"], "")
+        groups[key].append(s)
+
+    kept = []
+    removed = 0
+    for key, group in groups.items():
+        if len(group) == 1:
+            kept.append(group[0])
+            continue
+        # 排序：可用 > 条目多 > 名称短（名字短通常更"正宗"）
+        best = sorted(group, key=lambda s: (
+            not s.get("ok"),
+            -(s.get("items") or 0),
+            len(s.get("name") or ""),
+        ))[0]
+        kept.append(best)
+        removed += len(group) - 1
+    return kept, removed
+
+
+# 成人源判定关键字（与 aggregate_sources.looks_adult 保持一致，并有补充）
+ADULT_HINTS = (
+    "AV-", "AV |", "AV|", "AV_", "AV资源", "ADULT", "18+", "🈲",
+    "麻豆", "老色", "黄色", "色嗨", "性吧", "细胞采集", "番号", "成人",
+    "抖阴", "色猫", "色狼", "色播", "情色", "艳照", "伦理片",
+    # 黑料/吃瓜类：域名常以 heiliao / heiliaozyapi 命名，名称也可能看不出来
+    "HEILIAO", "黑料", "黑色料理", "吃瓜",
+    # 用户 2026-12-01 实测确认的成人源（名称看不出，须按域名 token 判）
+    "HEIAPI", "DDAPI", "DOUAPI", "MADOUSE", "魔法",
+    "SOUAV", "HSCK", "91AV", "91JP", "91MD", "JKUNZY", "DADIAPI",
+    "SEXNGUON", "LOVEDAN", "SIWAZY", "VNZYZ", "XXAVS", "APIDANAIZI",
+    "XINGBA", "SLAPIBF", "BWZYZ", "CKZY", "APILS", "APILJ", "SHAYUAPI",
+    "JINGPINX", "NAIXXZY", "APIYUTU", "AOSIKAZY", "888DAV", "SEMAOZY",
+    "MAOZYAPI", "APILYZY", "KKZY", "155API", "LBAPI", "FHAPI",
+)
+
+
+def looks_adult_local(name, api):
+    """本地二次判定：聚合器可能漏标，这里再查一遍。"""
+    text = (str(name or "") + " " + str(api or "")).upper()
+    return any(h in text for h in ADULT_HINTS)
+
+
+def build_status(updated, results, previous, grace_keys=None):
+    """汇总本轮结果。
+
+    grace_keys：被兜底保留（本轮失败、上轮可用）的源。
+    旧版只在 tvbox-ok.json 里保留它们，status 里却写 ok:false——
+    同一个源两处状态不一致，看久了必然困惑。这里用 effective 字段说明清楚：
+      available   本轮实测通过
+      grace_kept  本轮失败但按兜底策略保留在验活版里
+      failed      本轮失败且未保留
+    """
+    now = datetime.now(timezone.utc).astimezone(timezone(timedelta(hours=8)))
+    grace_keys = grace_keys or set()
+    entries = []
+    for item in results:
+        site = item.site
+        api = site.get("api", "")
+        key = normalize_api(api)
+        old = previous.get(key, {})
+        ok = item.ok
+        if ok:
+            effective = "available"
+        elif key in grace_keys:
+            effective = "grace_kept"
+        else:
+            effective = "failed"
+        prev_ok_runs = int(old.get("ok_runs") or 0)
+        prev_runs = int(old.get("runs") or 0)
+        prev_streak_fail = int(old.get("fail_streak") or 0)
+        entry = {
+            "name": site.get("name") or api,
+            "api": api,
+            "group": site.get("group", ""),
+            # 来源仓库（聚合器写入），用于追溯与按源统计可用率
+            "source": site.get("source") or site.get("_source") or "",
+            # 双重判定：聚合器标记 + 本地关键字复核（聚合器关键字表可能不全）
+            "adult": bool(site.get("adult") or site.get("_adult")
+                          or looks_adult_local(site.get("name"), api)),
+            "status": item.status,
+            "ok": ok,
+            "effective": effective,
+            "layer": item.layer,
+            "ms": item.ms,
+            "error": item.error,
+            "runs": prev_runs + 1,
+            "ok_runs": prev_ok_runs + (1 if ok else 0),
+            # 历史健康度：成功次数 / 总次数
+            "ok_rate": round((prev_ok_runs + (1 if ok else 0)) / (prev_runs + 1), 3),
+            "fail_streak": 0 if ok else prev_streak_fail + 1,
+            "last_ok": now.isoformat() if ok else old.get("last_ok", ""),
+            "last_checked": now.isoformat(),
+            "classes": item.classes,
+            "items": item.items,
+            "attempts": item.attempts,
+            "timeout_used": item.timeout_used,
+            # 测速（零成本复用验活请求）：响应体字节数与有效速率
+            "bytes": getattr(item, "bytes", 0) or 0,
+            "kb_s": round(getattr(item, "kb_s", 0.0) or 0.0, 1),
+        }
+        # 质量分级：供客户端优先选择
+        #   tier: fast(<2s) / normal(2-5s) / slow(>5s)
+        #   stability: steady(>=80%) / flaky(30-80%) / poor(<30%)
+        if item.ms < 2000:
+            entry["tier"] = "fast"
+        elif item.ms < 5000:
+            entry["tier"] = "normal"
+        else:
+            entry["tier"] = "slow"
+        rate = entry["ok_rate"]
+        if rate >= 0.8:
+            entry["stability"] = "steady"
+        elif rate >= 0.3:
+            entry["stability"] = "flaky"
+        else:
+            entry["stability"] = "poor"
+        if item.four_k is not None:
+            # four_k 有两种来源：
+            #   本轮实测 -> categories 是 [{type_id, type_name}, ...] 对象列表
+            #   轮换沿用 -> 已从 status.json 读出，categories 是 ["名字", ...] 字符串列表
+            # 两种都要兼容，否则轮换时这里会抛 'str' object has no attribute 'get'
+            raw_cats = item.four_k.get("categories") or []
+            cats = []
+            for c in raw_cats:
+                if isinstance(c, dict):
+                    cats.append(c.get("type_name"))
+                else:
+                    cats.append(str(c))
+            entry["four_k"] = {
+                "categories": [c for c in cats if c],
+                "items_4k": item.four_k.get("items_4k") or 0,
+                "total_4k": item.four_k.get("total_4k") or 0,
+                "empty": bool(item.four_k.get("empty")),
+            }
+        # 空库标记：能连上但没内容，壳里打开就是「暂无数据」
+        if ok and item.items == 0:
+            entry["empty"] = True
+        entries.append(entry)
+
+    ok_count = sum(1 for e in entries if e["ok"])
+    grace_count = sum(1 for e in entries if e["effective"] == "grace_kept")
+    empty_count = sum(1 for e in entries if e.get("empty"))
+    # 4K 汇总：有 4K 分类的源里，分类为空壳的有几个
+    has_4k = [e for e in entries if e.get("four_k")]
+    four_k_alive = [e for e in has_4k if not e["four_k"]["empty"]]
+    four_k_empty = [e for e in has_4k if e["four_k"]["empty"]]
+    four_k_total_items = sum(e["four_k"]["total_4k"] for e in four_k_alive)
+    # 质量分层汇总（P1）
+    tiers = defaultdict(int)
+    stability = defaultdict(int)
+    for e in entries:
+        if e["ok"]:
+            tiers[e.get("tier", "normal")] += 1
+            stability[e.get("stability", "steady")] += 1
+    # 失败按「哪一层断的」聚合，比一个 CONNECTION_ERROR 有意义得多
+    layers = defaultdict(int)
+    for e in entries:
+        if not e["ok"]:
+            layers[e["layer"] or "UNKNOWN"] += 1
+    return {
+        "generated_at": now.isoformat(),
+        "generated_at_text": now.strftime("%Y-%m-%d %H:%M:%S"),
+        "upstream_updated": updated or "",
+        "total": len(entries),
+        "ok": ok_count,
+        "failed": len(entries) - ok_count,
+        "ok_rate": round(ok_count / len(entries), 4) if entries else 0,
+        "grace_kept": grace_count,
+        "empty": empty_count,
+        # 验活版实际可用源 = 实测通过 + 兜底保留
+        "effective": ok_count + grace_count,
+        "failure_layers": dict(sorted(layers.items(), key=lambda kv: -kv[1])),
+        "quality": {
+            "latency": dict(tiers),          # fast / normal / slow
+            "stability": dict(stability),     # steady / flaky / poor
+        },
+        "four_k": {
+            "scanned": FOUR_K_SCAN,
+            "sources_with_4k": len(has_4k),
+            "sources_alive": len(four_k_alive),
+            "sources_empty": len(four_k_empty),
+            "total_items": four_k_total_items,
+        },
+        "note": "本机可达率：只代表从本机网络出口能否取到数据，不代表源站全球可用性",
+        "sites": entries,
+    }
+
+
+def load_playback_state():
+    """读取播放验证结果 {normalized_api: {ok, stage, reason}}。
+
+    验活只看接口活没活；播放验证看「点开能不能播」。
+    排序时把「确认能播」的源往前放，比单纯按接口速度更有意义。
+    """
+    path = os.path.join(os.path.dirname(STATUS_OUT), "playback-status.json")
+    if not os.path.exists(path):
+        return {}
+    try:
+        with open(path, encoding="utf-8-sig") as f:
+            data = json.load(f)
+    except (OSError, ValueError):
+        return {}
+    out = {}
+    for r in data.get("results") or []:
+        key = normalize_api(r.get("api"))
+        if key:
+            out[key] = r
+    return out
+
+
+def rank_sites(sites, activity=None):
+    """按用户要求的规则排序（P1 排序）：
+
+        前排：普通源，活跃的在前
+        后排：成人源，同样活跃的在前
+
+    「活跃」的衡量，优先级从高到低：
+      1. 本轮是否可用（可用的永远排在不可用前面）
+      2. 历史可用率 ok_rate（连续多轮稳定的更靠前）
+      3. 连续失败次数 fail_streak 少
+      4. 响应快（ms 小）
+      5. 内容多（items 多）
+    activity: {normalized_api: entry}，来自 status.json，用于取历史指标。
+    """
+    activity = activity or {}
+    # 播放验证已停用（见 run_track.py 注释），排序只看验活 + 测速指标
+    playback = {}
+
+    def key(site):
+        api = normalize_api(site.get("api", ""))
+        e = activity.get(api, {})
+        is_adult = (e.get("adult")
+                    or site.get("adult")
+                    or site.get("_adult")
+                    or looks_adult_local(site.get("name"), api))
+        adult_rank = 1 if is_adult else 0
+        ok = e.get("ok")
+        ok_rank = 0 if ok else (1 if ok is False else 2)
+        return (
+            adult_rank,                                   # 普通源(0) 在成人源(1) 前
+            ok_rank,                                      # 可用优先
+            -(e.get("ok_rate") or 0),                     # 历史可用率高优先
+            int(e.get("fail_streak") or 0),               # 连续失败少优先
+            -(e.get("kb_s") or 0),                        # 有效速率高优先
+            int(e.get("ms") or 99999),                    # 响应快优先
+            -(e.get("items") or 0),                       # 条目多优先
+            str(site.get("name") or ""),                  # 最后按名字稳定排序
+        )
+
+    return sorted(sites, key=key)
+
+
+# 壳配置里只允许出现这些字段。其它（_source/_adult 等内部标记、
+# 以及聚合阶段残留的 hot/first/source/adult）一律不写出去：
+# 部分影视壳对未知字段做严格校验，多余字段会导致整份配置加载失败。
+SHELL_SITE_FIELDS = ("key", "name", "type", "api", "searchable",
+                     "quickSearch", "filterable", "ext", "group")
+
+
+def build(sites, name, activity=None):
+    ordered = rank_sites(sites, activity)
+    clean = []
+    for index, s in enumerate(ordered, 1):
+        item = {k: s[k] for k in SHELL_SITE_FIELDS if k in s}
+        # key 重新编号，保证与最终顺序一致（部分壳按 key 排序渲染）
+        item["key"] = "c%03d" % index
+        # 兜底默认值，缺字段的壳可能不显示
+        item.setdefault("type", 1)
+        item.setdefault("searchable", 1)
+        item.setdefault("quickSearch", 1)
+        item.setdefault("filterable", 1)
+        item.setdefault("ext", "")
+        item.setdefault("group", "")
+        clean.append(item)
+    return {"name": name, "spider": "", "wallpaper": "",
+            "sites": clean, "lives": [], "parses": [], "flags": FLAGS}
+
+
+def save_json(path, data):
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    temp_path = path + ".tmp"
+    with open(temp_path, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+    os.replace(temp_path, path)
+
+
+def md_cell(text):
+    return str(text).replace("|", "\\|").replace("\n", " ")
+
+
+def save_links(status, results, previously_ok):
+    now = datetime.now(timezone.utc).astimezone(timezone(timedelta(hours=8)))
+    entries = status["sites"]
+    ok_entries = [e for e in entries if e["ok"]]
+    grace_entries = [e for e in entries if e["effective"] == "grace_kept"]
+    failed_entries = [e for e in entries if e["effective"] == "failed"]
+    base = "https://cdn.jsdelivr.net/gh/%s@%s" % (REPO, BRANCH)
+    raw = "https://raw.githubusercontent.com/%s/%s" % (REPO, BRANCH)
+    fence = "```"
+
+    lines = [
+        "# TVBox 配置地址（自动生成）",
+        "",
+        "生成时间：%s (UTC+8)　上游数据更新：%s" % (
+            now.strftime("%Y-%m-%d %H:%M"), status["upstream_updated"] or "未知"),
+        "",
+        "> **口径说明**：这里的「可用」指**从本机网络出口**能否取到数据，",
+        "> 不代表源站在全球范围内是否可用。换网络环境数字会明显变化。",
+        "",
+        "源数量：去重后共 **%d** 个，本轮实测通过 **%d** 个，兜底保留 **%d** 个，"
+        "不可用 **%d** 个。验活版合计 **%d** 个（**%.1f%%**）。" % (
+            status["total"], status["ok"], status["grace_kept"],
+            len(failed_entries), status["effective"],
+            status["effective"] * 100.0 / status["total"] if status["total"] else 0),
+        "",
+    ]
+    if status["failure_layers"]:
+        lines.append("失败分层：" + "　".join(
+            "`%s` %d" % kv for kv in status["failure_layers"].items()))
+        lines.append("")
+
+    lines.extend([
+        "## 推荐：验活版",
+        "",
+        fence, base + "/config/tvbox-ok.json", fence,
+        "",
+    ])
+
+    # 接口一致性状态（由 check_endpoints.py 上一轮写入）
+    ep_path = os.path.join(os.path.dirname(STATUS_OUT), "endpoint-health.json")
+    if os.path.exists(ep_path):
+        try:
+            with open(ep_path, encoding="utf-8-sig") as f:
+                ep = json.load(f)
+            lines.append("> 接口体检（%s）：%s" % (
+                ep.get("checked_at", ""), ep.get("summary", "")))
+            lines.append(">")
+            for e in ep.get("endpoints") or []:
+                mark = "✅" if e.get("match") else ("❌" if not e.get("ok") else "⚠️")
+                detail = ("%d 站" % e["sites"]) if e.get("sites") is not None else e.get("error", "")
+                lines.append("> - %s `%s`：%s" % (mark, e.get("endpoint"), detail))
+            lines.append("")
+        except (OSError, ValueError):
+            pass
+
+    lines.extend([
+        "## 全量版（包含暂时不可用的源）",
+        "",
+        fence, base + "/config/tvbox-all.json", fence,
+        "",
+        "## 跟踪快照（机器可读）",
+        "",
+        fence, base + "/config/status.json", fence,
+        "",
+        "## GitHub 原始直链（备用）",
+        "",
+        fence, raw + "/config/tvbox-ok.json", fence,
+        "",
+        "## 更新与验活说明",
+        "",
+        "- 每天 4 次（北京 07:00 / 12:00 / 18:00 / 23:00）在本机同步上游并验活，结果推送到本仓库。",
+        "- 验活口径：请求接口 `?ac=list`，解析出 CMS JSON（含 list/class）或 XML（含 list 节点）才算通过。",
+        "- 同一 API 只测一次；同一域名的源串行探测，避免触发源站限速。",
+        "- 自适应超时：首次 %ds，超时类失败再放宽到 %ds 重试——慢但能用的源不再被误杀。" % (
+            TIMEOUT, TIMEOUT_MAX),
+        "- 失败按层记录（DNS / TCP / TLS / HTTP / CONTENT），区分「域名没了」「握手被重置」「网页拦截」。",
+        "- 兜底只针对临时性失败（超时/重置/5xx）；DNS 失败、端口拒连、4xx 属确定性死亡，不保留。",
+        "- **排序规则**：前排普通源、后排成人源；各自内部按活跃度（可用 > 历史可用率 > 延迟 > 内容量）排列。",
+        "",
+        "## 本轮实测可用源（%d）" % len(ok_entries),
+        "",
+        "| # | 名称 | API | 响应 | 分类 | 条目 | 历史可用率 |",
+        "|---|---|---|---|---|---|---|",
+    ])
+    for index, entry in enumerate(
+            sorted(ok_entries, key=lambda e: (-(e.get("items") or 0), e["ok_rate"])), 1):
+        api = str(entry["api"]).replace("|", "%7C")
+        lines.append("| %d | %s | `%s` | %dms | %d | %d | %.0f%% |" % (
+            index, md_cell(entry["name"]), api, entry["ms"],
+            entry.get("classes") or 0, entry.get("items") or 0, entry["ok_rate"] * 100))
+
+    # 空库源：能连上但 list 为空，壳里打开就是「暂无数据」
+    empty = [e for e in ok_entries if e.get("empty")]
+    if empty:
+        lines.extend(["", "### 空库源（%d）：能连上但无内容，壳里会显示「暂无数据」" % len(empty), ""])
+        for e in empty:
+            lines.append("- %s `%s`" % (e["name"], str(e["api"]).replace("|", "%7C")))
+
+    # ---- 4K 内容（A 方案：分类层面能查到多少 4K 内容）
+    fk = status.get("four_k") or {}
+    if fk.get("scanned"):
+        alive = sorted([e for e in ok_entries if e.get("four_k") and not e["four_k"]["empty"]],
+                       key=lambda x: -x["four_k"]["total_4k"])
+        shells = [e for e in ok_entries if e.get("four_k") and e["four_k"]["empty"]]
+        lines.extend([
+            "", "## 4K 内容（%d 个源有 4K 分类，其中 %d 个有货）" % (
+                fk.get("sources_with_4k", 0), fk.get("sources_alive", 0)),
+            "",
+            "> 这里查的是**分类/备注层面有没有 4K 内容**，不是解码验证视频实际分辨率。",
+            "> 「空壳」指分类存在但一条内容都没有——壳里点进去就是空白。",
+            ""])
+        if alive:
+            lines.extend(["| 源 | 4K 分类 | 该类条目数 | 备注 |", "|---|---|---|---|"])
+            for e in alive:
+                info = e["four_k"]
+                labels = "、".join(info["categories"][:3])
+                lines.append("| %s | %s | %d | `%s` |" % (
+                    md_cell(e["name"]), md_cell(labels), info["total_4k"],
+                    str(e["api"]).replace("|", "%7C")))
+        else:
+            lines.append("- 无：所有有 4K 分类的源目前都是空壳，或没有源提供 4K 分类。")
+        if shells:
+            lines.extend(["", "### 4K 空壳源（%d）：有分类但无内容" % len(shells), ""])
+            for e in shells:
+                labels = "、".join(e["four_k"]["categories"][:3])
+                lines.append("- %s（%s）" % (md_cell(e["name"]), md_cell(labels)))
+
+    if grace_entries:
+        lines.extend([
+            "", "## 兜底保留（%d）：本轮失败但上轮可用，暂留在验活版" % len(grace_entries),
+            "", "| 名称 | API | 本轮结果 | 连续失败 |", "|---|---|---|---|"])
+        for e in sorted(grace_entries, key=lambda x: -(x.get("ok_rate") or 0)):
+            lines.append("| %s | `%s` | %s | %d |" % (
+                md_cell(e["name"]), str(e["api"]).replace("|", "%7C"),
+                e["status"], e["fail_streak"]))
+
+    # 失败升级：连续失败 >= 3 次且历史可用率低，视为建议剔除
+    drop = [e for e in entries
+            if e["effective"] == "failed" and e["fail_streak"] >= 3 and e["ok_rate"] < 0.3]
+    if drop:
+        lines.extend(["", "## 建议剔除（%d）：连续失败 ≥3 次且历史可用率 <30%%" % len(drop), ""])
+        for e in sorted(drop, key=lambda x: -x["fail_streak"])[:20]:
+            lines.append("- **%s**（连续失败 %d 次，历史可用率 %.0f%%，%s） `%s`" % (
+                e["name"], e["fail_streak"], e["ok_rate"] * 100, e["status"],
+                str(e["api"]).replace("|", "%7C")))
+
+    lines.extend(["", "## 本轮未通过验活（%d）" % len(failed_entries), "",
+                  "| 源 | 结果 | 层级 | 原因 |", "|---|---|---|---|"])
+    if failed_entries:
+        for e in failed_entries:
+            lines.append("| %s | %s | %s | %s |" % (
+                md_cell(e["name"]), e["status"], e.get("layer") or "-",
+                md_cell(e["error"] or "-")))
+    else:
+        lines.append("| 无 | - | - | - |")
+
+    now_ok = {normalize_api(e["api"]) for e in ok_entries}
+    newly_ok = [e for e in ok_entries if normalize_api(e["api"]) not in previously_ok]
+    newly_failed = [e for e in entries
+                    if not e["ok"] and normalize_api(e["api"]) in previously_ok]
+    lines.extend(["", "## 与上一轮相比", "",
+                  "新增可用 **%d** 个；本轮失效 **%d** 个（相对上轮验活版）。" % (
+                      len(newly_ok), len(newly_failed)), ""])
+    for heading, items in (
+            ("新增可用", [e["name"] + "  " + e["api"] for e in newly_ok]),
+            ("本轮失效", ["%s  %s" % (e["name"], e["api"]) for e in newly_failed])):
+        lines.extend(["### " + heading, ""])
+        lines.extend(["- " + x for x in items] if items else ["- 无"])
+        lines.append("")
+
+    with open(LINKS_OUT, "w", encoding="utf-8", newline="\n") as f:
+        f.write("\n".join(lines))
+
+
+# ---------------------------------------------------------------- 主流程
+
+def main():
+    os.makedirs(OUT_DIR, exist_ok=True)
+    updated, total, sites, skipped_empty, skipped_dup, added = load_sites()
+    previous = load_previous_status()
+
+    hosts = {host_of(s["api"]) for s in sites}
+    print("=" * 60)
+    print("影视壳源跟踪　上游更新时间：%s" % (updated or "未知"))
+    print("上游原始 %d 条，去重后 %d 条（单仓新增 %d），跳过空 %d / 重复 %d"
+          % (total, len(sites), added, skipped_empty, skipped_dup))
+    print("涉及域名 %d 个；同域名串行（间隔 %.1fs），超时 %ds，重试 %d 次"
+          % (len(hosts), HOST_DELAY, TIMEOUT, RETRIES))
+    print("=" * 60)
+
+    # 全量版也用同一套排序（普通源在前），只是不筛掉不可用的
+    save_json(ALL_OUT, build(sites, "CineNest 全量采集源",
+                             {normalize_api(s["api"]): s for s in sites}))
+    print("[完成] %s" % ALL_OUT)
+
+    started = time.monotonic()
+
+    # ---- 轮换验活：每轮只测一半，未测的一半沿用上一轮结论 ----
+    # ROTATE_GROUP 为 A/B 时启用；为空或 all 时全量验活。
+    rotate = (ROTATE_GROUP or "").upper()
+    if rotate in ("A", "B"):
+        group_a, group_b, load = balanced_groups(sites, previous)
+        targets = group_a if rotate == "A" else group_b
+        skipped_group = group_b if rotate == "A" else group_a
+        print("[轮换] 本轮测 %s 组：%d 个源（预计耗时 %.0fs）；跳过 %s 组：%d 个源"
+              % (rotate, len(targets),
+                 (load[rotate] / 1000.0) / max(1, min(32, len(targets) // 3)),
+                 "B" if rotate == "A" else "A", len(skipped_group)))
+        print("[轮换] 两组规模：A=%d 源 / B=%d 源（按历史耗时均衡）"
+              % (len(group_a), len(group_b)))
+    else:
+        targets = sites
+        skipped_group = []
+        print("[全量] 本轮测全部 %d 个源" % len(sites))
+
+    results = probe_all(targets)
+    print("[验证] 本组完成，用时 %.1fs" % (time.monotonic() - started))
+
+    # 未测组：构造「沿用上一轮」的结果，参与后续统一处理。
+    # 关键：不能简单丢弃，否则它们会从 tvbox-ok.json 里消失。
+    if skipped_group:
+        carried = 0
+        for s in skipped_group:
+            key = normalize_api(s["api"])
+            old = previous.get(key)
+            if not old:
+                # 上一轮没有记录（新源），本轮没测到 → 标为未知，不纳入可用
+                results.append(ProbeResult(s, "NOT_PROBED", 0,
+                                           "本轮未测（轮换）", "ROTATE"))
+                continue
+            st = old.get("status") or "UNKNOWN"
+            results.append(ProbeResult(
+                s, st, int(old.get("ms") or 0),
+                "沿用上轮结论（轮换跳过）", old.get("layer") or "",
+                classes=int(old.get("classes") or 0),
+                items=int(old.get("items") or 0),
+                four_k=(old.get("four_k") if old.get("four_k") else None),
+            ))
+            carried += 1
+        print("[轮换] 沿用上轮结论 %d 个源" % carried)
+
+    ok_sites = [r.site for r in results if r.ok]
+    grace_keys = set()
+    if OK_GRACE:
+        kept = list(ok_sites)
+        ok_keys = {normalize_api(s["api"]) for s in ok_sites}
+        # 只对「临时性失败」兜底：域名解析失败/端口拒连/HTTP 4xx 属于确定性死亡，
+        # 不该继续留在验活版里污染结果。
+        TRANSIENT = ("TIMEOUT", "TLS_RESET", "CONN_ABORTED", "INCOMPLETE_RESPONSE",
+                     "CONNECTION_ERROR", "HTTP_502", "HTTP_503", "HTTP_504",
+                     "HTTP_523", "HTTP_429")
+        for r in results:
+            key = normalize_api(r.site["api"])
+            if key in ok_keys:
+                continue
+            old = previous.get(key)
+            if r.status in TRANSIENT and old and old.get("ok"):
+                kept.append(r.site)
+                grace_keys.add(key)
+        ok_sites = kept
+        print("[兜底] 临时失败但上轮可用的源保留 %d 个" % len(grace_keys))
+
+    previously_ok = {k for k, v in previous.items() if v.get("ok")}
+    status = build_status(updated, results, previous, grace_keys)
+
+    # P2：去掉「同域名 + 同路径」的真重复（不同路径的上游线路全部保留）
+    items_by_api = {normalize_api(e["api"]): e for e in status["sites"]}
+    enriched = []
+    for s in ok_sites:
+        e = items_by_api.get(normalize_api(s["api"]), {})
+        enriched.append(dict(s, ok=e.get("ok", False), items=e.get("items", 0)))
+    ok_deduped, dup_removed = dedupe_same_endpoint(enriched)
+    if dup_removed:
+        print("[去重] 同域名同路径冗余 %d 个已合并" % dup_removed)
+
+    save_json(OK_OUT, build(ok_deduped, "CineNest 验活版", items_by_api))
+
+    # 普通源 / 成人源分开出档
+    # 判定统一走 status 里已算好的 adult 字段，避免各处规则不一致
+    adult_keys = {normalize_api(e["api"]) for e in status["sites"] if e.get("adult")}
+    normal_sites = [s for s in ok_deduped
+                    if normalize_api(s.get("api", "")) not in adult_keys]
+    adult_sites = [s for s in ok_deduped
+                   if normalize_api(s.get("api", "")) in adult_keys]
+    save_json(OK_NORMAL_OUT, build(normal_sites, "CineNest 验活版·普通源", items_by_api))
+    save_json(OK_ADULT_OUT, build(adult_sites, "CineNest 验活版·成人源", items_by_api))
+    print("[分档] 普通源 %d 个 -> %s" % (len(normal_sites), os.path.basename(OK_NORMAL_OUT)))
+    print("[分档] 成人源 %d 个 -> %s" % (len(adult_sites), os.path.basename(OK_ADULT_OUT)))
+
+    save_json(STATUS_OUT, status)
+    save_links(status, results, previously_ok)
+
+    print()
+    print("=" * 60)
+    print("实测通过 %d，兜底保留 %d，验活版合计 %d（去重后 %d）/ %d（%.1f%%）" % (
+        status["ok"], status["grace_kept"], len(ok_sites), len(ok_deduped), len(sites),
+        len(ok_deduped) * 100.0 / len(sites) if sites else 0))
+    quality = status.get("quality") or {}
+    if quality:
+        lat = quality.get("latency") or {}
+        sta = quality.get("stability") or {}
+        print("质量分层：延迟 %s　稳定性 %s" % (
+            " ".join("%s=%d" % kv for kv in lat.items()) or "-",
+            " ".join("%s=%d" % kv for kv in sta.items()) or "-"))
+    if status["failure_layers"]:
+        print("失败分层：%s" % "　".join(
+            "%s=%d" % kv for kv in status["failure_layers"].items()))
+    if status["empty"]:
+        print("空库源（能连但无内容）：%d 个" % status["empty"])
+    print("输出：%s / %s / %s / %s" % (ALL_OUT, OK_OUT, STATUS_OUT, LINKS_OUT))
+    print("=" * 60)
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except Exception as error:  # noqa: BLE001
+        print("[跟踪失败] %s" % error, file=sys.stderr)
+        sys.exit(1)
