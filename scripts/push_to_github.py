@@ -82,6 +82,7 @@ FILES = [
     "scripts/misatv_spider_check.py",
     "scripts/sync_upstream.py",
     "README.md",
+    "BACKUP-NOTE.md",
 ]
 # 只在本地保留、不推送的：data/seed.json、data/history/*（体积与隐私考虑）
 
