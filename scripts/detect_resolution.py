@@ -31,7 +31,7 @@ OUT = os.path.join(ROOT, "config", "resolution-map.json")
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
                     "(KHTML, like Gecko) Chrome/120.0 Safari/537.36",
       "Connection": "close"}
-TIMEOUT = 12
+TIMEOUT = int(os.environ.get("RES_TIMEOUT", "8"))
 SAMPLE_N = int(os.environ.get("RES_SAMPLE_N", "20"))
 GAP = float(os.environ.get("RES_GAP", "1.5"))
 
