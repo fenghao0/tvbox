@@ -77,6 +77,15 @@ def fetch(url):
 
 
 def urls_for(entry):
+    """返回该来源的候选下载地址。
+
+    两种来源：
+      GitHub 文件    {repo, branch, path}        -> raw + jsDelivr 镜像
+      自建站直链     {repo: 简称, _url: 完整URL} -> 直接用该地址
+    """
+    direct = entry.get("_url")
+    if direct:
+        return [direct]
     repo, branch, path = entry["repo"], entry.get("branch", "main"), entry["path"]
     quoted = urllib.parse.quote(path)
     return [
