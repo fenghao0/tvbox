@@ -1,19 +1,21 @@
 name: 兜底保活（DSH 停摆时接管）
 
-# 目的：tvbox-jk 的日常验活跑在本机 DSH 上。本机可能关机、断网或 DSH 未启动，
+# 目的：日常验活跑在本机 DSH 上。本机可能关机、断网或 DSH 未启动，
 # 那样 config/ 会停止更新而对外地址仍在被读取。
 #
-# 这个工作流只做兜底：
-#   1. 检查数据的生成时间
-#   2. 若距今 < STALE_HOURS（默认 12 小时）→ 说明本机在正常工作，直接跳过
-#   3. 若超过阈值 → 视为本机停摆，在本工作流里跑一遍官方验活逻辑补上
+# 触发条件：config/status.json 的生成时间距今超过 STALE_HOURS（默认 12 小时）。
 #
-# 这样日常不消耗 Actions 额度，也不会和本机任务互相覆盖。
+# 兜底流程（关键：不复用聚合后的 cmstv.json，避免格式不兼容）：
+#   1. 从上游 zknjjjx/tvbox 重新拉原始 cmstv.json
+#   2. 跑 build_config.py 生成 tvbox-ok / tvbox-all
+#   3. 若成功，再恢复聚合清单（让下一轮本机任务照常）
+#
+# 2026-12-01：sync.yml 已禁用，日常数据由本机 DSH 任务负责；
+# 本工作流仅在本机停摆时提供一份"能用"的配置，不追求最新的源覆盖。
 
 on:
   schedule:
-    # 每 6 小时检查一次：UTC 0/6/12/18 点 = 北京 8/14/20/2 点
-    - cron: '0 */6 * * *'
+    - cron: '0 */6 * * *'      # 每 6 小时：北京 8/14/20/2 点
   workflow_dispatch:
 
 permissions:
@@ -42,18 +44,13 @@ jobs:
         id: check
         run: |
           python - <<'PY'
-          import json, os, sys
+          import json, os
           from datetime import datetime, timezone
 
           stale_hours = float(os.environ.get("STALE_HOURS", "12"))
-
-          # 本仓库里可能存在的“新鲜度证据”，按优先级排列：
-          #   config/interface-status.json  build_config.py 每轮写入 checked_at
-          #   config/status.json            聚合式跟踪器写入 generated_at
-          #   最后回退到文件 mtime
           candidates = [
-              ("config/interface-status.json", ("checked_at",)),
               ("config/status.json", ("generated_at",)),
+              ("config/interface-status.json", ("checked_at",)),
           ]
 
           def parse(ts):
@@ -81,7 +78,6 @@ jobs:
                       newest, source = ts, "%s:%s" % (path, k)
 
           if newest is None:
-              # 没有任何时间戳：退化为看 index 文件修改时间
               for path in ("config/tvbox-ok.json", "LINKS.md"):
                   if os.path.exists(path):
                       ts = datetime.fromtimestamp(os.path.getmtime(path), timezone.utc)
@@ -107,7 +103,11 @@ jobs:
         if: steps.check.outputs.needed != 'true'
         run: echo "DSH 本机任务运行正常，本次不接管。"
 
-      - name: 拉取上游并镜像
+      - name: 备份聚合清单（兜底不能污染它）
+        if: steps.check.outputs.needed == 'true'
+        run: cp cmstv.json cmstv.aggregated.json
+
+      - name: 从上游拉取原始清单
         if: steps.check.outputs.needed == 'true'
         run: python sync.py
 
@@ -115,9 +115,14 @@ jobs:
         if: steps.check.outputs.needed == 'true'
         run: python build_config.py
 
+      - name: 恢复聚合清单
+        if: steps.check.outputs.needed == 'true'
+        run: cp cmstv.aggregated.json cmstv.json
+
       - name: 提交变更
         if: steps.check.outputs.needed == 'true'
         run: |
+          rm -f cmstv.aggregated.json
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
@@ -125,6 +130,6 @@ jobs:
             echo "无变化"
             exit 0
           fi
-          git commit -m "chore: 兜底保活（本机停摆超过 ${STALE_HOURS} 小时）"
+          git commit -m "chore: 兜底保活（本机停摆超过 ${STALE_HOURS} 小时，已用上游清单重建）"
           git pull --rebase --autostash -X theirs origin main || true
           git push
