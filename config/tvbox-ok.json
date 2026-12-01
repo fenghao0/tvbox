@@ -719,17 +719,6 @@
       "group": "采集源"
     },
     {
-      "key": "c110",
-      "name": "api.souavzyw.net",
-      "type": 1,
-      "api": "https://api.souavzyw.net/api.php/provide/vod",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "ext": "",
-      "group": "采集源"
-    },
-    {
       "key": "c111",
       "name": "beiyong.slapibf.com",
       "type": 1,
@@ -855,6 +844,17 @@
       "name": "老刘备·🕹️淘片┃采集",
       "type": 1,
       "api": "https://taopianapi.com/cjapi/mc/vod/json.html",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "ext": "",
+      "group": "单仓"
+    },
+    {
+      "key": "c129",
+      "name": "老刘备·🥗┃非凡┃资源",
+      "type": 1,
+      "api": "http://ffzy1.tv/api.php/provide/vod/",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
