@@ -1,0 +1,38 @@
+{
+ "at": "2026-12-02 00:07:46",
+ "total": 6,
+ "with_resolution": 4,
+ "vertical": 1,
+ "vertical_ratio": 0.25,
+ "note": "分辨率取自 m3u8 的 RESOLUTION 标签；bandwidth 为源自报，可能虚标",
+ "entries": [
+  {
+   "api": "https://apilsbzy1.com/api.php/provide/vod",
+   "name": "老色逼 - NSFW",
+   "orientation": "横屏",
+   "resolution": "720x406",
+   "declared_kbps": 1500
+  },
+  {
+   "api": "https://jkunzyapi.com/api.php/provide/vod/?ac=list",
+   "name": "💕jkun(直连)",
+   "orientation": "横屏",
+   "resolution": "1280x720",
+   "declared_kbps": 2000
+  },
+  {
+   "api": "https://beiyong.slapibf.com/api.php/provide/vod",
+   "name": "森林 - NSFW",
+   "orientation": "横屏",
+   "resolution": "1280x720",
+   "declared_kbps": 1500
+  },
+  {
+   "api": "https://xingba222.com/api.php/provide/vod",
+   "name": "杏吧 - NSFW",
+   "orientation": "竖屏",
+   "resolution": "708x1280",
+   "declared_kbps": 3131
+  }
+ ]
+}
