@@ -45,10 +45,11 @@ CAP = 2 * 1024 * 1024
 SAMPLE_N = int(os.environ.get("PB_SAMPLE_N", "12"))
 PLAY_SECONDS = int(os.environ.get("PB_PLAY_SECONDS", "8"))
 # 每个源测几条片源：
-#   1 = 只测第一条（快，日常用）
-#   3 = 测前三条取最差（准，周度细测用；耗时约 3 倍）
-# 参考豆包 probe_play_multi.py 的多线路方法论。
-PLAYS = int(os.environ.get("PB_PLAYS", "1"))
+#   1 = 只测第一条（最快，但单样本不可靠）
+#   2 = 测前两条取最差（日常默认：比 1 可靠，比 3 省 1/3 时间）
+#   3 = 测前三条取最差（周度细测用）
+# 参考豆包 probe_play_multi.py 与 yingsu（每接口测 5 个链接算平均）。
+PLAYS = int(os.environ.get("PB_PLAYS", "2"))
 GAP = float(os.environ.get("PB_GAP", "2"))
 WARMUP = float(os.environ.get("PB_WARMUP", "3"))
 
@@ -497,8 +498,20 @@ def main():
         if worst:
             rec["verdict"] = worst
             rec["worst_verdict"] = worst
-            # 代表值取最差那条的读数
-            for k in ("avg_kbps", "min_kbps", "stalls", "thr_kbps", "mb", "segments"):
+            # P1：判定取最差（保守，反映「最坏情况」）；
+            # 但 avg_kbps 取所有成功片源的平均（反映「典型体验」）。
+            # 只取最差那条的读数会让排序失真——一个片源慢不代表整体差。
+            # 参考 yingsu：它对每条接口测 5 个链接后算平均值。
+            ok_plays = [p for p in rec["_per_play"]
+                        if p.get("ok") and "avg_kbps" in p]
+            if ok_plays:
+                rec["avg_kbps"] = int(sum(p["avg_kbps"] for p in ok_plays)
+                                      / len(ok_plays))
+                rec["min_kbps"] = min(p["min_kbps"] for p in ok_plays)
+                rec["stalls"] = sum(p.get("stalls", 0) for p in ok_plays)
+                rec["mb"] = round(sum(p.get("mb", 0) for p in ok_plays), 2)
+                rec["plays_measured"] = len(ok_plays)
+            for k in ("thr_kbps", "segments"):
                 if k in worst_sp:
                     rec[k] = worst_sp[k]
         elif rec.get("plays_ok") == 0:
