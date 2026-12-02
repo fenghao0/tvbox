@@ -65,6 +65,10 @@ FILES = [
     "scripts/history.py",
     "scripts/cleanup_repo.py",
     "scripts/push_to_github.py",
+    # 两段式流程脚本（2026-12-03 起为主流程）
+    "scripts/stage_verify.py",
+    "scripts/stage_publish.py",
+    "scripts/detect_playurl_spoof.py",
     # 2026-12-03 精简：不再推送一次性诊断脚本（本地保留，按需手动运行）
     #   check_playback / check_cms_playback / sample_playback / calibrate_playback
     #   test_playback_verify / diag_segment / check_quality / probe_cdn_concentration
