@@ -3,37 +3,34 @@
 > 本文件由 `scripts/run_track.py` 每轮自动更新，记录各环节执行时间。
 > 明细数据在 `config/stage-timing.json`（保留最近 200 轮）。
 
-## 最近一轮（2026-12-02 10:13:08）
+## 最近一轮（2026-12-02 10:31:17）
 
 | 环节 | 耗时 | 状态 |
 |---|---|---|
-| refresh_sources | 12.1s | ❌ |
-| aggregate_sources | 15.5s | ✅ |
-| probe_sources | 64.2s | ✅ |
-| dual_network | 0.1s | ✅ |
-| observe_spiders | 9.1s | ✅ |
-| playback_probe | 141.1s | ❌ |
-| push_to_github | 93.0s | ✅ |
-| check_endpoints | 16.1s | ✅ |
-| **合计** | **351.2s** | |
+| build_play_rank | 0.2s | ✅ |
+| probe_sources | 60.2s | ✅ |
+| observe_spiders | 12.5s | ✅ |
+| playback_probe | 85.4s | ✅ |
+| **合计** | **158.3s** | |
 
 ## 近 7 轮 vs 近 30 轮
 
 | 环节 | 7轮中位 | 30轮中位 | 最小 | 最大 | 失败率 |
 |---|---|---|---|---|---|
-| aggregate_sources | 11.5s | 17.1s | 4.7s | 121.1s | 0% |
-| check_endpoints | 7.7s | 11.2s | 2.4s | 18.5s | 0% |
-| detect_resolution | 122.1s | 116.9s | 59.5s | 127.6s | 0% |
+| aggregate_sources | 10.8s | 17.1s | 4.7s | 121.1s | 0% |
+| build_play_rank | 0.2s | 0.2s | 0.2s | 0.2s | 0% |
+| check_endpoints | 6.2s | 11.2s | 2.4s | 18.5s | 0% |
+| detect_resolution | 116.9s | 116.9s | 59.5s | 127.6s | 0% |
 | dual_network | 0.1s | 0.1s | 0.1s | 0.1s | 0% |
-| observe_spiders | 9.4s | 9.4s | 9.1s | 9.8s | 0% |
-| playback_probe | 113.4s | 113.4s | 68.3s | 157.3s | 75% |
-| playback_sample | 206.5s | 179.2s | 40.7s | 339.1s | 0% |
-| probe_sources | 41.5s | 49.6s | 32.3s | 155.2s | 0% |
-| push_to_github | 66.5s | 71.0s | 30.2s | 189.1s | 0% |
-| refresh_sources | 35.4s | 57.1s | 8.6s | 175.5s | 83% |
-| **合计** | | **351.2s** | 151.0s | 649.8s | |
+| observe_spiders | 9.8s | 9.8s | 9.1s | 12.5s | 0% |
+| playback_probe | 85.8s | 85.8s | 68.3s | 157.3s | 60% |
+| playback_sample | 192.8s | 179.2s | 40.7s | 339.1s | 0% |
+| probe_sources | 41.8s | 50.0s | 32.3s | 155.2s | 0% |
+| push_to_github | 62.4s | 71.0s | 30.2s | 189.1s | 0% |
+| refresh_sources | 29.2s | 57.1s | 8.6s | 175.5s | 83% |
+| **合计** | | **317.6s** | 151.0s | 649.8s | |
 
-## 最近 13 轮总时长
+## 最近 14 轮总时长
 
 | 时间 | 总耗时 | 可用源 |
 |---|---|---|
@@ -50,6 +47,7 @@
 | 12-02 08:57 | 171s | 190/251 |
 | 12-02 09:16 | 213s | 189/251 |
 | 12-02 10:13 | 351s | 189/252 |
+| 12-02 10:31 | 158s | 191/252 |
 
 ---
 
