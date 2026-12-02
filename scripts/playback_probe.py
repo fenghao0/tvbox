@@ -351,8 +351,8 @@ def main():
     probe_workers = int(os.environ.get("PB_PROBE_WORKERS", "5"))
     print("[探测] %d 个源，并发 %d" % (len(picked), probe_workers), flush=True)
     probed = []
-    with cf.ThreadPoolExecutor(max_workers=probe_workers) as pool:
-        for rec in pool.map(probe_source, picked):
+    with cf.ThreadPoolExecutor(max_workers=probe_workers) as executor:
+        for rec in executor.map(probe_source, picked):
             probed.append(rec)
             print("  探测 %-26s %-6s %s" % (
                 str(rec["name"])[:26], "可播" if rec["ok"] else "失败",
