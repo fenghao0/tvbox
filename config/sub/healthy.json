@@ -1,13 +1,13 @@
 {
- "generated_at": "2026-12-02 22:04:04",
+ "generated_at": "2026-12-03 00:38:35",
  "note": "档位规模与质量分布统计（不含源明细）。要具体源请用各档位配置文件。",
  "tiers": {
-  "normal": 23,
-  "degraded": 23,
-  "adult": 15,
+  "normal": 4,
+  "degraded": 9,
+  "adult": 53,
   "triple": 36,
-  "uncertain": 39,
-  "all": 136
+  "uncertain": 35,
+  "all": 137
  },
  "tier_labels": {
   "normal": "普通（实测流畅）",
@@ -18,16 +18,16 @@
   "all": "全量（仅验活通过）"
  },
  "verify_status": {
-  "available": 137,
+  "available": 135,
   "limited": 16,
-  "failed": 54,
-  "grace_kept": 47
+  "failed": 53,
+  "grace_kept": 51
  },
  "play_verdict": {
-  "流畅": 48,
-  "偶卡": 18,
-  "卡": 27,
-  "卡顿": 12
+  "流畅": 47,
+  "偶卡": 17,
+  "卡": 25,
+  "卡顿": 17
  },
- "total_sources": 254
+ "total_sources": 255
 }
