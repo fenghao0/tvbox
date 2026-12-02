@@ -16,10 +16,10 @@ import time
 import urllib.parse
 import urllib.request
 
-ROOT = r"E:\AI数据\DeepSeekHarnessWorkspace\tvbox-jk"
+ROOT = r"E:\AI数据\DeepSeekHarnessWorkspace\tvbox"
 STATUS = os.path.join(ROOT, "config", "status.json")
 OUT = os.path.join(ROOT, "config", "playback-probe.json")
-UA = {"User-Agent": "Mozilla/5.0 (compatible; tvbox-jk/1.0)", "Connection": "close"}
+UA = {"User-Agent": "Mozilla/5.0 (compatible; tvbox/1.0)", "Connection": "close"}
 TIMEOUT = 20
 SLICE_CAP = 256 * 1024      # 每个分片最多读 256KB
 SAMPLES = 2
