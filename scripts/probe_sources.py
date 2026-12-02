@@ -4,7 +4,7 @@
 
 设计要点（相对仓库原有 build_config.py 的改动）：
 1. 由本机（DSH 定时任务）调度，每天 4 次（北京 07:00 / 12:00 / 18:00 / 23:00），
-   不走 GitHub Actions，产物推送到 fenghao0/tvbox-jk。
+   不走 GitHub Actions，产物推送到 fenghao0/tvbox。
 2. 先去重再验活：同一 API 只测一次；同一域名串行、不同域名并行，
    避免把同一个源站打爆被限速。
 3. 验活口径与 build_config.py 保持一致：请求 `?ac=list`，
@@ -48,7 +48,7 @@ OK_ADULT_OUT = os.path.join(OUT_DIR, "tvbox-ok-adult.json")
 STATUS_OUT = os.path.join(OUT_DIR, "status.json")
 LINKS_OUT = "LINKS.md"
 
-REPO = os.environ.get("TARGET_REPO", "fenghao0/tvbox-jk")
+REPO = os.environ.get("TARGET_REPO", "fenghao0/tvbox")
 BRANCH = "main"
 TIMEOUT = int(os.environ.get("PROBE_TIMEOUT", "10"))
 # 慢源放宽档：实测有源站 TCP 握手就要 8 秒，只给 10s 会被误杀
