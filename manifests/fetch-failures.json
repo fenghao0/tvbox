@@ -1,15 +1,8 @@
 {
- "at": "2026-12-02 12:07 UTC+8",
+ "at": "2026-12-02 20:08 UTC+8",
  "failed": [
-  "OK/http://ok321.top/tv",
   "danqilin710/tvbox-config/qilin_plus.json",
-  "yoursmile66/TVBox/XC.json",
-  "zknjjjx/tvbox/config/tvbox-ok.json",
-  "小盒子/http://xhztv.top/4k.json",
-  "小米/https://mitvbox.xyz/小米/DEMO.json",
-  "巧技/http://cdn.qiaoji8.com/tvbox.json",
-  "王二小/http://tvbox.王二小放牛娃.top/",
-  "饭太硬/http://www.饭太硬.com/tv"
+  "dxawi/https://dxawi.github.io/0/0.json"
  ],
- "failed_count": 9
+ "failed_count": 2
 }
