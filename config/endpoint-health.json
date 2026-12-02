@@ -1,0 +1,75 @@
+{
+ "checked_at": "2026-12-02 10:13:08",
+ "local_sites": 143,
+ "endpoints": [
+  {
+   "endpoint": "raw",
+   "url": "https://raw.githubusercontent.com/fenghao0/tvbox/main/config/tvbox-ok.json",
+   "ok": true,
+   "sites": 143,
+   "extra_fields": [
+    "orientation",
+    "resolution"
+   ],
+   "error": "",
+   "ms": 1734,
+   "match": true
+  },
+  {
+   "endpoint": "jsdelivr-cdn",
+   "url": "https://cdn.jsdelivr.net/gh/fenghao0/tvbox@main/config/tvbox-ok.json",
+   "ok": true,
+   "sites": 143,
+   "extra_fields": [
+    "orientation",
+    "resolution"
+   ],
+   "error": "",
+   "ms": 2765,
+   "match": true
+  },
+  {
+   "endpoint": "jsdelivr-fastly",
+   "url": "https://fastly.jsdelivr.net/gh/fenghao0/tvbox@main/config/tvbox-ok.json",
+   "ok": true,
+   "sites": 136,
+   "extra_fields": [
+    "orientation",
+    "resolution"
+   ],
+   "error": "",
+   "ms": 3827,
+   "match": false
+  },
+  {
+   "endpoint": "jsdelivr-gcore",
+   "url": "https://gcore.jsdelivr.net/gh/fenghao0/tvbox@main/config/tvbox-ok.json",
+   "ok": true,
+   "sites": 136,
+   "extra_fields": [
+    "orientation",
+    "resolution"
+   ],
+   "error": "",
+   "ms": 5500,
+   "match": false
+  },
+  {
+   "endpoint": "jsdelivr-testingcf",
+   "url": "https://testingcf.jsdelivr.net/gh/fenghao0/tvbox@main/config/tvbox-ok.json",
+   "ok": true,
+   "sites": 136,
+   "extra_fields": [
+    "orientation",
+    "resolution"
+   ],
+   "error": "",
+   "ms": 2141,
+   "match": false
+  }
+ ],
+ "matched": 2,
+ "total_endpoints": 5,
+ "healthy": false,
+ "summary": "3/5 个节点与本地不一致（CDN 缓存滞后，用户可能拿到旧配置）"
+}
