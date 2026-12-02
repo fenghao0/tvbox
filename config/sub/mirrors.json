@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-03 00:38:35",
+ "generated_at": "2026-12-03 02:00:26",
  "note": "同一份配置的多个镜像地址，按可用性排序。国内 raw 常被拦，优先用前面的代理。",
  "config": "tvbox-ok-normal.json",
  "mirrors": [
