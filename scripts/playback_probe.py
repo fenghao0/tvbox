@@ -44,6 +44,11 @@ TIMEOUT = int(os.environ.get("PB_TIMEOUT", "8"))
 CAP = 2 * 1024 * 1024
 SAMPLE_N = int(os.environ.get("PB_SAMPLE_N", "12"))
 PLAY_SECONDS = int(os.environ.get("PB_PLAY_SECONDS", "8"))
+# 每个源测几条片源：
+#   1 = 只测第一条（快，日常用）
+#   3 = 测前三条取最差（准，周度细测用；耗时约 3 倍）
+# 参考豆包 probe_play_multi.py 的多线路方法论。
+PLAYS = int(os.environ.get("PB_PLAYS", "1"))
 GAP = float(os.environ.get("PB_GAP", "2"))
 WARMUP = float(os.environ.get("PB_WARMUP", "3"))
 
@@ -172,13 +177,24 @@ def sustained(m3u8, seconds, segs_hint=None):
             "mb": round(total_bytes / 1048576, 2)}
 
 
-def probe_source(entry):
-    """一次请求链路，产出播放判定 + 分辨率信息。"""
+def probe_source(entry, plays=1):
+    """走详情→m3u8→首片三关，产出播放判定 + 分辨率信息。
+
+    plays > 1 时测多个片源（列表里前 N 条），每条单独判定，
+    最后取**最差**结果（保守口径）—— 单个片源能播不代表整个源可靠。
+    这是参考豆包 probe_play_multi.py 的多线路方法论。
+
+    返回记录里多两个字段：
+      plays_tested  实际测了几个片源
+      plays_ok      其中三关全通的有几个
+      worst_verdict 最差判定（plays>1 时才有意义）
+    """
     api = entry["api"]
     rec = {"name": entry.get("name"), "api": api, "ok": False, "stage": "",
            "kind": "", "m3u8": "", "note": "", "segments": 0,
            "start_ms": 0, "bytes": 0,
-           "orientation": "", "resolution": "", "declared_kbps": 0}
+           "orientation": "", "resolution": "", "declared_kbps": 0,
+           "plays_tested": 0, "plays_ok": 0, "worst_verdict": ""}
     t0 = time.monotonic()
     try:
         body, _ = get(build(api, ac="list"), cap=2_000_000)
@@ -193,8 +209,45 @@ def probe_source(entry):
         rec["note"] = "列表为空"
         return rec
 
+    # 多片源：取列表前 plays 条，每条各测一次
+    samples = [s for s in lst[:max(1, plays)] if s.get("vod_id")]
+    if not samples:
+        samples = [lst[0]]
+
+    per_play = []      # 每条片源的探测结果
+    for sample in samples:
+        one = _probe_one_play(api, sample)
+        per_play.append(one)
+
+    # 汇总：任一成功就算源可用；分辨率/方向取第一个成功的
+    ok_ones = [p for p in per_play if p["ok"]]
+    rec["plays_tested"] = len(per_play)
+    rec["plays_ok"] = len(ok_ones)
+    if ok_ones:
+        rec.update({k: ok_ones[0][k] for k in
+                    ("ok", "stage", "kind", "m3u8", "segments", "start_ms",
+                     "bytes", "orientation", "resolution", "declared_kbps")})
+        if len(per_play) == 1:
+            rec["note"] = ok_ones[0]["note"]
+        else:
+            rec["note"] = "多片源 %d/%d 三关全通" % (len(ok_ones), len(per_play))
+    else:
+        rec.update({k: per_play[0][k] for k in ("stage", "note")})
+        if len(per_play) > 1:
+            rec["note"] = "多片源全部失败：%s" % per_play[0]["note"][:40]
+
+    rec["_per_play"] = per_play
+    return rec
+
+
+def _probe_one_play(api, sample):
+    """测单个片源：详情 → m3u8 → 首片。"""
+    rec = {"ok": False, "stage": "", "kind": "", "m3u8": "", "note": "",
+           "segments": 0, "start_ms": 0, "bytes": 0,
+           "orientation": "", "resolution": "", "declared_kbps": 0}
+    t0 = time.monotonic()
     try:
-        dbody, _ = get(build(api, ac="detail", ids=lst[0].get("vod_id")), cap=2_000_000)
+        dbody, _ = get(build(api, ac="detail", ids=sample.get("vod_id")), cap=2_000_000)
         det = json.loads(dbody.decode("utf-8", "replace").lstrip("\ufeff"))
         play = str((det.get("list") or [{}])[0].get("vod_play_url") or "")
     except Exception as e:  # noqa: BLE001
@@ -352,7 +405,7 @@ def main():
     print("[探测] %d 个源，并发 %d" % (len(picked), probe_workers), flush=True)
     probed = []
     with cf.ThreadPoolExecutor(max_workers=probe_workers) as executor:
-        for rec in executor.map(probe_source, picked):
+        for rec in executor.map(lambda e: probe_source(e, PLAYS), picked):
             probed.append(rec)
             print("  探测 %-26s %-6s %s" % (
                 str(rec["name"])[:26], "可播" if rec["ok"] else "失败",
@@ -362,37 +415,60 @@ def main():
     # ---- 阶段二：持续播放，严格串行 ----
     # 这里必须串行：并发拉流会自己抢带宽，速率读数失真
     # （实测并发时读数只有真实值的 1/6~1/7）。
-    print("[持续播放] 串行，每个 %d 秒" % PLAY_SECONDS, flush=True)
+    # 多片源时每条片源各测一次，最后取最差判定（保守口径）。
+    print("[持续播放] 串行，每个源最多 %d 条片源 × %d 秒"
+          % (PLAYS, PLAY_SECONDS), flush=True)
     t1 = time.monotonic()
-    playable = [r for r in probed if r["ok"] and r.get("m3u8")]
+    # 判定严重度：数值越小越差，用于取最差
+    SEVERITY = {"不能播": 0, "卡顿": 1, "偶卡": 2, "流畅": 3}
+    playable = [r for r in probed if r["ok"] and r.get("_per_play")]
     for i, rec in enumerate(playable, 1):
-        segs = rec.pop("_segs", None)
-        sp = sustained(rec["m3u8"], PLAY_SECONDS, segs_hint=segs)
-        if sp:
-            rec.update(sp)
-            thr = threshold_for_resolution(rec.get("resolution"))
-            rec["thr_kbps"] = thr
-            # 四档判定，对齐豆包严谨档（90 源复算 90/90 一致）
+        worst, worst_sp = None, None
+        for p in rec["_per_play"]:
+            if not p.get("ok") or not p.get("m3u8"):
+                continue
+            segs = p.pop("_segs", None)
+            sp = sustained(p["m3u8"], PLAY_SECONDS, segs_hint=segs)
+            if not sp:
+                continue
+            thr = threshold_for_resolution(p.get("resolution") or rec.get("resolution"))
+            p["thr_kbps"] = thr
             if sp["min_kbps"] >= thr and sp["stalls"] <= 3:
-                rec["verdict"] = "流畅"
+                p["verdict"] = "流畅"
             elif sp["min_kbps"] >= thr * 0.6 and sp["stalls"] <= 5:
-                rec["verdict"] = "偶卡"
+                p["verdict"] = "偶卡"
             else:
-                rec["verdict"] = "卡顿"
+                p["verdict"] = "卡顿"
+            p.update(sp)
+            if worst is None or SEVERITY.get(p["verdict"], 0) < SEVERITY.get(worst, 3):
+                worst, worst_sp = p["verdict"], p
+        if worst:
+            rec["verdict"] = worst
+            rec["worst_verdict"] = worst
+            # 代表值取最差那条的读数
+            for k in ("avg_kbps", "min_kbps", "stalls", "thr_kbps", "mb", "segments"):
+                if k in worst_sp:
+                    rec[k] = worst_sp[k]
+        elif rec.get("plays_ok") == 0:
+            rec["verdict"] = "不能播"
+            rec["worst_verdict"] = "不能播"
         if i < len(playable):
             time.sleep(GAP)
     print("[持续播放] %d 个源，用时 %.0fs" % (len(playable), time.monotonic() - t1), flush=True)
 
     for rec in probed:
         rec.pop("_segs", None)
+        rec.pop("_per_play", None)
     results = probed
-    print("  %-28s %-6s %-9s %-8s %s" % ("源", "三关", "起播", "判定", "备注"))
+    print("  %-26s %-8s %-9s %-8s %s" % ("源", "片源", "起播", "判定", "备注"))
     for rec in results:
-        print("  %-28s %-6s %-9s %-8s %s" % (
-            str(rec["name"])[:28], "通" if rec["ok"] else "败",
+        plays_txt = ("%d/%d" % (rec.get("plays_ok", 0), rec.get("plays_tested", 0))
+                     if rec.get("plays_tested", 0) > 1 else "-")
+        print("  %-26s %-8s %-9s %-8s %s" % (
+            str(rec["name"])[:26], plays_txt,
             ("%dms" % rec["start_ms"]) if rec["ok"] else "-",
             rec.get("verdict", "-"),
-            (rec.get("note") or "")[:34]))
+            (rec.get("note") or "")[:30]))
 
     # ---- 播放结果（累积）----
     merged = {}
@@ -411,11 +487,15 @@ def main():
         "smooth": sum(1 for r in results if r.get("verdict") == "流畅"),
         "occasional": sum(1 for r in results if r.get("verdict") == "偶卡"),
         "stalled": sum(1 for r in results if r.get("verdict") == "卡顿"),
+        "unplayable": sum(1 for r in results if r.get("verdict") == "不能播"),
+        "plays_per_source": PLAYS,
         "elapsed_sec": round(time.monotonic() - t0, 1),
         "cumulative": len(all_pb),
         "note": "抽样检测：只验证三关全通与内容格式，不等于能解码播放；"
+                "每个源测 %d 条片源取最差判定（多线路保守口径）；"
                 "判定四档对齐豆包严谨档：流畅(min≥门槛且卡顿≤3) / 偶卡(min≥门槛×0.6且卡顿≤5) / "
-                "卡顿(其余)，门槛按分辨率短边（≥1000=2500/≥700=1200/≥400=600/其他800）",
+                "卡顿(其余)/不能播，门槛按分辨率短边（≥1000=2500/≥700=1200/≥400=600/其他800）"
+                % PLAYS,
         "results": all_pb,
     }
     with open(OUT_PB, "w", encoding="utf-8", newline="\n") as f:
@@ -456,8 +536,9 @@ def main():
     print()
     print("[完成] 本轮 %d 个，可播 %d；用时 %.0fs"
           % (len(results), pb_payload["playable"], pb_payload["elapsed_sec"]))
-    print("  判定：流畅 %d，偶卡 %d，卡顿 %d"
-          % (pb_payload["smooth"], pb_payload["occasional"], pb_payload["stalled"]))
+    print("  判定：流畅 %d，偶卡 %d，卡顿 %d，不能播 %d"
+          % (pb_payload["smooth"], pb_payload["occasional"],
+             pb_payload["stalled"], pb_payload["unplayable"]))
     print("  播放累计 %d 条（能播 %d）"
           % (len(all_pb), sum(1 for r in all_pb if r.get("ok"))))
     print("  分辨率累计 %d 条（有分辨率 %d，竖屏 %d）"
