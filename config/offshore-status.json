@@ -1,7 +1,7 @@
 {
- "at": "2026-12-01T16:15:35Z",
- "total": 242,
- "ok": 177,
+ "at": "2026-12-02T01:58:59Z",
+ "total": 251,
+ "ok": 183,
  "results": [
   {
    "api": "https://api.1080zyku.com/inc/api_mac10.php",
@@ -170,6 +170,42 @@
    "ok": false,
    "status": "URLError",
    "layer": "NET"
+  },
+  {
+   "api": "http://jiduo.3116598.xyz/PHP/pkty.php",
+   "ok": true,
+   "status": "JSON",
+   "layer": ""
+  },
+  {
+   "api": "https://yayazy2.com/api.php/provide/vod/",
+   "ok": true,
+   "status": "JSON",
+   "layer": ""
+  },
+  {
+   "api": "https://cj.rycjapi.com/api.php/provide/vod/at/json/",
+   "ok": true,
+   "status": "JSON",
+   "layer": ""
+  },
+  {
+   "api": "https://zuida.xyz/api.php/provide/vod/",
+   "ok": true,
+   "status": "JSON",
+   "layer": ""
+  },
+  {
+   "api": "https://yutuzy3.com/api.php/provide/vod/",
+   "ok": true,
+   "status": "JSON",
+   "layer": ""
+  },
+  {
+   "api": "http://so.yinpai.xyz/wanpan.php?type=quark|uc|baidu|tianyi|xunlei|123",
+   "ok": true,
+   "status": "JSON",
+   "layer": ""
   },
   {
    "api": "https://360zy.com/api.php/provide/vod/from/360zy/",
@@ -791,9 +827,9 @@
   },
   {
    "api": "https://haohuazy.com/api.php/provide/vod",
-   "ok": true,
-   "status": "JSON",
-   "layer": ""
+   "ok": false,
+   "status": "ERROR",
+   "layer": "NET"
   },
   {
    "api": "https://hhzyapi.com/api.php/provide/vod/",
@@ -815,9 +851,9 @@
   },
   {
    "api": "https://www.suboziyuan.net/api.php/provide/vod",
-   "ok": true,
-   "status": "JSON",
-   "layer": ""
+   "ok": false,
+   "status": "ERROR",
+   "layer": "NET"
   },
   {
    "api": "https://dy.7772888.xyz/api.php/tvbox",
@@ -1074,8 +1110,8 @@
   {
    "api": "https://mv.wogg.link/mv/vod",
    "ok": false,
-   "status": "TIMEOUT",
-   "layer": "TCP"
+   "status": "HTTP_401",
+   "layer": "HTTP"
   },
   {
    "api": "https://suoniapi.com/api.php/provide/vod/?ac=list",
@@ -1193,6 +1229,24 @@
   },
   {
    "api": "https://api.souavzy.vip/api.php/provide/vod/?ac=list",
+   "ok": true,
+   "status": "JSON",
+   "layer": ""
+  },
+  {
+   "api": "https://apilj.com/api.php/provide/vod/at/json/",
+   "ok": true,
+   "status": "JSON",
+   "layer": ""
+  },
+  {
+   "api": "https://madouse.la/api.php/provide/vod/",
+   "ok": true,
+   "status": "JSON",
+   "layer": ""
+  },
+  {
+   "api": "https://91md.me/api.php/provide/vod/from/mdm3u8/",
    "ok": true,
    "status": "JSON",
    "layer": ""
@@ -1415,9 +1469,9 @@
   },
   {
    "api": "https://hsckzy.xyz/api.php/provide/vod",
-   "ok": true,
-   "status": "JSON",
-   "layer": ""
+   "ok": false,
+   "status": "HTTP_523",
+   "layer": "HTTP"
   },
   {
    "api": "https://jkunzyapi.com/api.php/provide/vod/?ac=list",
