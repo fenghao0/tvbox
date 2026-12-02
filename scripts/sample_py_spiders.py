@@ -16,7 +16,7 @@ import sys
 import urllib.parse
 import urllib.request
 
-ROOT = r"E:\AI数据\DeepSeekHarnessWorkspace\tvbox-jk"
+ROOT = r"E:\AI数据\DeepSeekHarnessWorkspace\tvbox"
 INV = os.path.join(ROOT, "config", "spider-inventory.json")
 CACHE = os.path.join(ROOT, "spider-cache")
 OUT = os.path.join(ROOT, "config", "spider-sample.json")
@@ -27,7 +27,7 @@ RUNNER_DIR = os.path.join(MISA, "data", "flutter_assets", "assets", "python_runn
 RUNNER = os.path.join(RUNNER_DIR, "runner.py")
 BASE_DIR = os.path.join(RUNNER_DIR, "base")
 
-UA = {"User-Agent": "Mozilla/5.0 (compatible; tvbox-jk-spider/1.0)"}
+UA = {"User-Agent": "Mozilla/5.0 (compatible; tvbox-spider/1.0)"}
 N = int(os.environ.get("SPIDER_SAMPLE", "999"))   # 默认全量；调试时用环境变量调小
 
 
