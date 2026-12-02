@@ -390,12 +390,14 @@ def main():
 
     # ---- 3) 挑选并纳入新文件 ----
     scored_by_repo = {}
-    for (repo, branch, path, oldest_age), (dt, oldest_age2) in cand_times.items():
+    for (repo, path), (dt, oldest_age) in cand_times.items():
         if not dt:
             continue
         age = (now - dt).days
         # 必须比现有最旧的文件新，且差距达到阈值
         if age + MIN_NEWER_DAYS <= oldest_age:
+            branch = next((b for (r, b, p, _a) in cand_all
+                           if r == repo and p == path), "main")
             scored_by_repo.setdefault((repo, branch), []).append((age, path, dt))
 
     for (repo, branch), scored in scored_by_repo.items():
