@@ -1,5 +1,5 @@
 {
- "at": "2026-12-02 11:08:03",
+ "at": "2026-12-02 11:58:07",
  "total": 111,
  "by_source": {
   "境外": 27,
@@ -8,6 +8,15 @@
  },
  "note": "播放判定合并：本机 > 豆包 > 境外。rank 越小越靠前。",
  "sites": [
+  {
+   "api": "http://91md.me/api.php/provide/vod",
+   "verdict": "流畅",
+   "source": "本机",
+   "kbps": 8783,
+   "min_kbps": 4567,
+   "stalls": 3,
+   "rank": 0
+  },
   {
    "api": "http://apilj.com/api.php/provide/vod/at/json",
    "verdict": "流畅",
@@ -168,6 +177,15 @@
    "kbps": 2086,
    "min_kbps": 1789,
    "stalls": 0,
+   "rank": 0
+  },
+  {
+   "api": "https://ffzy.tv/api.php/provide/vod",
+   "verdict": "流畅",
+   "source": "豆包",
+   "kbps": 2682,
+   "min_kbps": 1573,
+   "stalls": 1,
    "rank": 0
   },
   {
@@ -465,15 +483,6 @@
    "rank": 1
   },
   {
-   "api": "http://91md.me/api.php/provide/vod",
-   "verdict": "偶卡",
-   "source": "本机",
-   "kbps": 4596,
-   "min_kbps": 1672,
-   "stalls": 1,
-   "rank": 2
-  },
-  {
    "api": "http://hongniuzy2.com/api.php/provide/vod",
    "verdict": "偶卡",
    "source": "本机",
@@ -763,11 +772,11 @@
   },
   {
    "api": "https://api.souavzy.vip/api.php/provide/vod/at/json",
-   "verdict": "卡",
-   "source": "豆包",
-   "kbps": 1342,
-   "min_kbps": 454,
-   "stalls": 1,
+   "verdict": "卡顿",
+   "source": "本机",
+   "kbps": 620,
+   "min_kbps": 605,
+   "stalls": 0,
    "rank": 3
   },
   {
@@ -888,15 +897,6 @@
    "rank": 3
   },
   {
-   "api": "https://ffzy.tv/api.php/provide/vod",
-   "verdict": "卡顿",
-   "source": "本机",
-   "kbps": 57,
-   "min_kbps": 42,
-   "stalls": 0,
-   "rank": 3
-  },
-  {
    "api": "https://ffzy5.tv/api.php/provide/vod",
    "verdict": "卡",
    "source": "本机",
@@ -963,9 +963,9 @@
    "api": "https://lzizy1.com/api.php/provide/vod",
    "verdict": "卡顿",
    "source": "本机",
-   "kbps": 240,
-   "min_kbps": 144,
-   "stalls": 0,
+   "kbps": 279,
+   "min_kbps": 150,
+   "stalls": 3,
    "rank": 3
   },
   {
