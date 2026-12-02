@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-02 11:59:59",
+ "checked_at": "2026-12-02 12:01:01",
  "local_sites": 144,
  "endpoints": [
   {
@@ -12,7 +12,7 @@
     "resolution"
    ],
    "error": "",
-   "ms": 750,
+   "ms": 1000,
    "match": true
   },
   {
@@ -25,7 +25,7 @@
     "resolution"
    ],
    "error": "",
-   "ms": 312,
+   "ms": 265,
    "match": false
   },
   {
@@ -38,7 +38,7 @@
     "resolution"
    ],
    "error": "",
-   "ms": 250,
+   "ms": 234,
    "match": false
   },
   {
@@ -51,7 +51,7 @@
     "resolution"
    ],
    "error": "",
-   "ms": 250,
+   "ms": 295,
    "match": false
   },
   {
@@ -64,7 +64,7 @@
     "resolution"
    ],
    "error": "",
-   "ms": 265,
+   "ms": 282,
    "match": false
   }
  ],
