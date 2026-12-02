@@ -2306,9 +2306,7 @@
       "quickSearch": 1,
       "filterable": 1,
       "ext": "",
-      "group": "采集源",
-      "orientation": "竖屏",
-      "resolution": "720x1280"
+      "group": "采集源"
     },
     {
       "key": "c206",
