@@ -22,7 +22,7 @@ import time
 import urllib.error
 import urllib.request
 
-ROOT = r"E:\AI数据\DeepSeekHarnessWorkspace\tvbox-jk"
+ROOT = r"E:\AI数据\DeepSeekHarnessWorkspace\tvbox"
 CACHE = os.path.join(ROOT, "spider-cache")
 OUT = os.path.join(ROOT, "config", "playback-via-spider.json")
 
