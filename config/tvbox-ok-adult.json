@@ -18,6 +18,17 @@
     },
     {
       "key": "c002",
+      "name": "★魔法(直连)",
+      "type": 1,
+      "api": "http://madouse.la/api.php/provide/vod/",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "ext": "",
+      "group": "采集源"
+    },
+    {
+      "key": "c003",
       "name": "番号 | 采集",
       "type": 1,
       "api": "http://fhapi9.com/api.php/provide/vod/",
@@ -30,21 +41,10 @@
       "resolution": "1280x720"
     },
     {
-      "key": "c003",
-      "name": "AV | 采集",
-      "type": 1,
-      "api": "https://api.souavzy.vip/api.php/provide/vod/at/json",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "ext": "",
-      "group": "采集源"
-    },
-    {
       "key": "c004",
-      "name": "souav | 采集",
+      "name": "· 91md",
       "type": 1,
-      "api": "https://api.souavzy.vip/api.php/provide/vod/?ac=list",
+      "api": "https://91md.me/api.php/provide/vod/from/mdm3u8/",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
@@ -53,17 +53,6 @@
     },
     {
       "key": "c005",
-      "name": "91麻豆",
-      "type": 1,
-      "api": "http://91md.me/api.php/provide/vod/",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "ext": "",
-      "group": "采集源"
-    },
-    {
-      "key": "c006",
       "name": "🔞奥斯卡",
       "type": 1,
       "api": "https://aosikazy.com/api.php/provide/vod/?ac=list",
@@ -74,15 +63,28 @@
       "group": "采集源"
     },
     {
-      "key": "c007",
-      "name": "★魔法(直连)",
+      "key": "c006",
+      "name": "91麻豆",
       "type": 1,
-      "api": "http://madouse.la/api.php/provide/vod/",
+      "api": "http://91md.me/api.php/provide/vod/",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
       "ext": "",
       "group": "采集源"
+    },
+    {
+      "key": "c007",
+      "name": "豆豆 - NSFW",
+      "type": 1,
+      "api": "https://api.douapi.cc/api.php/provide/vod",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "ext": "",
+      "group": "采集源",
+      "orientation": "竖屏",
+      "resolution": "720x1280"
     },
     {
       "key": "c008",
@@ -97,50 +99,6 @@
     },
     {
       "key": "c009",
-      "name": "[120ms|apple] 黑料 「tvyuan」 [2.4s]",
-      "type": 1,
-      "api": "https://www.heiliaozyapi.com/api.php/provide/vod/",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "ext": "",
-      "group": "采集源"
-    },
-    {
-      "key": "c010",
-      "name": "豆豆 - NSFW",
-      "type": 1,
-      "api": "https://api.douapi.cc/api.php/provide/vod",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "ext": "",
-      "group": "采集源"
-    },
-    {
-      "key": "c011",
-      "name": "🔞玉兔",
-      "type": 1,
-      "api": "https://apiyutu.com/api.php/provide/vod/?ac=list",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "ext": "",
-      "group": "采集源"
-    },
-    {
-      "key": "c012",
-      "name": "大地",
-      "type": 1,
-      "api": "https://dadiapi.com/api.php",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "ext": "",
-      "group": "采集源"
-    },
-    {
-      "key": "c013",
       "name": "艾旦",
       "type": 1,
       "api": "https://lovedan.net/api.php/provide/vod",
@@ -151,10 +109,54 @@
       "group": "采集源"
     },
     {
-      "key": "c014",
+      "key": "c010",
+      "name": "[120ms|apple] 黑料 「tvyuan」 [2.4s]",
+      "type": 1,
+      "api": "https://www.heiliaozyapi.com/api.php/provide/vod/",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "ext": "",
+      "group": "采集源"
+    },
+    {
+      "key": "c011",
+      "name": "AV | 采集",
+      "type": 1,
+      "api": "https://api.souavzy.vip/api.php/provide/vod/at/json",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "ext": "",
+      "group": "采集源"
+    },
+    {
+      "key": "c012",
+      "name": "souav | 采集",
+      "type": 1,
+      "api": "https://api.souavzy.vip/api.php/provide/vod/?ac=list",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "ext": "",
+      "group": "采集源"
+    },
+    {
+      "key": "c013",
       "name": "嘿嘿 | 采集",
       "type": 1,
       "api": "https://api.heiapi.cc/api.php/provide/vod/",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "ext": "",
+      "group": "采集源"
+    },
+    {
+      "key": "c014",
+      "name": "🔞玉兔",
+      "type": 1,
+      "api": "https://apiyutu.com/api.php/provide/vod/?ac=list",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
@@ -196,9 +198,9 @@
     },
     {
       "key": "c018",
-      "name": "💕越南(直连)",
+      "name": "大地",
       "type": 1,
-      "api": "https://vnzyz.com/api.php/provide/vod/?ac=list",
+      "api": "https://dadiapi.com/api.php",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
@@ -218,6 +220,17 @@
     },
     {
       "key": "c020",
+      "name": "💕越南(直连)",
+      "type": 1,
+      "api": "https://vnzyz.com/api.php/provide/vod/?ac=list",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "ext": "",
+      "group": "采集源"
+    },
+    {
+      "key": "c021",
       "name": "大奶子 | 采集",
       "type": 1,
       "api": "https://apidanaizi.com/api.php/provide/vod",
@@ -228,7 +241,7 @@
       "group": "采集源"
     },
     {
-      "key": "c021",
+      "key": "c022",
       "name": "大地 - NSFW",
       "type": 1,
       "api": "https://dadiapi.com/feifei",
@@ -239,7 +252,7 @@
       "group": "采集源"
     },
     {
-      "key": "c022",
+      "key": "c023",
       "name": "色猫 | 采集",
       "type": 1,
       "api": "https://caiji.semaozy.net/inc/apijson_vod.php",
@@ -250,7 +263,7 @@
       "group": "采集源"
     },
     {
-      "key": "c023",
+      "key": "c024",
       "name": "沙鱼 | 采集",
       "type": 1,
       "api": "https://shayuapi.com/api.php/provide/vod/",
@@ -261,7 +274,18 @@
       "group": "采集源"
     },
     {
-      "key": "c024",
+      "key": "c025",
+      "name": "辣椒 | 采集",
+      "type": 1,
+      "api": "https://apilj.com/api.php/provide/vod/",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "ext": "",
+      "group": "采集源"
+    },
+    {
+      "key": "c026",
       "name": "森林 | 采集",
       "type": 1,
       "api": "https://slapibf.com/api.php/provide/vod/",
@@ -274,7 +298,18 @@
       "resolution": "1280x720"
     },
     {
-      "key": "c025",
+      "key": "c027",
+      "name": "黄色仓库",
+      "type": 1,
+      "api": "https://hsckzy.xyz/api.php/provide/vod",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "ext": "",
+      "group": "采集源"
+    },
+    {
+      "key": "c028",
       "name": "奶香 | 采集",
       "type": 1,
       "api": "https://naixxzy.com/api.php/provide/vod/",
@@ -287,29 +322,7 @@
       "resolution": "1280x720"
     },
     {
-      "key": "c026",
-      "name": "黄色仓库",
-      "type": 1,
-      "api": "https://hsckzy.xyz/api.php/provide/vod",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "ext": "",
-      "group": "采集源"
-    },
-    {
-      "key": "c027",
-      "name": "辣椒 | 采集",
-      "type": 1,
-      "api": "https://apilj.com/api.php/provide/vod/",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "ext": "",
-      "group": "采集源"
-    },
-    {
-      "key": "c028",
+      "key": "c029",
       "name": "X色仓库",
       "type": 1,
       "api": "https://hsckzy888.com/api.php/provide/vod",
@@ -322,7 +335,7 @@
       "resolution": "1280x2276"
     },
     {
-      "key": "c029",
+      "key": "c030",
       "name": "森林 - NSFW",
       "type": 1,
       "api": "https://beiyong.slapibf.com/api.php/provide/vod",
@@ -333,7 +346,7 @@
       "group": "采集源"
     },
     {
-      "key": "c030",
+      "key": "c031",
       "name": "155 | 采集",
       "type": 1,
       "api": "https://155api.com/api.php/provide/vod/",
@@ -344,7 +357,7 @@
       "group": "采集源"
     },
     {
-      "key": "c031",
+      "key": "c032",
       "name": "乐播 | 采集",
       "type": 1,
       "api": "https://lbapi9.com/api.php/provide/vod/",
@@ -355,7 +368,7 @@
       "group": "采集源"
     },
     {
-      "key": "c032",
+      "key": "c033",
       "name": "鸡坤 | 采集",
       "type": 1,
       "api": "https://jkunzyapi.com/api.php/provide/vod/",
@@ -368,7 +381,7 @@
       "resolution": "1280x720"
     },
     {
-      "key": "c033",
+      "key": "c034",
       "name": "杏吧 - NSFW",
       "type": 1,
       "api": "https://xingba222.com/api.php/provide/vod",
@@ -379,7 +392,7 @@
       "group": "采集源"
     },
     {
-      "key": "c034",
+      "key": "c035",
       "name": "精品 | 采集",
       "type": 1,
       "api": "https://www.jingpinx.com/api.php/provide/vod/",
