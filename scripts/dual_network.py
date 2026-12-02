@@ -117,7 +117,7 @@ def main():
     rows = []
     tally = {"both_ok": 0, "local_only": 0, "offshore_only": 0, "both_fail": 0, "local_unknown": 0}
     play_tally = {"play_both": 0, "play_local": 0, "play_offshore": 0,
-                  "play_none": 0, "play_unknown": 0}
+                  "play_none": 0, "play_off_untested": 0, "play_unknown": 0}
     for key, le in local_map.items():
         oe = off_map.get(key)
         l_ok = bool(le.get("ok"))
@@ -136,19 +136,28 @@ def main():
         tally[verdict] += 1
 
         # 播放层判定
+        # 口径说明：境外是全量检测，本机是抽样（每天 12 个）。
+        # 所以「本机没测到」≠「本机播不了」，必须区分开，否则 70% 的源
+        # 会被笼统计成 unknown，掩盖了「境外明确能播」这个有用信息。
+        #   play_both        两边都能播
+        #   play_local       仅本机抽样测到能播
+        #   play_offshore    两边都测了，仅境外能播（国内受限）
+        #   play_none        两边都测了，都播不了
+        #   play_off_untested 境外能播，本机未抽样测过（待确认）
+        #   play_unknown     两边都没有可用数据
         play_verdict = "play_unknown"
         lp = loc_play_map.get(key)
         op = off_play_map.get(key)
         if have_play:
-            # 境外有全量数据，本机只有抽样 —— 本机没抽到的算「未知」而非「不能播」
             l_play = bool(lp.get("ok")) if lp else None
             o_play = bool(op.get("ok")) if op else None
             if l_play is None and o_play is None:
                 play_verdict = "play_unknown"
             elif l_play is None:
-                play_verdict = "play_unknown"      # 仅境外测了
+                # 本机没测到：境外能播就是「境外能播」，不是未知
+                play_verdict = "play_off_untested" if o_play else "play_unknown"
             elif o_play is None:
-                play_verdict = "play_unknown"      # 仅本机测了
+                play_verdict = "play_unknown"
             elif l_play and o_play:
                 play_verdict = "play_both"
             elif l_play:
@@ -249,6 +258,9 @@ def main():
         if play_tally["play_none"]:
             print("  ⚠ 两边都播不了 %d 个（源活着但内容失效，建议降权）"
                   % play_tally["play_none"])
+        if play_tally["play_off_untested"]:
+            print("  · 境外能播但本机未抽样测过 %d 个（随累积逐步确认）"
+                  % play_tally["play_off_untested"])
     if stale:
         print("  ⚠ 境外数据已过期（%.1f 小时 > %.0f 小时），对照结论仅供参考"
               % (offshore_age_h, OFFSHORE_MAX_AGE_H))
