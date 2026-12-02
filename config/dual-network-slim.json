@@ -1,10 +1,10 @@
 {
- "generated_at": "2026-12-02 08:55:31",
+ "generated_at": "2026-12-02 09:14:02",
  "offshore_at": "2026-12-01T04:26:52Z",
  "tally": {
-  "both_ok": 122,
+  "both_ok": 121,
   "local_only": 1,
-  "offshore_only": 0,
+  "offshore_only": 1,
   "both_fail": 57,
   "local_unknown": 71
  },
@@ -622,7 +622,7 @@
   },
   {
    "api": "https://api.ukuapi.com/api.php/provide/vod/",
-   "verdict": "both_ok",
+   "verdict": "offshore_only",
    "play_verdict": "play_unknown"
   },
   {
