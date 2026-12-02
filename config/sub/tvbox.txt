@@ -1,4 +1,4 @@
-# TVBox 多仓订阅　生成于 2026-12-02 16:56:21
+# TVBox 多仓订阅　生成于 2026-12-02 19:13:55
 # 格式：仓库名,配置文件地址
 普通源,https://raw.githubusercontent.com/fenghao0/tvbox/main/config/tvbox-ok-normal.json
 合并版,https://raw.githubusercontent.com/fenghao0/tvbox/main/config/tvbox-ok.json
