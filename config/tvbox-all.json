@@ -440,17 +440,6 @@
     },
     {
       "key": "c040",
-      "name": "[205ms|我的] 闪电API 「tvyuan」 [1.5s]",
-      "type": 1,
-      "api": "https://sdzyapi.com/api.php/provide/vod",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "ext": "",
-      "group": "采集源"
-    },
-    {
-      "key": "c041",
       "name": "wujinapi无尽",
       "type": 1,
       "api": "https://api.wujinapi.cc/api.php/provide/vod",
@@ -461,7 +450,7 @@
       "group": "采集源"
     },
     {
-      "key": "c042",
+      "key": "c041",
       "name": "· 丫丫｜采集",
       "type": 1,
       "api": "https://yayazy2.com/api.php/provide/vod/",
@@ -472,7 +461,7 @@
       "group": "采集源"
     },
     {
-      "key": "c043",
+      "key": "c042",
       "name": "· 最大｜采集",
       "type": 1,
       "api": "https://zuida.xyz/api.php/provide/vod/",
@@ -483,7 +472,7 @@
       "group": "采集源"
     },
     {
-      "key": "c044",
+      "key": "c043",
       "name": "大众影视",
       "type": 1,
       "api": "https://cdn.dzzyapi.com/api.php/provide/vod/",
@@ -494,7 +483,7 @@
       "group": "采集源"
     },
     {
-      "key": "c045",
+      "key": "c044",
       "name": "天涯资源",
       "type": 1,
       "api": "https://tyyszy.com/api.php/provide/vod/?ac=list",
@@ -505,7 +494,7 @@
       "group": "采集源"
     },
     {
-      "key": "c046",
+      "key": "c045",
       "name": "无尽",
       "type": 1,
       "api": "https://api.wujinapi.me/api.php/provide/vod",
@@ -516,7 +505,7 @@
       "group": "采集源"
     },
     {
-      "key": "c047",
+      "key": "c046",
       "name": "最大资源",
       "type": 1,
       "api": "https://api.zuidapi.com/api.php/provide/vod/?ac=list",
@@ -527,7 +516,7 @@
       "group": "采集源"
     },
     {
-      "key": "c048",
+      "key": "c047",
       "name": "番茄",
       "type": 1,
       "api": "https://fqzy.me/api.php/provide/vod",
@@ -538,7 +527,7 @@
       "group": "采集源"
     },
     {
-      "key": "c049",
+      "key": "c048",
       "name": "索尼资源",
       "type": 1,
       "api": "https://www.hongniuzy2.com/api.php/provide/vod/?ac=list",
@@ -549,7 +538,7 @@
       "group": "采集源"
     },
     {
-      "key": "c050",
+      "key": "c049",
       "name": "红牛",
       "type": 1,
       "api": "http://hongniuzy2.com/api.php/provide/vod",
@@ -560,7 +549,7 @@
       "group": "采集源"
     },
     {
-      "key": "c051",
+      "key": "c050",
       "name": "西瓜资源",
       "type": 1,
       "api": "https://xiguazy.tv/api.php/provide/vod/",
@@ -573,7 +562,7 @@
       "resolution": "1906x650"
     },
     {
-      "key": "c052",
+      "key": "c051",
       "name": "采集影视",
       "type": 1,
       "api": "https://dy.7772888.xyz/api.php/tvbox",
@@ -584,7 +573,7 @@
       "group": "采集源"
     },
     {
-      "key": "c053",
+      "key": "c052",
       "name": "金鹰资源┃采集",
       "type": 1,
       "api": "https://jyzyapi.com/api.php/provide/vod/",
@@ -595,7 +584,7 @@
       "group": "采集源"
     },
     {
-      "key": "c054",
+      "key": "c053",
       "name": "黄AVZY - NSFW",
       "type": 1,
       "api": "https://www.pgxdy.com/api/json.php",
@@ -606,7 +595,7 @@
       "group": "采集源"
     },
     {
-      "key": "c055",
+      "key": "c054",
       "name": "🍀｜360｜采集",
       "type": 1,
       "api": "https://360zy.com/api.php/seaxml/vod/",
@@ -617,7 +606,7 @@
       "group": "采集源"
     },
     {
-      "key": "c056",
+      "key": "c055",
       "name": "1080资源",
       "type": 1,
       "api": "https://api.1080zyku.com/inc/api_mac10.php",
@@ -630,7 +619,7 @@
       "resolution": "1920x1080"
     },
     {
-      "key": "c057",
+      "key": "c056",
       "name": "[386ms|123] 电影天堂 「tvyuan」 [0.1s]",
       "type": 1,
       "api": "http://caiji.dyttzyapi.com/api.php/provide/vod/?ac=list",
@@ -643,7 +632,7 @@
       "resolution": "1920x1080"
     },
     {
-      "key": "c058",
+      "key": "c057",
       "name": "[595ms|直播] 🌼如意┃影视🌼 「tvyuan」 [2.6s]",
       "type": 1,
       "api": "http://cj.rycjapi.com/api.php/provide/vod",
@@ -656,7 +645,7 @@
       "resolution": "1080x608"
     },
     {
-      "key": "c059",
+      "key": "c058",
       "name": "[595ms|直播] 👖裤佬丨采集 「tvyuan」 [1.3s]",
       "type": 1,
       "api": "https://api.wsyzy.net/api.php/provide/vod",
@@ -669,7 +658,7 @@
       "resolution": "1920x1080"
     },
     {
-      "key": "c060",
+      "key": "c059",
       "name": "★360m3u8",
       "type": 1,
       "api": "https://360zy.com/api.php/provide/vod/from/360zy/ac/detail",
@@ -682,7 +671,7 @@
       "resolution": "1080x1920"
     },
     {
-      "key": "c061",
+      "key": "c060",
       "name": "优质 | 采集",
       "type": 1,
       "api": "https://api.yyzy-tv.vip/inc/apijson.php",
@@ -695,7 +684,7 @@
       "resolution": "1920x1080"
     },
     {
-      "key": "c062",
+      "key": "c061",
       "name": "优质库1080zyk",
       "type": 1,
       "api": "https://api.yyzy-tv.vip/inc/api_mac10.php",
@@ -708,7 +697,7 @@
       "resolution": "1920x1080"
     },
     {
-      "key": "c063",
+      "key": "c062",
       "name": "如意资源",
       "type": 1,
       "api": "https://cj.rycjapi.com/api.php/provide/vod/?ac=list",
@@ -721,7 +710,7 @@
       "resolution": "1080x608"
     },
     {
-      "key": "c064",
+      "key": "c063",
       "name": "影视 | 电影天堂",
       "type": 1,
       "api": "http://caiji.dyttzyapi.com/api.php/provide/vod",
@@ -734,7 +723,7 @@
       "resolution": "1920x1080"
     },
     {
-      "key": "c065",
+      "key": "c064",
       "name": "新极品",
       "type": 1,
       "api": "https://jipinvip1.com/api.php/provide/vod",
@@ -747,7 +736,7 @@
       "resolution": "720x1280"
     },
     {
-      "key": "c066",
+      "key": "c065",
       "name": "无尽 | 采集",
       "type": 1,
       "api": "https://api.wujinapi.net/api.php/provide/vod/",
@@ -758,7 +747,7 @@
       "group": "采集源"
     },
     {
-      "key": "c067",
+      "key": "c066",
       "name": "最大",
       "type": 1,
       "api": "http://zuidazy.me/api.php/provide/vod",
@@ -769,7 +758,7 @@
       "group": "采集源"
     },
     {
-      "key": "c068",
+      "key": "c067",
       "name": "最大 (api.zuidapi.com 2)",
       "type": 1,
       "api": "https://api.zuidapi.com/api.php/provide/vod",
@@ -780,7 +769,7 @@
       "group": "采集源"
     },
     {
-      "key": "c069",
+      "key": "c068",
       "name": "樱花资源",
       "type": 1,
       "api": "https://api.ukuapi88.com/api.php/provide/vod/?ac=list",
@@ -791,7 +780,7 @@
       "group": "采集源"
     },
     {
-      "key": "c070",
+      "key": "c069",
       "name": "火速 | 采集",
       "type": 1,
       "api": "https://api.huosuapi.cc/api.php/provide/vod/",
@@ -802,7 +791,7 @@
       "group": "采集源"
     },
     {
-      "key": "c071",
+      "key": "c070",
       "name": "爱奇艺┃采集",
       "type": 1,
       "api": "https://iqiyizyapi.com/api.php/provide/vod/",
@@ -813,7 +802,7 @@
       "group": "采集源"
     },
     {
-      "key": "c072",
+      "key": "c071",
       "name": "牛牛",
       "type": 1,
       "api": "https://api.niuniuzy.me/api.php/provide/vod",
@@ -826,7 +815,7 @@
       "resolution": "1920x1080"
     },
     {
-      "key": "c073",
+      "key": "c072",
       "name": "索尼",
       "type": 1,
       "api": "https://suonizy.net/api.php/provide/vod",
@@ -837,7 +826,7 @@
       "group": "采集源"
     },
     {
-      "key": "c074",
+      "key": "c073",
       "name": "索尼┃资源",
       "type": 1,
       "api": "https://suoniapi.com/api.php/provide/vod/from/snm3u8/",
@@ -850,7 +839,7 @@
       "resolution": "1920x1080"
     },
     {
-      "key": "c075",
+      "key": "c074",
       "name": "美少女 - NSFW",
       "type": 1,
       "api": "https://www.msnii.com/api/json.php",
@@ -861,7 +850,7 @@
       "group": "采集源"
     },
     {
-      "key": "c076",
+      "key": "c075",
       "name": "量子资源",
       "type": 1,
       "api": "https://cj.lziapi.com/api.php/provide/vod/?ac=list",
@@ -872,7 +861,7 @@
       "group": "采集源"
     },
     {
-      "key": "c077",
+      "key": "c076",
       "name": "量子资源┃采集",
       "type": 1,
       "api": "https://cj.lziapi.com/api.php/provide/vod/",
@@ -885,7 +874,7 @@
       "resolution": "1080x608"
     },
     {
-      "key": "c078",
+      "key": "c077",
       "name": "金鹰",
       "type": 1,
       "api": "https://jyzyapi.com/provide/vod",
@@ -896,7 +885,7 @@
       "group": "采集源"
     },
     {
-      "key": "c079",
+      "key": "c078",
       "name": "金鹰点播┃采集",
       "type": 1,
       "api": "https://jinyingzy.com/api.php/provide/vod/",
@@ -907,7 +896,7 @@
       "group": "采集源"
     },
     {
-      "key": "c080",
+      "key": "c079",
       "name": "非凡",
       "type": 1,
       "api": "https://ffzy5.tv/api.php/provide/vod",
@@ -918,7 +907,7 @@
       "group": "采集源"
     },
     {
-      "key": "c081",
+      "key": "c080",
       "name": "非凡┃影视",
       "type": 1,
       "api": "http://cj.ffzyapi.com/api.php/provide/vod",
@@ -931,7 +920,7 @@
       "resolution": "1920x1080"
     },
     {
-      "key": "c082",
+      "key": "c081",
       "name": "非凡影视",
       "type": 1,
       "api": "http://ffzy5.tv/api.php/provide/vod/?ac=list",
@@ -942,7 +931,7 @@
       "group": "采集源"
     },
     {
-      "key": "c083",
+      "key": "c082",
       "name": "非凡资源·cj┃采集",
       "type": 1,
       "api": "https://cj.ffzyapi.com/api.php/provide/vod/",
@@ -953,7 +942,7 @@
       "group": "采集源"
     },
     {
-      "key": "c084",
+      "key": "c083",
       "name": "鸭鸭",
       "type": 1,
       "api": "https://cj.yayazy.net/api.php/provide/vod",
@@ -961,10 +950,12 @@
       "quickSearch": 1,
       "filterable": 1,
       "ext": "",
-      "group": "采集源"
+      "group": "采集源",
+      "orientation": "横屏",
+      "resolution": "1920x1080"
     },
     {
-      "key": "c085",
+      "key": "c084",
       "name": "️天堂┃采集",
       "type": 1,
       "api": "http://caiji.dyttzyapi.com/api.php/provide/vod/from/dyttm3u8/at/m3u8/",
@@ -975,7 +966,7 @@
       "group": "采集源"
     },
     {
-      "key": "c086",
+      "key": "c085",
       "name": "🍀┃天堂┃资源 335ms",
       "type": 1,
       "api": "https://api.dyttcj.com/api.php/provide/vod",
@@ -986,7 +977,7 @@
       "group": "采集源"
     },
     {
-      "key": "c087",
+      "key": "c086",
       "name": "🥑┃量子┃资源",
       "type": 1,
       "api": "https://lzizy1.com/api.php/provide/vod/",
@@ -999,7 +990,7 @@
       "resolution": "1080x608"
     },
     {
-      "key": "c088",
+      "key": "c087",
       "name": "360资源┃采集",
       "type": 1,
       "api": "https://360zy.com/api.php/provide/vod/",
@@ -1012,7 +1003,7 @@
       "resolution": "1080x1920"
     },
     {
-      "key": "c089",
+      "key": "c088",
       "name": "523 | 采集",
       "type": 1,
       "api": "https://523zyw.me/inc/apijson_vod.php",
@@ -1023,7 +1014,7 @@
       "group": "采集源"
     },
     {
-      "key": "c090",
+      "key": "c089",
       "name": "IK",
       "type": 1,
       "api": "https://ikunzyapi.com/api.php/provide/vod/from/ikm3u8/",
@@ -1034,7 +1025,7 @@
       "group": "采集源"
     },
     {
-      "key": "c091",
+      "key": "c090",
       "name": "U酷资源88┃采集",
       "type": 1,
       "api": "https://api.ukuapi88.com/api.php/provide/vod/",
@@ -1045,10 +1036,21 @@
       "group": "采集源"
     },
     {
-      "key": "c092",
+      "key": "c091",
       "name": "U酷资源┃采集",
       "type": 1,
       "api": "https://api.ukuapi.com/api.php/provide/vod/",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "ext": "",
+      "group": "采集源"
+    },
+    {
+      "key": "c092",
+      "name": "[205ms|我的] 闪电API 「tvyuan」 [1.5s]",
+      "type": 1,
+      "api": "https://sdzyapi.com/api.php/provide/vod",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
@@ -2352,9 +2354,7 @@
       "quickSearch": 1,
       "filterable": 1,
       "ext": "",
-      "group": "采集源",
-      "orientation": "横屏",
-      "resolution": "1280x720"
+      "group": "采集源"
     },
     {
       "key": "c210",
@@ -2722,9 +2722,7 @@
       "quickSearch": 1,
       "filterable": 1,
       "ext": "",
-      "group": "采集源",
-      "orientation": "横屏",
-      "resolution": "720x406"
+      "group": "采集源"
     },
     {
       "key": "c242",
