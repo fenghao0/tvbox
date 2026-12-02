@@ -20,7 +20,7 @@ ROOT = os.path.dirname(HERE)
 MANIFEST = os.path.join(ROOT, "manifests", "sources.json")
 OUT = os.path.join(ROOT, "manifests", "quality-report.json")
 
-UA = {"User-Agent": "tvbox-jk-quality", "Accept": "application/vnd.github+json"}
+UA = {"User-Agent": "tvbox-quality", "Accept": "application/vnd.github+json"}
 TOKEN = (os.environ.get("GH_TOKEN") or "").strip() or None
 if not TOKEN:
     tf = os.path.join(os.path.dirname(ROOT), ".secrets", "github-token.txt")
