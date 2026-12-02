@@ -264,6 +264,21 @@ def main():
         code, _ = run("dual_network.py")
         dual_ok = "ok" if code == 0 else "fail"
 
+    # spider 生态观测（P6）：只读 MisaTV 日志，零请求、零带宽。
+    # 主动探测要 218 秒且收益极低；日志观测能免费看到 type=3 源的状态。
+    spider_observe = ""
+    so_path = os.path.join(ROOT, "config", "spider-observe.json")
+    if os.environ.get("SPIDER_OBSERVE", "1") != "0":
+        run("observe_spiders.py")
+        if os.path.exists(so_path):
+            try:
+                with open(so_path, encoding="utf-8-sig") as f:
+                    so = json.load(f)
+                spider_observe = "日志观测 %d 个（存活 %d）" % (
+                    so.get("spider_seen", 0), so.get("spider_alive", 0))
+            except (OSError, ValueError):
+                pass
+
     # 播放验证：已停用（2026-12-01）
     # 原因：urllib 探测成功率过低（10 个源仅 1 个通过），且 403/断连多为
     # 探测端限制而非源真失效；Referer 重试无效；无头浏览器方案需更高权限，
@@ -281,6 +296,18 @@ def main():
     # 原来两个脚本各自抽样，都要走 list→detail→m3u8→首片，请求重复一半。
     playback_sample_summary = ""
     res_summary = ""
+    # 周度细测摘要（每周日 06:00 由独立任务产出，这里只读）
+    weekly_summary = ""
+    wk_path = os.path.join(ROOT, "data", "weekly", "weekly-latest.json")
+    if os.path.exists(wk_path):
+        try:
+            with open(wk_path, encoding="utf-8-sig") as f:
+                wk = json.load(f)
+            weekly_summary = "全量 %d，三线全通 %d，流畅 %d" % (
+                wk.get("total", 0), wk.get("three_lines_ok", 0),
+                wk.get("smooth", 0))
+        except (OSError, ValueError):
+            pass
     if os.environ.get("PB_SAMPLE_N", "12") != "0":
         run("playback_probe.py")
         pb_path = os.path.join(ROOT, "config", "playback-sample.json")
@@ -438,6 +465,8 @@ def main():
                 "endpoint_ok": ep_code == 0,
                 "playback": playback_summary,
                 "playback_sample": playback_sample_summary,
+                "weekly": weekly_summary,
+                "spider_observe": spider_observe,
                 "spider_result": spider_result,
                 "upstream": upstream,
                 "upstream_retired": retired_repos,
