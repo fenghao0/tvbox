@@ -86,6 +86,7 @@ FILES = [
     # 周度全量细测（每周日跑）
     "scripts/weekly_probe.py",
     "scripts/observe_spiders.py",
+    "scripts/compare_doubao.py",
     # 已合并进 playback_probe.py，保留作历史参考
     "scripts/playback_sample.py",
     "scripts/catchup.py",
