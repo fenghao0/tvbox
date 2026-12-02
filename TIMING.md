@@ -3,35 +3,35 @@
 > 本文件由 `scripts/run_track.py` 每轮自动更新，记录各环节执行时间。
 > 明细数据在 `config/stage-timing.json`（保留最近 200 轮）。
 
-## 最近一轮（2026-12-02 01:17:36）
+## 最近一轮（2026-12-02 01:48:41）
 
 | 环节 | 耗时 | 状态 |
 |---|---|---|
-| refresh_sources | 46.9s | ❌ |
-| aggregate_sources | 11.5s | ✅ |
-| probe_sources | 59.2s | ✅ |
+| refresh_sources | 35.4s | ❌ |
+| aggregate_sources | 9.2s | ✅ |
+| probe_sources | 37.2s | ✅ |
 | dual_network | 0.1s | ✅ |
-| playback_sample | 206.5s | ✅ |
-| detect_resolution | 111.8s | ✅ |
-| push_to_github | 66.5s | ✅ |
-| check_endpoints | 11.9s | ✅ |
-| **合计** | **514.4s** | |
+| playback_sample | 179.2s | ✅ |
+| detect_resolution | 122.1s | ✅ |
+| push_to_github | 43.8s | ✅ |
+| check_endpoints | 4.8s | ✅ |
+| **合计** | **431.8s** | |
 
 ## 近 7 轮 vs 近 30 轮
 
 | 环节 | 7轮中位 | 30轮中位 | 最小 | 最大 | 失败率 |
 |---|---|---|---|---|---|
-| aggregate_sources | 23.1s | 23.1s | 11.5s | 121.1s | 0% |
-| check_endpoints | 12.6s | 12.6s | 10.5s | 18.5s | 0% |
-| detect_resolution | 111.8s | 111.8s | 59.5s | 127.6s | 0% |
+| aggregate_sources | 17.5s | 20.3s | 9.2s | 121.1s | 0% |
+| check_endpoints | 11.6s | 11.9s | 4.8s | 18.5s | 0% |
+| detect_resolution | 116.9s | 116.9s | 59.5s | 127.6s | 0% |
 | dual_network | 0.1s | 0.1s | 0.1s | 0.1s | 0% |
-| playback_sample | 126.0s | 126.0s | 40.7s | 339.1s | 0% |
-| probe_sources | 50.5s | 54.9s | 32.7s | 155.2s | 0% |
-| push_to_github | 84.0s | 84.0s | 66.5s | 189.1s | 0% |
-| refresh_sources | 63.0s | 63.0s | 46.9s | 175.5s | 86% |
-| **合计** | | **326.1s** | 151.0s | 649.8s | |
+| playback_sample | 179.2s | 179.2s | 40.7s | 339.1s | 0% |
+| probe_sources | 49.6s | 50.5s | 32.7s | 155.2s | 0% |
+| push_to_github | 71.8s | 76.5s | 43.8s | 189.1s | 0% |
+| refresh_sources | 62.6s | 62.8s | 35.4s | 175.5s | 88% |
+| **合计** | | **368.3s** | 151.0s | 649.8s | |
 
-## 最近 8 轮总时长
+## 最近 9 轮总时长
 
 | 时间 | 总耗时 | 可用源 |
 |---|---|---|
@@ -43,6 +43,7 @@
 | 12-01 23:59 | 230s | 181/242 |
 | 12-02 00:57 | 645s | 181/242 |
 | 12-02 01:17 | 514s | 180/242 |
+| 12-02 01:48 | 432s | 180/242 |
 
 ---
 
