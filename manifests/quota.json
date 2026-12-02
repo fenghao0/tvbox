@@ -6,12 +6,12 @@
   "expand_batch": 5
  },
  "current": {
-  "source_files": 47,
-  "aggregated": 242,
-  "ok": 123,
-  "total": 182
+  "source_files": 51,
+  "aggregated": 254,
+  "ok": 191,
+  "total": 252
  },
  "expand_allowed": false,
- "reason": "可用源 123 仍高于触发线 110，暂不扩大",
- "checked_at": "2026-12-01 22:30:32"
+ "reason": "可用源 191 仍高于触发线 110，暂不扩大",
+ "checked_at": "2026-12-02 12:00:01"
 }
