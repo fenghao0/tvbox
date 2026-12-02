@@ -61,7 +61,7 @@ FAIL_HISTORY = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                             "..", "manifests", "fetch-fail-history.json")
 FETCH_TIMEOUT = 20
 
-UA = {"User-Agent": "tvbox-jk-refresh", "Accept": "application/vnd.github+json"}
+UA = {"User-Agent": "tvbox-refresh", "Accept": "application/vnd.github+json"}
 TOKEN = (os.environ.get("GH_TOKEN") or "").strip() or None
 if not TOKEN:
     tf = os.path.join(os.path.dirname(ROOT), ".secrets", "github-token.txt")
@@ -89,7 +89,7 @@ def fetch_text(repo, branch, path):
                  "https://cdn.jsdelivr.net/gh/%s@%s/%s"):
         url = base % (repo, branch, urllib.parse.quote(path))
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "tvbox-jk"})
+            req = urllib.request.Request(url, headers={"User-Agent": "tvbox"})
             with urllib.request.urlopen(req, timeout=FETCH_TIMEOUT) as r:
                 if getattr(r, "status", 200) == 200:
                     return r.read().decode("utf-8-sig", errors="replace")
