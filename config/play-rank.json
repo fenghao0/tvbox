@@ -1,10 +1,10 @@
 {
- "at": "2026-12-02 15:52:19",
- "total": 110,
+ "at": "2026-12-02 16:29:56",
+ "total": 111,
  "by_source": {
   "境外": 27,
   "豆包": 87,
-  "本机": 40
+  "本机": 43
  },
  "note": "播放判定合并：本机 > 豆包 > 境外。rank 越小越靠前。",
  "sites": [
@@ -191,9 +191,9 @@
   {
    "api": "https://haohuazy.com/api.php/provide/vod",
    "verdict": "流畅",
-   "source": "豆包",
-   "kbps": 1853,
-   "min_kbps": 1420,
+   "source": "本机",
+   "kbps": 2771,
+   "min_kbps": 2123,
    "stalls": 0,
    "rank": 0
   },
@@ -372,8 +372,8 @@
    "api": "https://www.kxgav.com/api/json.php",
    "verdict": "流畅",
    "source": "本机",
-   "kbps": 3325,
-   "min_kbps": 3071,
+   "kbps": 1749,
+   "min_kbps": 1319,
    "stalls": 0,
    "rank": 0
   },
@@ -579,6 +579,15 @@
    "kbps": 1426,
    "min_kbps": 537,
    "stalls": 1,
+   "rank": 2
+  },
+  {
+   "api": "https://jszyapi.com/api.php/provide/vod?ac=list",
+   "verdict": "偶卡",
+   "source": "本机",
+   "kbps": 5033,
+   "min_kbps": 683,
+   "stalls": 2,
    "rank": 2
   },
   {
@@ -817,11 +826,11 @@
   },
   {
    "api": "https://api.yyzy-tv.vip/inc/apijson.php",
-   "verdict": "卡",
-   "source": "豆包",
-   "kbps": 3287,
-   "min_kbps": 421,
-   "stalls": 1,
+   "verdict": "卡顿",
+   "source": "本机",
+   "kbps": 297,
+   "min_kbps": 147,
+   "stalls": 2,
    "rank": 3
   },
   {
