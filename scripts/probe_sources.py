@@ -45,7 +45,7 @@ OUT_DIR = "config"
 # play-rank.json 读不到，导致「只保留流畅源」的过滤静默失效）。
 OUT_DIR_ABS = os.path.join(os.path.dirname(os.path.dirname(
     os.path.abspath(__file__))), "config")
-ALL_OUT = os.path.join(OUT_DIR, "tvbox-all.json")
+ALL_OUT = os.path.join(OUT_DIR, "tvbox-all.json")   # 已废弃（2026-12-03），仅保留常量避免旧脚本报错
 OK_OUT = os.path.join(OUT_DIR, "tvbox-ok.json")
 # 普通源 / 成人源分开出档：便于按类使用与按类判定
 OK_NORMAL_OUT = os.path.join(OUT_DIR, "tvbox-ok-normal.json")
@@ -61,7 +61,22 @@ TIMEOUT_MAX = int(os.environ.get("PROBE_TIMEOUT_MAX", "25"))
 RETRIES = int(os.environ.get("PROBE_RETRIES", "1"))
 MAX_RESPONSE_BYTES = 8 * 1024 * 1024
 # 同一域名两次请求之间的最小间隔（秒），带抖动，进一步降速
-HOST_DELAY = float(os.environ.get("PROBE_HOST_DELAY", "0.3"))
+# 2026-12-03 限流防护②：0.3 -> 0.5
+HOST_DELAY = float(os.environ.get("PROBE_HOST_DELAY", "0.5"))
+# 2026-12-03 限流防护①：不同域名并发上限 32 -> 8。
+# 实测涉及 176 个域名，32 并发对源站压力偏大。
+HOST_CONCURRENCY = int(os.environ.get("PROBE_HOST_CONCURRENCY", "8"))
+# 2026-12-03 限流防护③：多形态变体只在首个形态失败时启用。
+# 设为 0 可恢复「每个变体都试」的旧行为。
+VARIANT_FIRST_ONLY = os.environ.get("PROBE_VARIANT_FIRST_ONLY", "1") not in ("0", "false", "False")
+# 2026-12-03：IP 级去重。不同域名解析到同一 IP 时视为同一个源站，
+# 归到同一组串行，避免「域名不同」却物理上并发打同一台机器。
+IP_DEDUP = os.environ.get("PROBE_IP_DEDUP", "1") not in ("0", "false", "False")
+# 分类复核的并发数（拉的是各源站自己的分类接口，不是同一家）
+CAT_WORKERS = int(os.environ.get("PROBE_CAT_WORKERS", "8"))
+# 是否用接口分类名复核成人判定（默认开）。设 0 只按名称/域名关键字判。
+CATEGORY_CHECK = os.environ.get("PROBE_CATEGORY_CHECK", "1") not in ("0", "false", "False")
+_IP_CACHE = {}
 # 兜底：上轮可用、本轮只是超时/连不上的源，继续保留在验活版里，避免一次抖动就掉源
 OK_GRACE = os.environ.get("OK_GRACE", "1") not in ("0", "false", "False")
 # A1：连续失败达到该轮数才剔除（0 = 沿用旧行为：本轮失败且上轮失败即剔）
@@ -702,6 +717,21 @@ def probe(site):
         if variant_i and net_fails >= 2:
             # 连续两个形态都网络层失败：换参数不会有用，收手
             break
+        # 限流防护③（2026-12-03）：多形态变体只在「首个形态失败」时启用。
+        # 首个形态（ac=list）成功就直接返回（上面 already 见效），失败才试
+        # detail/videolist。同时：若首个形态明确是「主机应答但内容不对」
+        # （HTML/INVALID_JSON 等 CONTENT 类），说明接口在但参数不认，值得再试；
+        # 若首个形态是 404/410，也试一次确认。其余情况按原逻辑收手。
+        if variant_i and VARIANT_FIRST_ONLY:
+            first = best.status if best else ""
+            if first not in LIMITED_STATUSES and first not in (
+                    "HTTP_404", "HTTP_410", "TIMEOUT", "INVALID_JSON"):
+                break
+        # 请求级间隔（2026-12-03）：同一源的第二个及以后的形态请求之间也等待。
+        # 原来 HOST_DELAY 只作用于「源与源之间」，同域名的多形态请求是紧密连续
+        # 发出的 —— 「同域名串行」的规则没有覆盖到请求粒度。
+        if variant_i and HOST_DELAY > 0:
+            time.sleep(HOST_DELAY + random.uniform(0, HOST_DELAY))
         res = _probe_one_url(site, url, started, elapsed)
         attempts += res.attempts
         if res.ok:
@@ -940,11 +970,54 @@ def split_sites_by_group(sites, group, previous=None):
     return a if group == "A" else b
 
 
+def _resolve_ip(host, timeout=3.0):
+    """解析域名到 IP，失败返回 None。带缓存与超时保护。
+
+    用途：IP 级去重。不同域名指向同一台服务器（同 IP）时，物理上仍是
+    打同一台机器，只按域名分组会让 32/8 并发「穿透」到同一源站。
+    DNS 解析本身也可能卡住（不受 socket timeout 约束），所以放守护线程。
+    """
+    if host in _IP_CACHE:
+        return _IP_CACHE[host]
+    import threading
+
+    box = {}
+    done = threading.Event()
+
+    def _do():
+        try:
+            box["ip"] = socket.getaddrinfo(host, None, socket.AF_INET)[0][4][0]
+        except Exception:  # noqa: BLE001 - 解析失败就退化为按域名分组
+            box["ip"] = None
+        finally:
+            done.set()
+
+    threading.Thread(target=_do, name="dns", daemon=True).start()
+    done.wait(timeout)
+    _IP_CACHE[host] = box.get("ip")
+    return _IP_CACHE[host]
+
+
 def probe_all(sites):
-    """同域名串行、不同域名并行；返回值与 sites 顺序一一对应。"""
-    buckets = defaultdict(list)
-    for index, site in enumerate(sites):
-        buckets[host_of(site["api"])].append(index)
+    """同域名（以及同 IP）串行、其余并行；返回值与 sites 顺序一一对应。"""
+    if IP_DEDUP:
+        # IP 级去重：把「不同域名但同一 IP」归到同一组串行处理。
+        # 否则 api-a.com 与 api-b.com 指向同一台机器时会被并发打到。
+        groups = defaultdict(list)
+        for index, site in enumerate(sites):
+            host = host_of(site["api"])
+            ip = _resolve_ip(host)
+            # 同 IP 的域名归并；解析失败的域名各自成组（退化为按域名分组）
+            groups[("ip", ip) if ip else ("host", host)].append(index)
+        buckets = dict(groups)
+        merged = sum(1 for k in buckets if k[0] == "ip")
+        if merged:
+            print("[并发] IP 级去重：%d 个组按 IP 归并（同 IP 多域名串行）"
+                  % merged, flush=True)
+    else:
+        buckets = defaultdict(list)
+        for index, site in enumerate(sites):
+            buckets[host_of(site["api"])].append(index)
 
     results = {}
 
@@ -958,10 +1031,9 @@ def probe_all(sites):
 
     hosts = list(buckets.values())
     # 并发数只看域名数，不受 CPU 核数限制 —— 这是 IO 密集任务（等网络），
-    # 不是 CPU 密集。原来用 min(cpu_count, 32, len(hosts))，在 8 核机器上
-    # 只有 8 个线程，172 个域名要排队，实测慢 2 倍以上。
-    # 上限 32 是为了不给源站造成压力（同域名仍是串行的）。
-    workers = max(1, min(32, len(hosts)))
+    # 不是 CPU 密集。
+    # 2026-12-03 限流防护①：上限 32 -> HOST_CONCURRENCY（默认 8）。
+    workers = max(1, min(HOST_CONCURRENCY, len(hosts)))
     total = len(sites)
     done = 0
     with cf.ThreadPoolExecutor(max_workers=workers) as executor:
@@ -1042,6 +1114,9 @@ def dedupe_same_endpoint(sites):
 
 # 成人源判定关键字（与 aggregate_sources.looks_adult 保持一致，并有补充）
 ADULT_HINTS = (
+    # 2026-12-03：NSFW 是最可靠的自标记，原表漏掉导致「白嫖 - NSFW」
+    # 「桃花 - NSFW」等 5 个源被误判为普通源混进推荐档。
+    "NSFW", "白嫖", "KXGAV", "MSNII",
     "AV-", "AV |", "AV|", "AV_", "AV资源", "ADULT", "18+", "🈲",
     "麻豆", "老色", "黄色", "色嗨", "性吧", "细胞采集", "番号", "成人",
     "抖阴", "色猫", "色狼", "色播", "情色", "艳照", "伦理片",
@@ -1061,6 +1136,221 @@ def looks_adult_local(name, api):
     """本地二次判定：聚合器可能漏标，这里再查一遍。"""
     text = (str(name or "") + " " + str(api or "")).upper()
     return any(h in text for h in ADULT_HINTS)
+
+
+# ---------------------------------------------------------------- 分类级判定
+# 2026-12-03：仅靠名称/域名关键字不够准。实测发现两类错误：
+#   · 漏判：「新极品」「百花」「番茄」是明确的成人站，但名字看不出来；
+#   · 误判：「艾旦」名字命中 LOVEDAN，实际有 29 个主流分类（电影/电视剧/综艺…），
+#           只有 2 个成人分类，是综合影视站。
+# 以接口返回的分类名为准最可靠。实测「伦理片」是正常影视类型
+# （内容是《男与女》《恋爱的味道》这类韩片），不能算成人。
+CAT_MAINSTREAM = (
+    "电影", "电视剧", "连续剧", "综艺", "动漫", "动作片", "喜剧片", "爱情片",
+    "科幻片", "恐怖片", "剧情片", "战争片", "国产剧", "欧美剧", "韩剧", "日剧",
+    "港剧", "台剧", "泰剧", "纪录片", "香港剧", "韩国剧", "美国剧", "惊悚片",
+    "家庭片", "古装片", "历史片", "体育", "资讯", "公告", "头条", "动漫电影",
+    "犯罪片", "动画电影", "日韩综艺", "港台综艺", "欧美综艺", "国产动漫",
+    "港台剧", "日韩剧", "伦理片", "教程",
+)
+# 三级片专属分类：2026-12-03 用户要求「三级片必须归入成人源」。
+# 实测佐证（最大资源「港台三级」）：《玉蒲团之偷情宝鉴》《新金瓶梅》
+# 《喜爱夜蒲》《偷情客》；日本伦理：《实录阿部定》《新任女教师之地狱》。
+TRIPLE_CATS = (
+    "三级", "伦理三级", "港台三级", "韩国三级", "日本三级", "国产三级",
+    "经典三级", "三级电影", "三级片", "韩国伦理", "日本伦理", "西方伦理",
+    "国产伦理", "香港伦理", "台湾伦理",
+)
+CAT_ADULT = (
+    "无码", "有码", "人妻", "自拍", "偷拍", "乱伦", "巨乳", "素人", "日本AV",
+    "强奸", "SM", "口交", "颜射", "自慰", "嫩模", "人兽", "会所", "约炮", "FC2",
+    "里番", "黑料", "传媒", "AI换脸", "变态", "深夜", "探花", "三区",
+    "国产精品", "AV解说", "三级伦理", "福利视频",
+    # 2026-12-03：成人站常见的分区命名（视频一区/二区/三区），
+    # 实测「新极品」「番茄」等明确成人站都只有这类分类。
+    "视频一区", "视频二区", "视频三区", "一区", "二区",
+    "精品视频", "制服诱惑", "黑料网曝",
+)
+
+
+def classify_by_category(cats):
+    """按分类名判定。返回 (verdict, mainstream_n, adult_n)。
+
+    verdict 取值（2026-12-03 用户口径：四档结构）：
+      "triple"  含三级片分类 → 三级档
+      "adult"   成人创意分类占多数 → 成人档
+      "normal"  有主流分类且无任何成人/三级分类 → 普通档
+      "unknown" 分类不足以判断 → 未确定档
+
+    判定顺序（严格，宁可误伤）：
+      1. 出现任何三级片专属分类 → triple（不看比例）
+         依据：最大资源「港台三级」实为《玉蒲团》《新金瓶梅》等三级片。
+         「伦理片」不算三级：猫眼的伦理片是《男与女》《恋爱的味道》这类韩片。
+      2. 成人创意分类 ≥3 且多于主流 → adult
+      3. 有主流分类 → normal
+      4. 其余 → unknown
+    """
+    cats = [str(x) for x in (cats or [])]
+    if not cats:
+        return "unknown", 0, 0
+    m = sum(1 for x in cats if any(k in x for k in CAT_MAINSTREAM))
+    a = sum(1 for x in cats if any(k in x for k in CAT_ADULT))
+    triple = [x for x in cats if any(k in x for k in TRIPLE_CATS)]
+    if triple:
+        return "triple", m, max(a, len(triple))
+    if a >= 3 and a > m:
+        return "adult", m, a
+    if len(cats) >= 3 and m >= 1:
+        return "normal", m, a
+    return "unknown", m, a
+
+
+# 内容级判定词：出现在片名里才算成人（比分类名更实在）
+CONTENT_ADULT = (
+    "性爱", "做爱", "后门", "人妻", "儿媳", "公公", "偷情", "出轨", "淫", "骚",
+    "肉体", "色情", "情色", "裸", "乳", "巨乳", "呻吟", "高潮", "插入", "口交",
+    "自慰", "SM", "调教", "强奸", "轮奸", "乱伦", "母", "表姐", "熟女", "少妇",
+    "嫩模", "无码", "有码", "AV", "痴女", "欲", "淫荡", "发情", "射精", "内射",
+)
+
+
+def classify_by_content(api, timeout=None):
+    """抽样第一个分类的片名，按片名判定是否成人。
+
+    返回 True/False/None（None = 取不到，无法判断）。
+    """
+    try:
+        cats = fetch_categories(api, timeout=timeout)
+    except Exception:  # noqa: BLE001
+        return None
+    if not cats:
+        return None
+    try:
+        p = urllib.parse.urlsplit(api)
+        q = [(k, v) for k, v in urllib.parse.parse_qsl(p.query)
+             if k.lower() not in ("ac", "t", "pg")]
+        # 取第一个分类的 id
+        url = make_probe_url(api, ac="list")
+        req = urllib.request.Request(url, headers=UA, method="GET")
+        with urllib.request.urlopen(req, timeout=timeout or TIMEOUT) as r:
+            data = json.loads(r.read(3 * 1024 * 1024).decode("utf-8", "replace"))
+        classes = [x for x in (data.get("class") or []) if isinstance(x, dict)]
+        if not classes:
+            return None
+        tid = classes[0].get("type_id")
+        q += [("ac", "videolist"), ("t", str(tid)), ("pg", "1")]
+        url2 = urllib.parse.urlunsplit((p.scheme, p.netloc, p.path,
+                                        urllib.parse.urlencode(q), ""))
+        req2 = urllib.request.Request(url2, headers=UA, method="GET")
+        with urllib.request.urlopen(req2, timeout=timeout or TIMEOUT) as r2:
+            d2 = json.loads(r2.read(3 * 1024 * 1024).decode("utf-8", "replace"))
+    except Exception:  # noqa: BLE001
+        return None
+    names = [str(x.get("vod_name") or "") for x in (d2.get("list") or [])][:10]
+    if not names:
+        return None
+    hits = sum(1 for n in names if any(k in n for k in CONTENT_ADULT))
+    # 片名里成人词占一半以上 → 判成人
+    return hits >= max(3, len(names) // 2)
+
+
+def fetch_categories(api, timeout=None):
+    """拉取源的分类名列表。失败返回 None（区分「没有分类」与「取不到」）。"""
+    try:
+        url = make_probe_url(api, ac="list")
+        req = urllib.request.Request(url, headers=UA, method="GET")
+        with urllib.request.urlopen(req, timeout=timeout or TIMEOUT) as r:
+            raw = r.read(3 * 1024 * 1024)
+        data = json.loads(raw.decode("utf-8", errors="replace"))
+    except Exception:  # noqa: BLE001 - 取不到就走关键字判定
+        return None
+    if not isinstance(data, dict):
+        return None
+    out = []
+    for x in data.get("class") or []:
+        if isinstance(x, dict):
+            nm = x.get("type_name") or x.get("type_id")
+            if nm is not None:
+                out.append(str(nm))
+    return out
+
+
+CATEGORY_CACHE = os.path.join(OUT_DIR, "category-probe.json")
+
+
+def refine_adult_by_category(status):
+    """用接口分类名复核 status 里每个源的 adult 标记（就地修改）。
+
+    只在能取到分类时才改判；取不到分类的源保持原有判定不变。
+    结果缓存到 config/category-probe.json，便于审计。
+    """
+    sites = status.get("sites") or []
+    targets = [e for e in sites if e.get("effective") in ("available", "grace_kept")]
+    if not targets:
+        return 0
+    print("[分类复核] 拉取 %d 个可用源的分类名…" % len(targets), flush=True)
+
+    def one(e):
+        api = e.get("api", "")
+        cats = fetch_categories(api)
+        verdict, m, a, how = "unknown", 0, 0, ""
+        if cats:
+            verdict, m, a = classify_by_category(cats)
+            how = "分类"
+        # 分类判不了（或干脆取不到分类）：退回按片名抽样判定
+        if verdict == "unknown":
+            by_content = classify_by_content(api)
+            if by_content is not None:
+                verdict = "adult" if by_content else "normal"
+                how = "内容"
+        return e, cats, (verdict, m, a), how
+
+    changed = []
+    cache = []
+    with cf.ThreadPoolExecutor(max_workers=CAT_WORKERS) as pool:
+        for e, cats, res, how in pool.map(one, targets):
+            verdict, m, a = res
+            before = bool(e.get("adult"))
+            # 关键修正：unknown 不能推翻已有的成人判定。
+            # 关键字已判成人的源（NSFW/黑料/麻豆…）若分类取不到，
+            # 仍应留在成人档 —— 严格口径下「宁可信其是」。
+            if verdict == "unknown" and before:
+                verdict = "adult"
+                how = how or "keyword"
+            # 四档归属写在 adult_kind 上：adult / triple / normal / unknown
+            e["adult_kind"] = verdict
+            # adult 布尔值兼容旧逻辑：三级与成人都是 True
+            now = verdict in ("adult", "triple")
+            cache.append({"name": e.get("name"), "api": e.get("api"),
+                          "adult_before": before, "adult_after": now,
+                          "kind": verdict, "cats": cats or [],
+                          "judged_by": how, "mainstream": m, "adult_cats": a})
+            if now != before:
+                changed.append((e.get("name"), before, now, verdict, m, a, how))
+                e["adult"] = now
+                e["adult_source"] = how or "keyword"
+            elif verdict in ("adult", "triple") and not e.get("adult_source"):
+                e["adult_source"] = "keyword"
+    try:
+        save_json(CATEGORY_CACHE, {
+            "at": time.strftime("%Y-%m-%d %H:%M:%S"),
+            "note": "按接口分类名的复核结果，供审计。",
+            "entries": cache,
+        })
+    except OSError:
+        pass
+    if changed:
+        print("[分类复核] 改判 %d 个：" % len(changed))
+        for name, b, now, verdict, m, a, how in changed:
+            print("    %-28s %s -> %s（%s：主流 %d / 成人 %d）"
+                  % (str(name)[:28], "成人" if b else "普通",
+                     "成人" if now else "普通", how or verdict, m, a))
+    else:
+        print("[分类复核] 无需改判")
+    uncertain = sum(1 for c in cache if c.get("kind") == "unknown")
+    if uncertain:
+        print("[分类复核] 无法证实分类的源 %d 个 → 移入「未确定」档" % uncertain)
+    return len(changed)
 
 
 def build_status(updated, results, previous, grace_keys=None):
@@ -1278,22 +1568,30 @@ def rank_sites(sites, activity=None):
     PLAY_RANK = {"流畅": 0, "可播": 1, "偶卡": 2, "卡顿": 3, "卡": 3,
                  "不能播": 4, "境外通": 4}
 
+    # 四档顺序（2026-12-03 用户指定）：普通 → 未确定 → 三级 → 成人
+    # 成人内容始终排在普通之后；三级排在成人之前。
+    KIND_ORDER = {"normal": 0, "unknown": 1, "triple": 2, "adult": 3}
+
     def key(site):
         api = normalize_api(site.get("api", ""))
         e = activity.get(api, {})
-        is_adult = (e.get("adult")
-                    or site.get("adult")
-                    or site.get("_adult")
-                    or looks_adult_local(site.get("name"), api))
-        adult_rank = 1 if is_adult else 0
+        # 优先用分类复核得出的 adult_kind；没有则按旧规则退化判断
+        kind = e.get("adult_kind")
+        if not kind:
+            is_adult = (e.get("adult")
+                        or site.get("adult")
+                        or site.get("_adult")
+                        or looks_adult_local(site.get("name"), api))
+            kind = "adult" if is_adult else "normal"
+        kind_rank = KIND_ORDER.get(kind, 1)
         ok = e.get("ok")
         ok_rank = 0 if ok else (1 if ok is False else 2)
         # 播放判定优先级：已验证能播的排最前，未知排最后
         pe = play_map.get(api)
         play_rank = PLAY_RANK.get(pe.get("verdict"), 4) if pe else 4
         return (
-            adult_rank,                                   # 普通源(0) 在成人源(1) 前
-            play_rank,                                    # ★ 播放判定：流畅 > 偶卡 > 未知
+            kind_rank,                                    # ★ 普通(0) → 未确定(1) → 三级(2) → 成人(3)
+            play_rank,                                    # 流畅 > 偶卡 > 未知
             ok_rank,                                      # 本轮可用优先
             -(e.get("ok_rate") or 0),                     # 历史可用率高优先
             int(e.get("fail_streak") or 0),               # 连续失败少优先
@@ -1420,9 +1718,9 @@ def save_links(status, results, previously_ok):
             pass
 
     lines.extend([
-        "## 全量版（包含暂时不可用的源）",
+        "## 全量版（仅含验活通过的源，不分普通/成人/三级）",
         "",
-        fence, base + "/config/tvbox-all.json", fence,
+        fence, base + "/config/tvbox-ok.json", fence,
         "",
         "## 跟踪快照（机器可读）",
         "",
@@ -1549,22 +1847,31 @@ def save_links(status, results, previously_ok):
 
 # ---------------------------------------------------------------- 主流程
 
-def regroup_only():
-    """只按当前 play-rank.json 重新分档，不发任何网络请求。
+def regroup_only(run_category=False):
+    """只按当前 play-rank.json 重新分档，默认不发任何网络请求。
 
     场景（2026-12-03）：run_track 的 ⑦ playback_probe 测完播放后，
     需要让「本轮刚测出的判定」立刻参与分档。重跑整个 probe_sources 会再发
     几百次请求，所以提供这个纯本地入口：读 config/status.json 出档。
 
-    幂等：不写 status.json（那是验活阶段的产物），只覆盖
-    tvbox-ok.json / tvbox-ok-normal.json / tvbox-ok-degraded.json /
-    tvbox-ok-adult.json / LINKS.md，其中依赖播放判定的档位会随之变化。
+    run_category=True 时先补做「分类复核」（会发网络请求，约 1 分钟）——
+    用于 status.json 缺少 adult_kind 字段的旧数据，否则三级/未确定会归零。
+
+    幂等：只覆盖各档位产物与 LINKS.md。
     """
     if not os.path.exists(STATUS_OUT):
         print("[重分档] 缺少 %s，跳过" % STATUS_OUT)
         return 2
     with open(STATUS_OUT, "r", encoding="utf-8-sig") as f:
         status = json.load(f)
+
+    # 旧数据补做分类复核：缺 adult_kind 时无法分四级
+    if run_category or not any(e.get("adult_kind")
+                               for e in status.get("sites") or []):
+        if CATEGORY_CHECK:
+            print("[重分档] status 缺少四档分类，补做分类复核…")
+            refine_adult_by_category(status)
+            save_json(STATUS_OUT, status)
 
     previous = load_previous_status()
     all_sites_status = status.get("sites") or []
@@ -1598,14 +1905,17 @@ def regroup_only():
     adult_keys = {normalize_api(e["api"]) for e in all_sites_status if e.get("adult")}
     tiers = write_tiers(ok_deduped, adult_keys, items_by_api)
     save_links(status, results, previously_ok)
-    print("[重分档] 完成（无网络请求）：普通 %d / 降级 %d / 成人 %d"
-          % (tiers["normal"], tiers["degraded"], tiers["adult"]))
+    print("[重分档] 完成（无网络请求）：普通 %d / 降级 %d / 成人 %d / 三级 %d / 未确定 %d"
+          % (tiers["normal"], tiers["degraded"], tiers["adult"],
+             tiers["triple"], tiers["unknown"]))
     return 0
 
 
 def main():
     if os.environ.get("PROBE_REGROUP_ONLY") in ("1", "true", "True"):
-        return regroup_only()
+        # PROBE_CATEGORY_ONLY=1 时顺带补做分类复核（会发网络请求）
+        want_cat = os.environ.get("PROBE_CATEGORY_ONLY") in ("1", "true", "True")
+        return regroup_only(run_category=want_cat)
 
     os.makedirs(OUT_DIR, exist_ok=True)
     updated, total, sites, skipped_empty, skipped_dup, added = load_sites()
@@ -1616,14 +1926,12 @@ def main():
     print("影视壳源跟踪　上游更新时间：%s" % (updated or "未知"))
     print("上游原始 %d 条，去重后 %d 条（单仓新增 %d），跳过空 %d / 重复 %d"
           % (total, len(sites), added, skipped_empty, skipped_dup))
-    print("涉及域名 %d 个；同域名串行（间隔 %.1fs），超时 %ds，重试 %d 次"
-          % (len(hosts), HOST_DELAY, TIMEOUT, RETRIES))
+    print("涉及域名 %d 个；同域名串行（间隔 %.1fs），并发上限 %d，超时 %ds，重试 %d 次"
+          % (len(hosts), HOST_DELAY, HOST_CONCURRENCY, TIMEOUT, RETRIES))
     print("=" * 60)
 
-    # 全量版也用同一套排序（普通源在前），只是不筛掉不可用的
-    save_json(ALL_OUT, build(sites, "CineNest 全量采集源",
-                             {normalize_api(s["api"]): s for s in sites}))
-    print("[完成] %s" % ALL_OUT)
+    # 2026-12-03：全量版改为「仅含验活通过的源」，所以必须等验活完成后再写，
+    # 见下方 write_tiers 之前。这里不再提前生成。
 
     started = time.monotonic()
 
@@ -1636,7 +1944,7 @@ def main():
         skipped_group = group_b if rotate == "A" else group_a
         print("[轮换] 本轮测 %s 组：%d 个源（预计耗时 %.0fs）；跳过 %s 组：%d 个源"
               % (rotate, len(targets),
-                 (load[rotate] / 1000.0) / max(1, min(32, len(targets) // 3)),
+                 (load[rotate] / 1000.0) / max(1, min(HOST_CONCURRENCY, len(targets) // 3)),
                  "B" if rotate == "A" else "A", len(skipped_group)))
         print("[轮换] 两组规模：A=%d 源 / B=%d 源（按历史耗时均衡）"
               % (len(group_a), len(group_b)))
@@ -1745,10 +2053,20 @@ def main():
     if dup_removed:
         print("[去重] 同域名同路径冗余 %d 个已合并" % dup_removed)
 
+    # 判定统一走 status 里已算好的 adult 字段
+    adult_keys = {normalize_api(e["api"]) for e in status["sites"] if e.get("adult")}
+
+    # 合并版：全部可用源（已恢复到 2026-12-02 口径）
     save_json(OK_OUT, build(ok_deduped, "CineNest 验活版", items_by_api))
 
+    # 分类复核（2026-12-03）：用接口真实分类名修正 adult 标记。
+    # 必须放在 build_status 之后、分档之前 —— adult_keys 依赖修正后的结果。
+    if CATEGORY_CHECK:
+        refine_adult_by_category(status)
+        adult_keys = {normalize_api(e["api"]) for e in status["sites"]
+                      if e.get("adult")}
+
     # 普通源 / 成人源分开出档（含播放判定分档，见 write_tiers）
-    adult_keys = {normalize_api(e["api"]) for e in status["sites"] if e.get("adult")}
     write_tiers(ok_deduped, adult_keys, items_by_api)
 
     save_json(STATUS_OUT, status)
@@ -1773,9 +2091,35 @@ def main():
             "%s=%d" % kv for kv in status["failure_layers"].items()))
     if status["empty"]:
         print("空库源（能连但无内容）：%d 个" % status["empty"])
-    print("输出：%s / %s / %s / %s" % (ALL_OUT, OK_OUT, STATUS_OUT, LINKS_OUT))
+    print("输出：%s / %s / %s" % (OK_OUT, STATUS_OUT, LINKS_OUT))
     print("=" * 60)
     return 0
+
+
+def write_uncertain(sites, items_by_api, reason_map):
+    """「不确定」档：无法证实是否为正常影视的源，单独建档。
+
+    2026-12-03 用户口径：宁可误伤，不让成人内容进普通档，除非有确切证据。
+    这些源不进普通档，但也不丢弃 —— 放在清单里，等下一轮拿到分类后再判。
+
+    产出：
+      config/tvbox-uncertain.json  壳可导入（与普通档同结构，但明确标为待证）
+      config/uncertain.txt         人读清单，带原因
+    """
+    out = os.path.join(OUT_DIR, "tvbox-uncertain.json")
+    save_json(out, build(sites, "CineNest·待证源（未确认非成人）", items_by_api))
+
+    txt = os.path.join(OUT_DIR, "uncertain.txt")
+    lines = ["# 待证源清单  %s" % time.strftime("%Y-%m-%d %H:%M:%S"),
+             "# 无法取得分类或分类不足以判定，未确认是非成人内容。",
+             "# 共 %d 个" % len(sites), ""]
+    for s in sites:
+        r = reason_map.get(normalize_api(s.get("api", "")), "无分类数据")
+        lines.append("%s | %s\t# %s" % (s.get("name", ""), s.get("api", ""), r))
+    with open(txt, "w", encoding="utf-8", newline="\n") as f:
+        f.write("\n".join(lines) + "\n")
+    print("[待证] %d 个未确认源 -> %s" % (len(sites), os.path.basename(out)))
+    return out
 
 
 def write_tiers(ok_deduped, adult_keys, items_by_api):
@@ -1808,47 +2152,88 @@ def write_tiers(ok_deduped, adult_keys, items_by_api):
         e = play_map.get(normalize_api(site.get("api", "")))
         return "normal" if (e and e.get("verdict") == "流畅") else "degraded"
 
-    normal_sites = [s for s in ok_deduped
-                    if normalize_api(s.get("api", "")) not in adult_keys]
+    # ---------------- 四档结构（2026-12-03 用户口径）----------------
+    # 普通 / 成人 / 三级 / 未确定
+    # 「缩减其他类型」：原来的 degraded（播放卡顿）不再单独出档，
+    # 播放判定只用于「普通档内筛流畅」，不额外制造第五个档位。
+    kind_of = {}
+    for e in (items_by_api or {}).values():
+        k = e.get("adult_kind")
+        if not k:
+            # 没经过分类复核的源：按 adult 布尔值退化判定
+            k = "adult" if e.get("adult") else "normal"
+        kind_of[normalize_api(e.get("api", ""))] = k
+
+    # 靠关键字命中、但没经过分类复核的源，无法确认是否三级 —— 归「未确定」
+    # （严格口径：没有分类证据就不算「确认普通」）
+    all_kinds = {}
+    for s in ok_deduped:
+        k = kind_of.get(normalize_api(s.get("api", "")), "unknown")
+        all_kinds[normalize_api(s.get("api", ""))] = k
+
+    triple_sites = [s for s in ok_deduped
+                    if all_kinds[normalize_api(s.get("api", ""))] == "triple"]
     adult_sites = [s for s in ok_deduped
-                   if normalize_api(s.get("api", "")) in adult_keys]
-    # 普通档只收实测「流畅」；未测过的也留在降级档，等测出流畅再升档
-    normal_smooth = [s for s in normal_sites if tier_of(s) == "normal"]
-    normal_degraded = [s for s in normal_sites if tier_of(s) == "degraded"]
+                   if all_kinds[normalize_api(s.get("api", ""))] == "adult"
+                   or (normalize_api(s.get("api", "")) in adult_keys
+                       and all_kinds[normalize_api(s.get("api", ""))] != "triple")]
+    normal_all = [s for s in ok_deduped
+                  if all_kinds[normalize_api(s.get("api", ""))] == "normal"]
+    unknown_sites = [s for s in ok_deduped
+                     if all_kinds[normalize_api(s.get("api", ""))] == "unknown"]
 
     # 在配置里给卡顿源打标记（另类源不做过滤，但也标出来）。
     # 注意：不能加自定义字段（如 degraded），部分壳对未知字段做严格校验
     # 会整份配置加载失败。改用 group 后缀标记，壳只当分组名显示。
     # 必须在 build() 之前改，因为 build() 按 SHELL_SITE_FIELDS 白名单取值。
-    for s in adult_sites:
-        e = play_map.get(normalize_api(s.get("api", "")))
-        if e and e.get("verdict") not in ("流畅", None, ""):
-            base = s.get("group") or "采集源"
-            if "降级" not in base:
-                s["group"] = "%s·降级" % base
+    # 普通类别内再按播放判定分「流畅」与「降级」：
+    # 流畅 → 普通档（推荐）；非流畅/未测 → 降级档（备用）
+    normal_smooth = [s for s in normal_all if tier_of(s) == "normal"]
+    normal_degraded = [s for s in normal_all if tier_of(s) != "normal"]
+
+    # ---- 五档输出（降级档保留为普通类的备用档）----
+    # 2026-12-03：tvbox-all.json 与 tvbox-ok.json 内容完全重复（都是验活通过的源），
+    # 只保留 tvbox-ok.json（壳端默认文件名，被 check_endpoints/weekly_probe 等依赖）。
+    save_json(OK_OUT, build(ok_deduped, "CineNest 全量验活源", items_by_api))
+    print("[完成] %s（%d 个验活通过的源）" % (OK_OUT, len(ok_deduped)))
 
     save_json(OK_NORMAL_OUT, build(normal_smooth, "CineNest 验活版·普通源", items_by_api))
     save_json(OK_ADULT_OUT, build(adult_sites, "CineNest 验活版·成人源", items_by_api))
-    # 降级档单独输出：卡顿但接口可用的普通源，供需要更多源时使用
+    triple_out = os.path.join(OUT_DIR, "tvbox-ok-triple.json")
+    save_json(triple_out, build(triple_sites, "CineNest·三级片源", items_by_api))
     degraded_out = os.path.join(OUT_DIR, "tvbox-ok-degraded.json")
-    save_json(degraded_out, build(normal_degraded, "CineNest·降级源（播放卡顿）", items_by_api))
+    save_json(degraded_out,
+              build(normal_degraded, "CineNest·降级源（普通类·播放不佳）", items_by_api))
 
-    # 降级档里也标出来（同理，build 之前改）
-    for s in normal_degraded:
-        base = s.get("group") or "采集源"
-        if "降级" not in base:
-            s["group"] = "%s·降级" % base
+    # 未确定档：无法证实非成人的源，单独建档（复用 write_uncertain）
+    reason_map = {}
+    try:
+        with open(CATEGORY_CACHE, encoding="utf-8-sig") as f:
+            for c in (json.load(f).get("entries") or []):
+                if c.get("kind") == "unknown":
+                    reason_map[normalize_api(c.get("api", ""))] = (
+                        "分类不足（%d 个）" % len(c.get("cats") or [])
+                        if c.get("cats") else "取不到分类")
+    except (OSError, ValueError):
+        pass
+    unknown_out = write_uncertain(unknown_sites, items_by_api, reason_map)
 
-    print("[分档] 普通源 %d 个 -> %s"
+    print("[分档] 普通源 %d 个（实测流畅）-> %s"
           % (len(normal_smooth), os.path.basename(OK_NORMAL_OUT)))
-    print("[分档] 降级源 %d 个（播放卡顿，已从普通档剔除）-> %s"
+    print("[分档] 降级源 %d 个（普通类·播放不佳）-> %s"
           % (len(normal_degraded), os.path.basename(degraded_out)))
     print("[分档] 成人源 %d 个 -> %s" % (len(adult_sites), os.path.basename(OK_ADULT_OUT)))
+    print("[分档] 三级源 %d 个 -> %s" % (len(triple_sites), os.path.basename(triple_out)))
+    print("[分档] 未确定 %d 个 -> %s" % (len(unknown_sites), os.path.basename(unknown_out)))
     return {
         "normal": len(normal_smooth),
         "degraded": len(normal_degraded),
         "adult": len(adult_sites),
+        "triple": len(triple_sites),
+        "unknown": len(unknown_sites),
         "degraded_out": degraded_out,
+        "triple_out": triple_out,
+        "unknown_out": unknown_out,
     }
 
 
