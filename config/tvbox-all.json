@@ -12,7 +12,9 @@
       "quickSearch": 1,
       "filterable": 1,
       "ext": "",
-      "group": "采集源"
+      "group": "采集源",
+      "orientation": "横屏",
+      "resolution": "1920x1080"
     },
     {
       "key": "c002",
@@ -100,7 +102,9 @@
       "quickSearch": 1,
       "filterable": 1,
       "ext": "",
-      "group": "采集源"
+      "group": "采集源",
+      "orientation": "横屏",
+      "resolution": "1920x1080"
     },
     {
       "key": "c010",
@@ -111,7 +115,9 @@
       "quickSearch": 1,
       "filterable": 1,
       "ext": "",
-      "group": "采集源"
+      "group": "采集源",
+      "orientation": "横屏",
+      "resolution": "1080x608"
     },
     {
       "key": "c011",
@@ -441,7 +447,9 @@
       "quickSearch": 1,
       "filterable": 1,
       "ext": "",
-      "group": "采集源"
+      "group": "采集源",
+      "orientation": "横屏",
+      "resolution": "1920x1080"
     },
     {
       "key": "c041",
@@ -507,7 +515,9 @@
       "quickSearch": 1,
       "filterable": 1,
       "ext": "",
-      "group": "采集源"
+      "group": "采集源",
+      "orientation": "横屏",
+      "resolution": "1920x1080"
     },
     {
       "key": "c047",
@@ -518,7 +528,9 @@
       "quickSearch": 1,
       "filterable": 1,
       "ext": "",
-      "group": "采集源"
+      "group": "采集源",
+      "orientation": "横屏",
+      "resolution": "1920x1080"
     },
     {
       "key": "c048",
@@ -672,7 +684,9 @@
       "quickSearch": 1,
       "filterable": 1,
       "ext": "",
-      "group": "采集源"
+      "group": "采集源",
+      "orientation": "横屏",
+      "resolution": "1080x608"
     },
     {
       "key": "c062",
@@ -683,7 +697,9 @@
       "quickSearch": 1,
       "filterable": 1,
       "ext": "",
-      "group": "采集源"
+      "group": "采集源",
+      "orientation": "横屏",
+      "resolution": "1080x608"
     },
     {
       "key": "c063",
@@ -760,7 +776,9 @@
       "quickSearch": 1,
       "filterable": 1,
       "ext": "",
-      "group": "采集源"
+      "group": "采集源",
+      "orientation": "横屏",
+      "resolution": "1920x1080"
     },
     {
       "key": "c070",
@@ -1123,7 +1141,9 @@
       "quickSearch": 1,
       "filterable": 1,
       "ext": "",
-      "group": "采集源"
+      "group": "采集源",
+      "orientation": "横屏",
+      "resolution": "1920x1080"
     },
     {
       "key": "c103",
@@ -1211,7 +1231,9 @@
       "quickSearch": 1,
       "filterable": 1,
       "ext": "",
-      "group": "采集源"
+      "group": "采集源",
+      "orientation": "横屏",
+      "resolution": "1920x1080"
     },
     {
       "key": "c111",
@@ -1244,7 +1266,9 @@
       "quickSearch": 1,
       "filterable": 1,
       "ext": "",
-      "group": "采集源"
+      "group": "采集源",
+      "orientation": "横屏",
+      "resolution": "1920x1080"
     },
     {
       "key": "c114",
@@ -1981,7 +2005,9 @@
       "quickSearch": 1,
       "filterable": 1,
       "ext": "",
-      "group": "采集源"
+      "group": "采集源",
+      "orientation": "横屏",
+      "resolution": "1920x1080"
     },
     {
       "key": "c181",
@@ -2168,7 +2194,9 @@
       "quickSearch": 1,
       "filterable": 1,
       "ext": "",
-      "group": "采集源"
+      "group": "采集源",
+      "orientation": "竖屏",
+      "resolution": "1280x2276"
     },
     {
       "key": "c198",
@@ -2234,7 +2262,9 @@
       "quickSearch": 1,
       "filterable": 1,
       "ext": "",
-      "group": "采集源"
+      "group": "采集源",
+      "orientation": "横屏",
+      "resolution": "1280x720"
     },
     {
       "key": "c204",
@@ -2322,9 +2352,7 @@
       "quickSearch": 1,
       "filterable": 1,
       "ext": "",
-      "group": "采集源",
-      "orientation": "横屏",
-      "resolution": "1280x720"
+      "group": "采集源"
     },
     {
       "key": "c212",
@@ -2348,7 +2376,9 @@
       "quickSearch": 1,
       "filterable": 1,
       "ext": "",
-      "group": "采集源"
+      "group": "采集源",
+      "orientation": "横屏",
+      "resolution": "1280x720"
     },
     {
       "key": "c214",
@@ -2381,9 +2411,7 @@
       "quickSearch": 1,
       "filterable": 1,
       "ext": "",
-      "group": "采集源",
-      "orientation": "竖屏",
-      "resolution": "720x1280"
+      "group": "采集源"
     },
     {
       "key": "c217",
@@ -2405,9 +2433,7 @@
       "quickSearch": 1,
       "filterable": 1,
       "ext": "",
-      "group": "采集源",
-      "orientation": "横屏",
-      "resolution": "1280x720"
+      "group": "采集源"
     },
     {
       "key": "c219",
@@ -2431,9 +2457,7 @@
       "quickSearch": 1,
       "filterable": 1,
       "ext": "",
-      "group": "采集源",
-      "orientation": "横屏",
-      "resolution": "1920x1080"
+      "group": "采集源"
     },
     {
       "key": "c221",
@@ -2492,9 +2516,7 @@
       "quickSearch": 1,
       "filterable": 1,
       "ext": "",
-      "group": "采集源",
-      "orientation": "横屏",
-      "resolution": "720x406"
+      "group": "采集源"
     },
     {
       "key": "c226",
@@ -2571,9 +2593,7 @@
       "quickSearch": 1,
       "filterable": 1,
       "ext": "",
-      "group": "采集源",
-      "orientation": "横屏",
-      "resolution": "1280x720"
+      "group": "采集源"
     },
     {
       "key": "c233",
@@ -2654,9 +2674,7 @@
       "quickSearch": 1,
       "filterable": 1,
       "ext": "",
-      "group": "采集源",
-      "orientation": "横屏",
-      "resolution": "720x406"
+      "group": "采集源"
     },
     {
       "key": "c240",
