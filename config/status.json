@@ -63,7 +63,9 @@
       "bytes": 88101,
       "kb_s": 35.5,
       "tier": "normal",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "triple",
+      "adult_source": "keyword"
     },
     {
       "name": "老色逼 - NSFW",
@@ -90,7 +92,9 @@
       "bytes": 19690,
       "kb_s": 0.6,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "triple",
+      "adult_source": "keyword"
     },
     {
       "name": "💕jkun(直连)",
@@ -117,7 +121,9 @@
       "bytes": 35927,
       "kb_s": 5.5,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "triple",
+      "adult_source": "keyword"
     },
     {
       "name": "森林 - NSFW",
@@ -144,7 +150,9 @@
       "bytes": 41574,
       "kb_s": 7.7,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "triple",
+      "adult_source": "keyword"
     },
     {
       "name": "杏吧 - NSFW",
@@ -171,7 +179,9 @@
       "bytes": 39904,
       "kb_s": 8.8,
       "tier": "normal",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "adult",
+      "adult_source": "keyword"
     },
     {
       "name": "大地 - NSFW",
@@ -225,7 +235,9 @@
       "bytes": 37107,
       "kb_s": 6.8,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "triple",
+      "adult_source": "keyword"
     },
     {
       "name": "松视3 | 采集",
@@ -279,7 +291,9 @@
       "bytes": 101046,
       "kb_s": 21.2,
       "tier": "normal",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "triple",
+      "adult_source": "keyword"
     },
     {
       "name": "💕老色逼(直连)",
@@ -306,7 +320,9 @@
       "bytes": 19690,
       "kb_s": 0.6,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "triple",
+      "adult_source": "keyword"
     },
     {
       "name": "★精品下(直连)",
@@ -333,7 +349,9 @@
       "bytes": 53183,
       "kb_s": 16.3,
       "tier": "normal",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "adult",
+      "adult_source": "keyword"
     },
     {
       "name": "· *麻豆视频2",
@@ -360,7 +378,9 @@
       "bytes": 51603,
       "kb_s": 10.0,
       "tier": "slow",
-      "stability": "flaky"
+      "stability": "flaky",
+      "adult_kind": "adult",
+      "adult_source": "keyword"
     },
     {
       "name": "艾旦 | 采集",
@@ -387,7 +407,9 @@
       "bytes": 206297,
       "kb_s": 22.5,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "triple",
+      "adult_source": "keyword"
     },
     {
       "name": "精品 | 采集",
@@ -414,7 +436,9 @@
       "bytes": 0,
       "kb_s": 0.0,
       "tier": "fast",
-      "stability": "flaky"
+      "stability": "flaky",
+      "adult_kind": "adult",
+      "adult_source": "keyword"
     },
     {
       "name": "沙鱼 | 采集",
@@ -441,7 +465,9 @@
       "bytes": 0,
       "kb_s": 0.0,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "adult",
+      "adult_source": "keyword"
     },
     {
       "name": "麻豆 | 采集",
@@ -468,7 +494,9 @@
       "bytes": 0,
       "kb_s": 0.0,
       "tier": "fast",
-      "stability": "flaky"
+      "stability": "flaky",
+      "adult_kind": "adult",
+      "adult_source": "keyword"
     },
     {
       "name": "番号 | 采集",
@@ -495,7 +523,9 @@
       "bytes": 56676,
       "kb_s": 7.5,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "triple",
+      "adult_source": "keyword"
     },
     {
       "name": "辣椒 | 采集",
@@ -522,7 +552,9 @@
       "bytes": 56621,
       "kb_s": 1.2,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "adult",
+      "adult_source": "keyword"
     },
     {
       "name": "奶香 | 采集",
@@ -549,7 +581,9 @@
       "bytes": 0,
       "kb_s": 0.0,
       "tier": "fast",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "adult",
+      "adult_source": "keyword"
     },
     {
       "name": "鸡坤 | 采集",
@@ -576,7 +610,9 @@
       "bytes": 35927,
       "kb_s": 14.5,
       "tier": "normal",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "triple",
+      "adult_source": "keyword"
     },
     {
       "name": "玉兔 | 采集",
@@ -603,7 +639,9 @@
       "bytes": 19690,
       "kb_s": 6.3,
       "tier": "normal",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "triple",
+      "adult_source": "keyword"
     },
     {
       "name": "森林 | 采集",
@@ -630,7 +668,9 @@
       "bytes": 41574,
       "kb_s": 9.8,
       "tier": "normal",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "triple",
+      "adult_source": "keyword"
     },
     {
       "name": "♥森林(直连)",
@@ -657,7 +697,9 @@
       "bytes": 41574,
       "kb_s": 8.6,
       "tier": "normal",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "triple",
+      "adult_source": "keyword"
     },
     {
       "name": "💕越南(直连)",
@@ -684,7 +726,9 @@
       "bytes": 41058,
       "kb_s": 10.2,
       "tier": "normal",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "triple",
+      "adult_source": "keyword"
     },
     {
       "name": "· *辣椒资源",
@@ -738,7 +782,9 @@
       "bytes": 56621,
       "kb_s": 1.0,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "adult",
+      "adult_source": "keyword"
     },
     {
       "name": "· 91md",
@@ -792,7 +838,9 @@
       "bytes": 40411,
       "kb_s": 0.6,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "adult",
+      "adult_source": "keyword"
     },
     {
       "name": "成人06",
@@ -819,7 +867,9 @@
       "bytes": 56621,
       "kb_s": 4.6,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "adult",
+      "adult_source": "keyword"
     },
     {
       "name": "91麻豆",
@@ -846,7 +896,9 @@
       "bytes": 0,
       "kb_s": 0.0,
       "tier": "fast",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "adult",
+      "adult_source": "keyword"
     },
     {
       "name": "成人23",
@@ -927,7 +979,9 @@
       "bytes": 48613,
       "kb_s": 10.2,
       "tier": "normal",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "triple",
+      "adult_source": "keyword"
     },
     {
       "name": "🔞奥斯卡",
@@ -954,7 +1008,9 @@
       "bytes": 101046,
       "kb_s": 15.0,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "triple",
+      "adult_source": "keyword"
     },
     {
       "name": "CK资源",
@@ -981,7 +1037,9 @@
       "bytes": 40411,
       "kb_s": 0.6,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "adult",
+      "adult_source": "keyword"
     },
     {
       "name": "黄色仓库",
@@ -1008,7 +1066,9 @@
       "bytes": 48613,
       "kb_s": 15.1,
       "tier": "normal",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "triple",
+      "adult_source": "keyword"
     },
     {
       "name": "🔞玉兔",
@@ -1035,7 +1095,9 @@
       "bytes": 19690,
       "kb_s": 7.6,
       "tier": "normal",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "triple",
+      "adult_source": "keyword"
     },
     {
       "name": "越南",
@@ -1062,7 +1124,9 @@
       "bytes": 41058,
       "kb_s": 12.6,
       "tier": "normal",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "triple",
+      "adult_source": "keyword"
     },
     {
       "name": "艾旦",
@@ -1089,7 +1153,9 @@
       "bytes": 206297,
       "kb_s": 29.6,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "triple",
+      "adult_source": "keyword"
     },
     {
       "name": "大地",
@@ -1143,14 +1209,15 @@
       "bytes": 0,
       "kb_s": 0.0,
       "tier": "fast",
-      "stability": "flaky"
+      "stability": "flaky",
+      "adult_kind": "unknown"
     },
     {
       "name": "[595ms|直播] 👖裤佬丨采集 「tvyuan」 [1.3s]",
       "api": "https://api.wsyzy.net/api.php/provide/vod",
       "group": "采集源",
       "source": "islikai/tvbox-aggregator",
-      "adult": false,
+      "adult": true,
       "status": "JSON",
       "ok": true,
       "effective": "available",
@@ -1170,14 +1237,16 @@
       "bytes": 53688,
       "kb_s": 14.5,
       "tier": "normal",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "triple",
+      "adult_source": "分类"
     },
     {
       "name": "[205ms|我的] 闪电API 「tvyuan」 [1.5s]",
       "api": "https://sdzyapi.com/api.php/provide/vod",
       "group": "采集源",
       "source": "islikai/tvbox-aggregator",
-      "adult": false,
+      "adult": true,
       "status": "JSON",
       "ok": true,
       "effective": "available",
@@ -1197,7 +1266,9 @@
       "bytes": 63467,
       "kb_s": 16.2,
       "tier": "normal",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "triple",
+      "adult_source": "分类"
     },
     {
       "name": "[386ms|123] 电影天堂 「tvyuan」 [0.1s]",
@@ -1224,7 +1295,8 @@
       "bytes": 0,
       "kb_s": 0.0,
       "tier": "slow",
-      "stability": "flaky"
+      "stability": "flaky",
+      "adult_kind": "unknown"
     },
     {
       "name": "[595ms|直播] 🐝量子资源 「tvyuan」 [0.3s]",
@@ -1251,7 +1323,8 @@
       "bytes": 0,
       "kb_s": 0.0,
       "tier": "slow",
-      "stability": "flaky"
+      "stability": "flaky",
+      "adult_kind": "unknown"
     },
     {
       "name": "[595ms|直播] 🐝非凡资源 「tvyuan」 [1.7s]",
@@ -1278,7 +1351,8 @@
       "bytes": 0,
       "kb_s": 0.0,
       "tier": "slow",
-      "stability": "flaky"
+      "stability": "flaky",
+      "adult_kind": "unknown"
     },
     {
       "name": "快车 (caiji.kuaichezy.org 2)",
@@ -1305,7 +1379,8 @@
       "bytes": 0,
       "kb_s": 0.0,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "unknown"
     },
     {
       "name": "zy.jinchancaiji.com┃采集",
@@ -1359,14 +1434,15 @@
       "bytes": 0,
       "kb_s": 0.0,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "unknown"
     },
     {
       "name": "最大 (api.zuidapi.com 2)",
       "api": "https://api.zuidapi.com/api.php/provide/vod",
       "group": "采集源",
       "source": "huye0128/tvbox-subscription",
-      "adult": false,
+      "adult": true,
       "status": "JSON",
       "ok": true,
       "effective": "available",
@@ -1386,7 +1462,9 @@
       "bytes": 56722,
       "kb_s": 10.6,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "triple",
+      "adult_source": "分类"
     },
     {
       "name": "速播 (suboziyuan.net 2)",
@@ -1413,7 +1491,8 @@
       "bytes": 54676,
       "kb_s": 11.0,
       "tier": "normal",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "normal"
     },
     {
       "name": "api.1080zyku.com┃采集",
@@ -1440,7 +1519,8 @@
       "bytes": 0,
       "kb_s": 0.0,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "unknown"
     },
     {
       "name": "红牛资源·hongniuzy2┃采集",
@@ -1467,7 +1547,8 @@
       "bytes": 54323,
       "kb_s": 13.2,
       "tier": "normal",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "normal"
     },
     {
       "name": "红牛资源·hongniuzy3┃采集",
@@ -1494,7 +1575,8 @@
       "bytes": 54323,
       "kb_s": 16.4,
       "tier": "normal",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "normal"
     },
     {
       "name": "caiji.dbzy5.com┃采集",
@@ -1683,7 +1765,8 @@
       "bytes": 0,
       "kb_s": 0.0,
       "tier": "fast",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "unknown"
     },
     {
       "name": "to.to-long.com┃采集",
@@ -1818,7 +1901,8 @@
       "bytes": 249096,
       "kb_s": 18.8,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "normal"
     },
     {
       "name": "🍀┃巨量┃资源 1442ms",
@@ -1845,7 +1929,8 @@
       "bytes": 221732,
       "kb_s": 70.0,
       "tier": "normal",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "normal"
     },
     {
       "name": "豆瓣资源·caiji┃采集",
@@ -1899,7 +1984,8 @@
       "bytes": 54676,
       "kb_s": 1.5,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "normal"
     },
     {
       "name": "zy.sh0o.cn┃采集",
@@ -1980,7 +2066,8 @@
       "bytes": 472118,
       "kb_s": 78.1,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "normal"
     },
     {
       "name": "豆瓣资源·dbzy┃采集",
@@ -2061,7 +2148,8 @@
       "bytes": 35897,
       "kb_s": 13.9,
       "tier": "normal",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "unknown"
     },
     {
       "name": "非凡资源·api┃采集",
@@ -2088,7 +2176,8 @@
       "bytes": 615143,
       "kb_s": 116.9,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "normal"
     },
     {
       "name": "fqzy4.me┃采集",
@@ -2142,7 +2231,8 @@
       "bytes": 615143,
       "kb_s": 240.3,
       "tier": "normal",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "normal"
     },
     {
       "name": "影视 | 极速[直连]",
@@ -2169,7 +2259,8 @@
       "bytes": 113964,
       "kb_s": 40.3,
       "tier": "normal",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "normal"
     },
     {
       "name": "影视 | 暴風[直连]",
@@ -2196,7 +2287,8 @@
       "bytes": 0,
       "kb_s": 0.0,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "unknown"
     },
     {
       "name": "影视 • 尤酷[直连]",
@@ -2223,7 +2315,8 @@
       "bytes": 0,
       "kb_s": 0.0,
       "tier": "slow",
-      "stability": "flaky"
+      "stability": "flaky",
+      "adult_kind": "unknown"
     },
     {
       "name": "非凡资源·cj┃采集",
@@ -2250,7 +2343,8 @@
       "bytes": 0,
       "kb_s": 0.0,
       "tier": "slow",
-      "stability": "flaky"
+      "stability": "flaky",
+      "adult_kind": "unknown"
     },
     {
       "name": "souav | 采集",
@@ -2277,14 +2371,16 @@
       "bytes": 39765,
       "kb_s": 7.0,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "adult",
+      "adult_source": "keyword"
     },
     {
       "name": "wujinapi无尽",
       "api": "https://api.wujinapi.cc/api.php/provide/vod",
       "group": "采集源",
       "source": "huye0128/tvbox-subscription",
-      "adult": false,
+      "adult": true,
       "status": "JSON",
       "ok": true,
       "effective": "available",
@@ -2304,7 +2400,9 @@
       "bytes": 41606,
       "kb_s": 12.7,
       "tier": "normal",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "triple",
+      "adult_source": "分类"
     },
     {
       "name": "优质库1080zyk",
@@ -2331,7 +2429,8 @@
       "bytes": 43365,
       "kb_s": 8.8,
       "tier": "normal",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "normal"
     },
     {
       "name": "美少女 - NSFW",
@@ -2358,7 +2457,8 @@
       "bytes": 35900,
       "kb_s": 24.1,
       "tier": "fast",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "unknown"
     },
     {
       "name": "· iQIYI｜采集",
@@ -2385,7 +2485,8 @@
       "bytes": 86160,
       "kb_s": 6.7,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "normal"
     },
     {
       "name": "iKun资源┃采集",
@@ -2412,7 +2513,8 @@
       "bytes": 0,
       "kb_s": 0.0,
       "tier": "fast",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "unknown"
     },
     {
       "name": "U酷资源88┃采集",
@@ -2439,7 +2541,8 @@
       "bytes": 42731,
       "kb_s": 1.3,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "normal"
     },
     {
       "name": "快播资源网站┃采集",
@@ -2493,7 +2596,8 @@
       "bytes": 0,
       "kb_s": 0.0,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "unknown"
     },
     {
       "name": "白嫖 - NSFW",
@@ -2520,7 +2624,8 @@
       "bytes": 36027,
       "kb_s": 24.8,
       "tier": "fast",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "unknown"
     },
     {
       "name": "豆豆 - NSFW",
@@ -2547,14 +2652,16 @@
       "bytes": 41151,
       "kb_s": 0.6,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "triple",
+      "adult_source": "keyword"
     },
     {
       "name": "小鸡 - NSFW",
       "api": "https://api.xiaojizy.live/provide/vod",
       "group": "采集源",
       "source": "looomix/TVbox-Configs",
-      "adult": false,
+      "adult": true,
       "status": "JSON",
       "ok": true,
       "effective": "available",
@@ -2574,14 +2681,16 @@
       "bytes": 22821,
       "kb_s": 7.6,
       "tier": "normal",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "triple",
+      "adult_source": "分类"
     },
     {
       "name": "桃花 - NSFW",
       "api": "https://thzy1.me/api.php/provide/vod",
       "group": "采集源",
       "source": "looomix/TVbox-Configs",
-      "adult": false,
+      "adult": true,
       "status": "JSON",
       "ok": true,
       "effective": "available",
@@ -2601,7 +2710,9 @@
       "bytes": 50209,
       "kb_s": 6.3,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "adult",
+      "adult_source": "分类"
     },
     {
       "name": "· ⚽┃酷克┃体育",
@@ -2629,7 +2740,8 @@
       "kb_s": 0.2,
       "tier": "fast",
       "stability": "steady",
-      "empty": true
+      "empty": true,
+      "adult_kind": "normal"
     },
     {
       "name": "360资源┃采集",
@@ -2656,7 +2768,8 @@
       "bytes": 292545,
       "kb_s": 11.1,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "normal"
     },
     {
       "name": "华为吧资源┃采集",
@@ -2798,7 +2911,7 @@
       "api": "https://api.wujinapi.com/api.php/provide/vod/",
       "group": "采集源",
       "source": "niubihu1/tvbox",
-      "adult": false,
+      "adult": true,
       "status": "JSON",
       "ok": true,
       "effective": "available",
@@ -2818,7 +2931,9 @@
       "bytes": 41606,
       "kb_s": 10.6,
       "tier": "normal",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "triple",
+      "adult_source": "分类"
     },
     {
       "name": "色猫2 | 采集",
@@ -2899,7 +3014,9 @@
       "bytes": 42436,
       "kb_s": 14.4,
       "tier": "normal",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "triple",
+      "adult_source": "keyword"
     },
     {
       "name": "523 | 采集",
@@ -2953,7 +3070,9 @@
       "bytes": 42436,
       "kb_s": 16.6,
       "tier": "normal",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "triple",
+      "adult_source": "keyword"
     },
     {
       "name": "★360m3u8",
@@ -2980,7 +3099,8 @@
       "bytes": 292543,
       "kb_s": 15.2,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "unknown"
     },
     {
       "name": "🍀｜360｜采集",
@@ -3007,7 +3127,8 @@
       "bytes": 292545,
       "kb_s": 19.1,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "normal"
     },
     {
       "name": "暴风资源┃采集",
@@ -3034,7 +3155,8 @@
       "bytes": 0,
       "kb_s": 0.0,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "unknown"
     },
     {
       "name": "量子资源┃采集",
@@ -3061,7 +3183,8 @@
       "bytes": 0,
       "kb_s": 0.0,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "unknown"
     },
     {
       "name": "樱花资源┃采集",
@@ -3088,7 +3211,8 @@
       "bytes": 0,
       "kb_s": 0.0,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "unknown"
     },
     {
       "name": "飘零资源┃采集",
@@ -3142,7 +3266,8 @@
       "bytes": 422090,
       "kb_s": 70.5,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "normal"
     },
     {
       "name": "光速资源┃采集",
@@ -3169,7 +3294,8 @@
       "bytes": 59526,
       "kb_s": 20.8,
       "tier": "normal",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "normal"
     },
     {
       "name": "旺旺短剧┃采集",
@@ -3223,7 +3349,8 @@
       "bytes": 113964,
       "kb_s": 30.6,
       "tier": "normal",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "normal"
     },
     {
       "name": "茅台资源┃采集",
@@ -3250,7 +3377,8 @@
       "bytes": 39532,
       "kb_s": 5.8,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "normal"
     },
     {
       "name": "虎牙资源┃采集",
@@ -3277,7 +3405,8 @@
       "bytes": 54163,
       "kb_s": 20.7,
       "tier": "normal",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "normal"
     },
     {
       "name": "豪华资源┃采集",
@@ -3304,7 +3433,8 @@
       "bytes": 59055,
       "kb_s": 15.8,
       "tier": "normal",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "normal"
     },
     {
       "name": "速博资源┃采集",
@@ -3331,7 +3461,8 @@
       "bytes": 0,
       "kb_s": 0.0,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "unknown"
     },
     {
       "name": "U酷资源┃采集",
@@ -3358,7 +3489,8 @@
       "bytes": 0,
       "kb_s": 0.0,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "unknown"
     },
     {
       "name": "卧龙点播┃采集",
@@ -3412,7 +3544,8 @@
       "bytes": 0,
       "kb_s": 0.0,
       "tier": "fast",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "unknown"
     },
     {
       "name": "猫眼资源┃采集",
@@ -3439,7 +3572,8 @@
       "bytes": 181003,
       "kb_s": 168.8,
       "tier": "fast",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "normal"
     },
     {
       "name": "金鹰点播┃采集",
@@ -3466,7 +3600,8 @@
       "bytes": 59291,
       "kb_s": 11.7,
       "tier": "normal",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "normal"
     },
     {
       "name": "金鹰资源┃采集",
@@ -3493,7 +3628,8 @@
       "bytes": 59291,
       "kb_s": 10.4,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "normal"
     },
     {
       "name": "魔爪资源┃采集",
@@ -3601,7 +3737,8 @@
       "bytes": 47875,
       "kb_s": 1.4,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "normal"
     },
     {
       "name": "天涯资源┃采集",
@@ -3628,7 +3765,8 @@
       "bytes": 47875,
       "kb_s": 1.4,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "normal"
     },
     {
       "name": "蜂巢片库┃采集",
@@ -3952,7 +4090,8 @@
       "bytes": 0,
       "kb_s": 0.0,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "unknown"
     },
     {
       "name": "🕹️淘片┃采集",
@@ -3979,7 +4118,8 @@
       "bytes": 253447,
       "kb_s": 25.3,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "normal"
     },
     {
       "name": "🥗┃非凡┃资源",
@@ -4006,7 +4146,8 @@
       "bytes": 0,
       "kb_s": 0.0,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "unknown"
     },
     {
       "name": "🥑┃量子┃资源",
@@ -4033,7 +4174,8 @@
       "bytes": 87456,
       "kb_s": 17.6,
       "tier": "normal",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "normal"
     },
     {
       "name": "🦁┃四九┃资源",
@@ -4141,7 +4283,8 @@
       "bytes": 47875,
       "kb_s": 1.4,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "normal"
     },
     {
       "name": "影视 | 建安",
@@ -4168,7 +4311,8 @@
       "bytes": 562787,
       "kb_s": 348.5,
       "tier": "fast",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "normal"
     },
     {
       "name": "量子资源(切)",
@@ -4195,14 +4339,15 @@
       "bytes": 0,
       "kb_s": 0.0,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "unknown"
     },
     {
       "name": "闪电资源(切)",
       "api": "http://sdzyapi.com/api.php/provide/vod/",
       "group": "采集源",
       "source": "Lightconer/tvbox-ysc-config",
-      "adult": false,
+      "adult": true,
       "status": "JSON",
       "ok": true,
       "effective": "available",
@@ -4222,7 +4367,9 @@
       "bytes": 63467,
       "kb_s": 15.1,
       "tier": "normal",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "triple",
+      "adult_source": "分类"
     },
     {
       "name": "新浪资源(切)",
@@ -4249,7 +4396,8 @@
       "bytes": 0,
       "kb_s": 0.0,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "unknown"
     },
     {
       "name": "🔥┃小胡┃4K",
@@ -4330,7 +4478,8 @@
       "bytes": 59055,
       "kb_s": 16.5,
       "tier": "normal",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "normal"
     },
     {
       "name": "🎥┃索尼┃资源",
@@ -4357,7 +4506,8 @@
       "bytes": 0,
       "kb_s": 0.0,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "unknown"
     },
     {
       "name": "创享 | 采集",
@@ -4391,7 +4541,7 @@
       "api": "https://api.wujinapi.net/api.php/provide/vod/",
       "group": "采集源",
       "source": "cluntop/tvbox",
-      "adult": false,
+      "adult": true,
       "status": "JSON",
       "ok": true,
       "effective": "available",
@@ -4411,7 +4561,9 @@
       "bytes": 41048,
       "kb_s": 7.8,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "triple",
+      "adult_source": "分类"
     },
     {
       "name": "新浪 | 采集",
@@ -4438,7 +4590,8 @@
       "bytes": 0,
       "kb_s": 0.0,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "unknown"
     },
     {
       "name": "优质 | 采集",
@@ -4465,7 +4618,8 @@
       "bytes": 245895,
       "kb_s": 68.9,
       "tier": "normal",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "normal"
     },
     {
       "name": "四圈 | 采集",
@@ -4546,7 +4700,8 @@
       "bytes": 0,
       "kb_s": 0.0,
       "tier": "fast",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "unknown"
     },
     {
       "name": "金鹰资源(切)",
@@ -4573,7 +4728,8 @@
       "bytes": 59291,
       "kb_s": 22.1,
       "tier": "normal",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "normal"
     },
     {
       "name": "AV | 采集",
@@ -4600,7 +4756,9 @@
       "bytes": 39765,
       "kb_s": 11.2,
       "tier": "normal",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "adult",
+      "adult_source": "keyword"
     },
     {
       "name": "色猫 | 采集",
@@ -4628,7 +4786,9 @@
       "kb_s": 1.0,
       "tier": "fast",
       "stability": "steady",
-      "empty": true
+      "empty": true,
+      "adult_kind": "triple",
+      "adult_source": "keyword"
     },
     {
       "name": "易看 | 采集",
@@ -4682,7 +4842,9 @@
       "bytes": 0,
       "kb_s": 0.0,
       "tier": "slow",
-      "stability": "flaky"
+      "stability": "flaky",
+      "adult_kind": "adult",
+      "adult_source": "keyword"
     },
     {
       "name": "滴滴 | 采集",
@@ -4709,7 +4871,9 @@
       "bytes": 42023,
       "kb_s": 7.0,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "triple",
+      "adult_source": "keyword"
     },
     {
       "name": "探探 | 采集",
@@ -4770,7 +4934,7 @@
       "api": "https://api.huosuapi.cc/api.php/provide/vod/",
       "group": "采集源",
       "source": "cluntop/tvbox",
-      "adult": false,
+      "adult": true,
       "status": "JSON",
       "ok": true,
       "effective": "available",
@@ -4790,7 +4954,9 @@
       "bytes": 58138,
       "kb_s": 14.1,
       "tier": "normal",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "triple",
+      "adult_source": "分类"
     },
     {
       "name": "嘿嘿 | 采集",
@@ -4817,7 +4983,9 @@
       "bytes": 38099,
       "kb_s": 9.8,
       "tier": "normal",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "triple",
+      "adult_source": "keyword"
     },
     {
       "name": "💕乐播(直连)",
@@ -4844,7 +5012,9 @@
       "bytes": 0,
       "kb_s": 0.0,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "adult",
+      "adult_source": "keyword"
     },
     {
       "name": "♥滴滴(直连)",
@@ -4871,7 +5041,9 @@
       "bytes": 42023,
       "kb_s": 11.7,
       "tier": "normal",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "triple",
+      "adult_source": "keyword"
     },
     {
       "name": "★废柴(直连)",
@@ -4898,7 +5070,9 @@
       "bytes": 56676,
       "kb_s": 1.8,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "adult",
+      "adult_source": "keyword"
     },
     {
       "name": "★魔法(直连)",
@@ -4925,7 +5099,9 @@
       "bytes": 51603,
       "kb_s": 17.8,
       "tier": "normal",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "adult",
+      "adult_source": "keyword"
     },
     {
       "name": "🍀┃非凡┃资源",
@@ -4952,7 +5128,8 @@
       "bytes": 615143,
       "kb_s": 217.2,
       "tier": "normal",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "normal"
     },
     {
       "name": "★爱奇艺www",
@@ -4979,7 +5156,8 @@
       "bytes": 86158,
       "kb_s": 19.1,
       "tier": "normal",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "unknown"
     },
     {
       "name": "★魔都m3u8",
@@ -5006,7 +5184,8 @@
       "bytes": 422088,
       "kb_s": 72.9,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "unknown"
     },
     {
       "name": "️✈️极速采集",
@@ -5033,7 +5212,8 @@
       "bytes": 113964,
       "kb_s": 33.5,
       "tier": "normal",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "normal"
     },
     {
       "name": "· 如意｜采集",
@@ -5094,7 +5274,7 @@
       "api": "https://zuida.xyz/api.php/provide/vod/",
       "group": "采集源",
       "source": "jiahua151526-maker/tvbox",
-      "adult": false,
+      "adult": true,
       "status": "JSON",
       "ok": true,
       "effective": "available",
@@ -5114,14 +5294,16 @@
       "bytes": 56722,
       "kb_s": 16.2,
       "tier": "normal",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "triple",
+      "adult_source": "分类"
     },
     {
       "name": "· 丫丫｜采集",
       "api": "https://yayazy2.com/api.php/provide/vod/",
       "group": "采集源",
       "source": "jiahua151526-maker/tvbox",
-      "adult": false,
+      "adult": true,
       "status": "JSON",
       "ok": true,
       "effective": "available",
@@ -5141,7 +5323,9 @@
       "bytes": 55928,
       "kb_s": 16.5,
       "tier": "normal",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "triple",
+      "adult_source": "分类"
     },
     {
       "name": "爱奇艺┃采集",
@@ -5168,7 +5352,8 @@
       "bytes": 86160,
       "kb_s": 14.7,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "normal"
     },
     {
       "name": "黑木耳┃采集",
@@ -5249,14 +5434,15 @@
       "bytes": 0,
       "kb_s": 0.0,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "unknown"
     },
     {
       "name": "🎏百度┃采集",
       "api": "https://api.apibdzy.com/api.php/provide/vod/?ac=list",
       "group": "采集源",
       "source": "Lightconer/tvbox-ysc-config",
-      "adult": false,
+      "adult": true,
       "status": "JSON",
       "ok": true,
       "effective": "available",
@@ -5276,7 +5462,9 @@
       "bytes": 75646,
       "kb_s": 2.1,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "triple",
+      "adult_source": "分类"
     },
     {
       "name": "🎶明星┃MV",
@@ -5330,7 +5518,8 @@
       "bytes": 0,
       "kb_s": 0.0,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "unknown"
     },
     {
       "name": "★非凡www",
@@ -5357,7 +5546,8 @@
       "bytes": 615141,
       "kb_s": 298.1,
       "tier": "normal",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "unknown"
     },
     {
       "name": "1080资源",
@@ -5384,7 +5574,8 @@
       "bytes": 0,
       "kb_s": 0.0,
       "tier": "slow",
-      "stability": "flaky"
+      "stability": "flaky",
+      "adult_kind": "unknown"
     },
     {
       "name": "· 玉兔资源",
@@ -5438,7 +5629,8 @@
       "bytes": 0,
       "kb_s": 0.0,
       "tier": "slow",
-      "stability": "flaky"
+      "stability": "flaky",
+      "adult_kind": "unknown"
     },
     {
       "name": "🐯虎牙采集",
@@ -5465,7 +5657,8 @@
       "bytes": 50055,
       "kb_s": 18.7,
       "tier": "normal",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "normal"
     },
     {
       "name": "❤新浪资源",
@@ -5492,7 +5685,8 @@
       "bytes": 0,
       "kb_s": 0.0,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "unknown"
     },
     {
       "name": "❤优质资源",
@@ -5519,7 +5713,8 @@
       "bytes": 0,
       "kb_s": 0.0,
       "tier": "slow",
-      "stability": "flaky"
+      "stability": "flaky",
+      "adult_kind": "unknown"
     },
     {
       "name": "索尼┃资源",
@@ -5546,7 +5741,8 @@
       "bytes": 0,
       "kb_s": 0.0,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "unknown"
     },
     {
       "name": "❤光速资源",
@@ -5573,14 +5769,15 @@
       "bytes": 54041,
       "kb_s": 12.3,
       "tier": "normal",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "normal"
     },
     {
       "name": "❤闪电资源",
       "api": "https://sdzyapi.com/api.php/provide/vod/?ac=list",
       "group": "采集源",
       "source": "huye0128/tvbox-subscription",
-      "adult": false,
+      "adult": true,
       "status": "JSON",
       "ok": true,
       "effective": "available",
@@ -5600,7 +5797,9 @@
       "bytes": 63467,
       "kb_s": 15.3,
       "tier": "normal",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "triple",
+      "adult_source": "分类"
     },
     {
       "name": "🎬黄果短剧",
@@ -5627,7 +5826,8 @@
       "bytes": 0,
       "kb_s": 0.0,
       "tier": "slow",
-      "stability": "flaky"
+      "stability": "flaky",
+      "adult_kind": "unknown"
     },
     {
       "name": "360资源",
@@ -5654,7 +5854,8 @@
       "bytes": 292545,
       "kb_s": 31.8,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "normal"
     },
     {
       "name": "★暴风资源",
@@ -5681,7 +5882,8 @@
       "bytes": 276243,
       "kb_s": 52.6,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "normal"
     },
     {
       "name": "★电影天堂",
@@ -5708,7 +5910,8 @@
       "bytes": 472116,
       "kb_s": 86.0,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "unknown"
     },
     {
       "name": "★百度资源",
@@ -5735,7 +5938,8 @@
       "bytes": 75644,
       "kb_s": 3.3,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "unknown"
     },
     {
       "name": "★则奇资源",
@@ -5762,7 +5966,8 @@
       "bytes": 384286,
       "kb_s": 42.7,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "unknown"
     },
     {
       "name": "💝分享猫眼",
@@ -5789,7 +5994,8 @@
       "bytes": 181003,
       "kb_s": 95.1,
       "tier": "fast",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "normal"
     },
     {
       "name": "💝分享亢龙",
@@ -5843,7 +6049,8 @@
       "bytes": 0,
       "kb_s": 0.0,
       "tier": "fast",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "unknown"
     },
     {
       "name": "魔都资源",
@@ -5870,7 +6077,8 @@
       "bytes": 422090,
       "kb_s": 76.5,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "normal"
     },
     {
       "name": "速博资源",
@@ -5897,7 +6105,8 @@
       "bytes": 0,
       "kb_s": 0.0,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "unknown"
     },
     {
       "name": "西瓜资源",
@@ -5924,7 +6133,8 @@
       "bytes": 605011,
       "kb_s": 173.5,
       "tier": "normal",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "unknown"
     },
     {
       "name": "大众影视",
@@ -5951,14 +6161,15 @@
       "bytes": 188699,
       "kb_s": 34.2,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "normal"
     },
     {
       "name": "最大资源",
       "api": "https://api.zuidapi.com/api.php/provide/vod/?ac=list",
       "group": "采集源",
       "source": "niubihu1/tvbox",
-      "adult": false,
+      "adult": true,
       "status": "JSON",
       "ok": true,
       "effective": "available",
@@ -5978,7 +6189,9 @@
       "bytes": 56722,
       "kb_s": 12.1,
       "tier": "normal",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "triple",
+      "adult_source": "分类"
     },
     {
       "name": "魔都动漫",
@@ -6005,7 +6218,8 @@
       "bytes": 422090,
       "kb_s": 61.4,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "normal"
     },
     {
       "name": "采集影视",
@@ -6032,7 +6246,8 @@
       "bytes": 91335,
       "kb_s": 14.1,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "normal"
     },
     {
       "name": "旺旺短剧",
@@ -6086,7 +6301,8 @@
       "bytes": 47875,
       "kb_s": 1.4,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "normal"
     },
     {
       "name": "非凡影视",
@@ -6113,7 +6329,8 @@
       "bytes": 615143,
       "kb_s": 205.6,
       "tier": "normal",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "normal"
     },
     {
       "name": "茅台资源",
@@ -6140,7 +6357,8 @@
       "bytes": 39532,
       "kb_s": 4.2,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "normal"
     },
     {
       "name": "豆瓣资源",
@@ -6194,7 +6412,8 @@
       "bytes": 42731,
       "kb_s": 1.2,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "normal"
     },
     {
       "name": "虎牙资源",
@@ -6221,7 +6440,8 @@
       "bytes": 54163,
       "kb_s": 18.8,
       "tier": "normal",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "normal"
     },
     {
       "name": "量子资源",
@@ -6248,14 +6468,15 @@
       "bytes": 0,
       "kb_s": 0.0,
       "tier": "slow",
-      "stability": "flaky"
+      "stability": "flaky",
+      "adult_kind": "unknown"
     },
     {
       "name": "无尽资源",
       "api": "https://api.wujinapi.me/api.php/provide/vod/?ac=list",
       "group": "采集源",
       "source": "islikai/tvbox-aggregator",
-      "adult": false,
+      "adult": true,
       "status": "JSON",
       "ok": true,
       "effective": "available",
@@ -6275,7 +6496,9 @@
       "bytes": 41048,
       "kb_s": 10.7,
       "tier": "normal",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "triple",
+      "adult_source": "分类"
     },
     {
       "name": "索尼资源",
@@ -6302,14 +6525,15 @@
       "bytes": 54323,
       "kb_s": 14.5,
       "tier": "normal",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "normal"
     },
     {
       "name": "闪电资源",
       "api": "http://sdzyapi.com/api.php/provide/vod/?ac=list",
       "group": "采集源",
       "source": "islikai/tvbox-aggregator",
-      "adult": false,
+      "adult": true,
       "status": "JSON",
       "ok": true,
       "effective": "available",
@@ -6329,14 +6553,16 @@
       "bytes": 63467,
       "kb_s": 25.6,
       "tier": "normal",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "triple",
+      "adult_source": "分类"
     },
     {
       "name": "丫丫资源",
       "api": "https://cj.yayazy.net/api.php/provide/vod/?ac=list",
       "group": "采集源",
       "source": "islikai/tvbox-aggregator",
-      "adult": false,
+      "adult": true,
       "status": "JSON",
       "ok": true,
       "effective": "available",
@@ -6356,7 +6582,9 @@
       "bytes": 55928,
       "kb_s": 13.9,
       "tier": "normal",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "triple",
+      "adult_source": "分类"
     },
     {
       "name": "非凡2",
@@ -6383,7 +6611,8 @@
       "bytes": 615143,
       "kb_s": 241.9,
       "tier": "normal",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "normal"
     },
     {
       "name": "清水源",
@@ -6410,7 +6639,8 @@
       "bytes": 35846,
       "kb_s": 20.2,
       "tier": "fast",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "unknown"
     },
     {
       "name": "香系源",
@@ -6437,14 +6667,15 @@
       "bytes": 36709,
       "kb_s": 20.3,
       "tier": "fast",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "unknown"
     },
     {
       "name": "百度云",
       "api": "https://api.apibdzy.com/api.php/provide/vod",
       "group": "采集源",
       "source": "huye0128/tvbox-subscription",
-      "adult": false,
+      "adult": true,
       "status": "JSON",
       "ok": true,
       "effective": "available",
@@ -6464,14 +6695,16 @@
       "bytes": 75646,
       "kb_s": 2.2,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "triple",
+      "adult_source": "分类"
     },
     {
       "name": "新极品",
       "api": "https://jipinvip1.com/api.php/provide/vod",
       "group": "采集源",
       "source": "huye0128/tvbox-subscription",
-      "adult": false,
+      "adult": true,
       "status": "JSON",
       "ok": true,
       "effective": "available",
@@ -6491,7 +6724,9 @@
       "bytes": 41929,
       "kb_s": 1.2,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "adult",
+      "adult_source": "分类"
     },
     {
       "name": "神马云",
@@ -6518,7 +6753,8 @@
       "bytes": 0,
       "kb_s": 0.0,
       "tier": "slow",
-      "stability": "flaky"
+      "stability": "flaky",
+      "adult_kind": "unknown"
     },
     {
       "name": "IK",
@@ -6545,14 +6781,15 @@
       "bytes": 0,
       "kb_s": 0.0,
       "tier": "fast",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "unknown"
     },
     {
       "name": "无尽",
       "api": "https://api.wujinapi.me/api.php/provide/vod",
       "group": "采集源",
       "source": "huye0128/tvbox-subscription",
-      "adult": false,
+      "adult": true,
       "status": "JSON",
       "ok": true,
       "effective": "available",
@@ -6572,7 +6809,9 @@
       "bytes": 41048,
       "kb_s": 14.7,
       "tier": "normal",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "triple",
+      "adult_source": "分类"
     },
     {
       "name": "索尼",
@@ -6599,14 +6838,15 @@
       "bytes": 0,
       "kb_s": 0.0,
       "tier": "fast",
-      "stability": "flaky"
+      "stability": "flaky",
+      "adult_kind": "unknown"
     },
     {
       "name": "鸭鸭",
       "api": "https://cj.yayazy.net/api.php/provide/vod",
       "group": "采集源",
       "source": "huye0128/tvbox-subscription",
-      "adult": false,
+      "adult": true,
       "status": "JSON",
       "ok": true,
       "effective": "available",
@@ -6626,14 +6866,16 @@
       "bytes": 55928,
       "kb_s": 16.4,
       "tier": "normal",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "triple",
+      "adult_source": "分类"
     },
     {
       "name": "最大",
       "api": "http://zuidazy.me/api.php/provide/vod",
       "group": "采集源",
       "source": "huye0128/tvbox-subscription",
-      "adult": false,
+      "adult": true,
       "status": "JSON",
       "ok": true,
       "effective": "available",
@@ -6653,7 +6895,9 @@
       "bytes": 56722,
       "kb_s": 25.0,
       "tier": "normal",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "triple",
+      "adult_source": "分类"
     },
     {
       "name": "红牛",
@@ -6680,14 +6924,15 @@
       "bytes": 54323,
       "kb_s": 9.3,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "normal"
     },
     {
       "name": "牛牛",
       "api": "https://api.niuniuzy.me/api.php/provide/vod",
       "group": "采集源",
       "source": "huye0128/tvbox-subscription",
-      "adult": false,
+      "adult": true,
       "status": "JSON",
       "ok": true,
       "effective": "available",
@@ -6707,7 +6952,9 @@
       "bytes": 55887,
       "kb_s": 12.6,
       "tier": "normal",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "triple",
+      "adult_source": "分类"
     },
     {
       "name": "虎牙",
@@ -6734,7 +6981,8 @@
       "bytes": 54163,
       "kb_s": 14.3,
       "tier": "normal",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "normal"
     },
     {
       "name": "豪华",
@@ -6761,14 +7009,15 @@
       "bytes": 59055,
       "kb_s": 1.7,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "normal"
     },
     {
       "name": "百花",
       "api": "https://bhziyuan.com/api.php/provide/vod",
       "group": "采集源",
       "source": "huye0128/tvbox-subscription",
-      "adult": false,
+      "adult": true,
       "status": "JSON",
       "ok": true,
       "effective": "available",
@@ -6788,7 +7037,9 @@
       "bytes": 37943,
       "kb_s": 40.2,
       "tier": "fast",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "triple",
+      "adult_source": "分类"
     },
     {
       "name": "非凡",
@@ -6815,7 +7066,8 @@
       "bytes": 615143,
       "kb_s": 175.6,
       "tier": "normal",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "normal"
     },
     {
       "name": "茅台",
@@ -6842,14 +7094,15 @@
       "bytes": 39532,
       "kb_s": 5.4,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "normal"
     },
     {
       "name": "番茄",
       "api": "https://fqzy.me/api.php/provide/vod",
       "group": "采集源",
       "source": "huye0128/tvbox-subscription",
-      "adult": false,
+      "adult": true,
       "status": "JSON",
       "ok": true,
       "effective": "available",
@@ -6869,7 +7122,9 @@
       "bytes": 53115,
       "kb_s": 6.5,
       "tier": "slow",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "adult",
+      "adult_source": "分类"
     },
     {
       "name": "金鹰",
@@ -6896,7 +7151,8 @@
       "bytes": 59291,
       "kb_s": 20.5,
       "tier": "normal",
-      "stability": "steady"
+      "stability": "steady",
+      "adult_kind": "normal"
     }
   ]
 }
