@@ -112,6 +112,16 @@ FILES = [
     "config/spider-observe.json",
     "config/play-rank.json",
     "config/dual-network-slim.json",
+    # 补充：有长期参考价值的数据（健康度检查后补入）
+    "config/dual-network.json",
+    "config/endpoint-health.json",
+    "config/latest-summary.json",
+    "manifests/quota.json",
+    "manifests/fetch-failures.json",
+    "manifests/fetch-fail-history.json",
+    "data/doubao-20261202/测速报告_严谨档.html",
+    "data/doubao-20261202/tvbox-slim-流畅.json",
+    "data/doubao-20261202/tvbox-slim-流畅+偶卡.json",
 ]
 # 只在本地保留、不推送的：data/seed.json、data/history/*（体积与隐私考虑）
 
