@@ -76,6 +76,9 @@ IP_DEDUP = os.environ.get("PROBE_IP_DEDUP", "1") not in ("0", "false", "False")
 CAT_WORKERS = int(os.environ.get("PROBE_CAT_WORKERS", "8"))
 # 是否用接口分类名复核成人判定（默认开）。设 0 只按名称/域名关键字判。
 CATEGORY_CHECK = os.environ.get("PROBE_CATEGORY_CHECK", "1") not in ("0", "false", "False")
+# 分类抓取的重试轮数（2026-12-03）：单次 ac=list 常拿不到 class，
+# 导致源恒为「未确定」。多试几轮配合多形态可显著提高覆盖率。
+CAT_RETRIES = int(os.environ.get("PROBE_CAT_RETRIES", "2"))
 _IP_CACHE = {}
 # 兜底：上轮可用、本轮只是超时/连不上的源，继续保留在验活版里，避免一次抖动就掉源
 OK_GRACE = os.environ.get("OK_GRACE", "1") not in ("0", "false", "False")
@@ -1266,18 +1269,10 @@ def classify_by_content(api, timeout=None):
     return hits >= max(3, len(names) // 2)
 
 
-def fetch_categories(api, timeout=None):
-    """拉取源的分类名列表。失败返回 None（区分「没有分类」与「取不到」）。"""
-    try:
-        url = make_probe_url(api, ac="list")
-        req = urllib.request.Request(url, headers=UA, method="GET")
-        with urllib.request.urlopen(req, timeout=timeout or TIMEOUT) as r:
-            raw = r.read(3 * 1024 * 1024)
-        data = json.loads(raw.decode("utf-8", errors="replace"))
-    except Exception:  # noqa: BLE001 - 取不到就走关键字判定
-        return None
+def _parse_class_list(data):
+    """从接口返回里抽取分类名列表。"""
     if not isinstance(data, dict):
-        return None
+        return []
     out = []
     for x in data.get("class") or []:
         if isinstance(x, dict):
@@ -1285,6 +1280,58 @@ def fetch_categories(api, timeout=None):
             if nm is not None:
                 out.append(str(nm))
     return out
+
+
+def fetch_categories(api, timeout=None, retries=None):
+    """拉取源的分类名列表。失败返回 None（区分「没有分类」与「取不到」）。
+
+    2026-12-03 增强：原来只试一次 ac=list。
+    实测大量源在 ac=list 下不返回 class（或响应超时），
+    导致 40 个源恒为「未确定」，永远没有出路。
+    现在按 PROBE_VARIANTS 依次尝试（list / videolist / detail），
+    并允许整轮重试，任一形态拿到 class 即返回。
+    """
+    tries = retries if retries is not None else CAT_RETRIES
+    last = None
+    for attempt in range(max(1, tries)):
+        # 第一轮试所有形态；重试只补 ac=list（最可能返回 class，
+        # 避免对 40 个顽固源各发 3×2=6 次请求，实测一轮要 10 分钟以上）
+        variants = PROBE_VARIANTS if attempt == 0 else (PROBE_VARIANTS[0],)
+        for ac, extra in variants:
+            try:
+                url = make_probe_url(api, ac=ac, extra=extra)
+                req = urllib.request.Request(url, headers=UA, method="GET")
+                # DNS 卡住时 urlopen 的 timeout 不生效，用短超时 + 守护线程兜底
+                import threading
+
+                box = {}
+                done = threading.Event()
+
+                def _do():
+                    try:
+                        with urllib.request.urlopen(
+                                req, timeout=min(timeout or TIMEOUT, 8)) as r:
+                            box["data"] = json.loads(
+                                r.read(3 * 1024 * 1024).decode("utf-8", "replace"))
+                    except Exception:  # noqa: BLE001
+                        pass
+                    finally:
+                        done.set()
+
+                threading.Thread(target=_do, name="cat-fetch", daemon=True).start()
+                if not done.wait(min(timeout or TIMEOUT, 10)):
+                    continue
+                data = box.get("data")
+                cats = _parse_class_list(data)
+                if cats:
+                    return cats
+                if last is None:
+                    last = []
+            except Exception:  # noqa: BLE001 - 换下一个形态
+                continue
+        if attempt < tries - 1 and HOST_DELAY > 0:
+            time.sleep(HOST_DELAY + random.uniform(0, HOST_DELAY))
+    return last
 
 
 CATEGORY_CACHE = os.path.join(OUT_DIR, "category-probe.json")
@@ -1310,11 +1357,13 @@ def refine_adult_by_category(status):
             verdict, m, a = classify_by_category(cats)
             how = "分类"
         # 分类判不了（或干脆取不到分类）：退回按片名抽样判定
+        # 2026-12-03 严格口径：内容抽样「命中成人」是明确证据，可以判成人；
+        # 但「没命中」不等于确认干净（只抽 10 条，可能恰好都是普通片），
+        # 因此内容判普通时保持 unknown，不让它单独把源送进普通档。
         if verdict == "unknown":
             by_content = classify_by_content(api)
-            if by_content is not None:
-                verdict = "adult" if by_content else "normal"
-                how = "内容"
+            if by_content is True:
+                verdict, how = "adult", "内容"
         # 关键字证据优先于「内容判普通」：片名抽样只有 10 条，可能恰好没命中；
         # 而名字里写着 NSFW/黑料/麻豆 是明确无误的证据。
         if verdict == "normal" and looks_adult_local(e.get("name"), e.get("api")):
