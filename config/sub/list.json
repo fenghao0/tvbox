@@ -1,0 +1,14 @@
+[
+ {
+  "name": "普通源",
+  "url": "https://raw.githubusercontent.com/fenghao0/tvbox/main/config/tvbox-ok-normal.json"
+ },
+ {
+  "name": "合并版",
+  "url": "https://raw.githubusercontent.com/fenghao0/tvbox/main/config/tvbox-ok.json"
+ },
+ {
+  "name": "另一类源",
+  "url": "https://raw.githubusercontent.com/fenghao0/tvbox/main/config/tvbox-ok-adult.json"
+ }
+]
