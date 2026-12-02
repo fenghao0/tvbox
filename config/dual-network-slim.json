@@ -1,25 +1,25 @@
 {
  "generated_at": "2026-12-02 09:14:02",
- "offshore_at": "2026-12-01T04:26:52Z",
+ "offshore_at": "2026-12-02T01:58:59Z",
  "tally": {
-  "both_ok": 121,
-  "local_only": 1,
+  "both_ok": 182,
+  "local_only": 7,
   "offshore_only": 1,
-  "both_fail": 57,
-  "local_unknown": 71
+  "both_fail": 61,
+  "local_unknown": 0
  },
  "play_tally": {
-  "play_both": 20,
-  "play_local": 14,
-  "play_offshore": 2,
-  "play_none": 37,
-  "play_off_untested": 15,
-  "play_unknown": 163
+  "play_both": 15,
+  "play_local": 19,
+  "play_offshore": 0,
+  "play_none": 39,
+  "play_off_untested": 12,
+  "play_unknown": 166
  },
  "play_data": {
-  "offshore_at": "2026-12-01T16:16:56Z",
-  "offshore_total": 242,
-  "offshore_ok": 37,
+  "offshore_at": "2026-12-02T02:01:01Z",
+  "offshore_total": 251,
+  "offshore_ok": 27,
   "local_sampled": 73,
   "local_ok": 34,
   "note": "本机播放为抽样（每轮十几个源），未抽到的记为 play_unknown，不计入 play_none"
@@ -52,7 +52,7 @@
   },
   {
    "api": "https://dadiapi.com/feifei",
-   "verdict": "local_unknown",
+   "verdict": "local_only",
    "play_verdict": "play_unknown"
   },
   {
@@ -82,8 +82,8 @@
   },
   {
    "api": "https://madouse.la/api.php/provide/vod/",
-   "verdict": "local_unknown",
-   "play_verdict": "play_unknown"
+   "verdict": "both_ok",
+   "play_verdict": "play_off_untested"
   },
   {
    "api": "https://www.lovedan.net/api.php/provide/vod/",
@@ -147,7 +147,7 @@
   },
   {
    "api": "https://apilj.com/api.php/provide/vod/at/json/",
-   "verdict": "local_unknown",
+   "verdict": "both_ok",
    "play_verdict": "play_unknown"
   },
   {
@@ -157,8 +157,8 @@
   },
   {
    "api": "https://91md.me/api.php/provide/vod/from/mdm3u8/",
-   "verdict": "local_unknown",
-   "play_verdict": "play_unknown"
+   "verdict": "both_ok",
+   "play_verdict": "play_off_untested"
   },
   {
    "api": "http://apilj.com/api.php/provide/vod/at/json/",
@@ -183,7 +183,7 @@
   {
    "api": "https://hsckzy888.com/api.php/provide/vod",
    "verdict": "both_ok",
-   "play_verdict": "play_both"
+   "play_verdict": "play_local"
   },
   {
    "api": "https://ckzy.me/api.php/provide/vod",
@@ -192,22 +192,22 @@
   },
   {
    "api": "https://aosikazy.com/api.php/provide/vod/?ac=list",
-   "verdict": "local_unknown",
+   "verdict": "both_ok",
    "play_verdict": "play_unknown"
   },
   {
    "api": "https://hsckzy.xyz/api.php/provide/vod",
-   "verdict": "both_ok",
-   "play_verdict": "play_both"
+   "verdict": "local_only",
+   "play_verdict": "play_local"
   },
   {
    "api": "https://apiyutu.com/api.php/provide/vod/?ac=list",
-   "verdict": "local_unknown",
+   "verdict": "both_ok",
    "play_verdict": "play_unknown"
   },
   {
    "api": "https://api.vnzyz.com/api.php/provide/vod",
-   "verdict": "local_unknown",
+   "verdict": "both_ok",
    "play_verdict": "play_unknown"
   },
   {
@@ -217,33 +217,33 @@
   },
   {
    "api": "https://dadiapi.com/api.php",
-   "verdict": "local_unknown",
+   "verdict": "local_only",
    "play_verdict": "play_unknown"
   },
   {
    "api": "http://cj.rycjapi.com/api.php/provide/vod",
-   "verdict": "local_unknown",
+   "verdict": "both_ok",
    "play_verdict": "play_off_untested"
   },
   {
    "api": "https://api.wsyzy.net/api.php/provide/vod",
-   "verdict": "local_unknown",
+   "verdict": "both_ok",
    "play_verdict": "play_off_untested"
   },
   {
    "api": "http://caiji.dyttzyapi.com/api.php/provide/vod/?ac=list",
-   "verdict": "local_unknown",
+   "verdict": "both_ok",
    "play_verdict": "play_local"
   },
   {
    "api": "http://cj.lziapi.com/api.php/provide/vod/?ac=list",
-   "verdict": "local_unknown",
+   "verdict": "both_ok",
    "play_verdict": "play_none"
   },
   {
    "api": "http://cj.ffzyapi.com/api.php/provide/vod/?ac=list",
-   "verdict": "local_unknown",
-   "play_verdict": "play_off_untested"
+   "verdict": "both_ok",
+   "play_verdict": "play_unknown"
   },
   {
    "api": "https://caiji.kuaichezy.org/api.php/provide/vod",
@@ -267,7 +267,7 @@
   },
   {
    "api": "https://www.suboziyuan.net/api.php/provide/vod",
-   "verdict": "local_unknown",
+   "verdict": "local_only",
    "play_verdict": "play_unknown"
   },
   {
@@ -302,12 +302,12 @@
   },
   {
    "api": "https://api-a.example.com/api.php/provide/vod/",
-   "verdict": "local_unknown",
+   "verdict": "both_fail",
    "play_verdict": "play_unknown"
   },
   {
    "api": "https://api-b.example.com/api.php/provide/vod/",
-   "verdict": "local_unknown",
+   "verdict": "both_fail",
    "play_verdict": "play_unknown"
   },
   {
@@ -347,7 +347,7 @@
   },
   {
    "api": "https://api.juliang.live/api/provide/vod",
-   "verdict": "local_unknown",
+   "verdict": "both_ok",
    "play_verdict": "play_none"
   },
   {
@@ -372,7 +372,7 @@
   },
   {
    "api": "https://api.dyttcj.com/api.php/provide/vod",
-   "verdict": "local_unknown",
+   "verdict": "both_ok",
    "play_verdict": "play_local"
   },
   {
@@ -387,13 +387,13 @@
   },
   {
    "api": "https://www.pgxdy.com/api/json.php",
-   "verdict": "local_unknown",
+   "verdict": "both_ok",
    "play_verdict": "play_both"
   },
   {
    "api": "https://api.ffzyapi.com/api.php/provide/vod/",
    "verdict": "both_ok",
-   "play_verdict": "play_offshore"
+   "play_verdict": "play_none"
   },
   {
    "api": "https://fqzy4.me/api.php/provide/vod/",
@@ -403,7 +403,7 @@
   {
    "api": "http://ffzy.tv/api.php/provide/vod/",
    "verdict": "both_ok",
-   "play_verdict": "play_off_untested"
+   "play_verdict": "play_unknown"
   },
   {
    "api": "https://jszyapi.com/api.php/provide/vod/?ac=list",
@@ -423,7 +423,7 @@
   {
    "api": "https://cj.ffzyapi.com/api.php/provide/vod/",
    "verdict": "both_ok",
-   "play_verdict": "play_both"
+   "play_verdict": "play_local"
   },
   {
    "api": "https://api.souavzy.vip/api.php/provide/vod/?ac=list",
@@ -437,12 +437,12 @@
   },
   {
    "api": "https://api.yyzy-tv.vip/inc/api_mac10.php",
-   "verdict": "local_unknown",
+   "verdict": "both_ok",
    "play_verdict": "play_local"
   },
   {
    "api": "https://www.msnii.com/api/json.php",
-   "verdict": "local_unknown",
+   "verdict": "both_ok",
    "play_verdict": "play_both"
   },
   {
@@ -467,7 +467,7 @@
   },
   {
    "api": "https://www.kxgav.com/api/json.php",
-   "verdict": "local_unknown",
+   "verdict": "both_ok",
    "play_verdict": "play_both"
   },
   {
@@ -477,8 +477,8 @@
   },
   {
    "api": "https://api.xiaojizy.live/provide/vod",
-   "verdict": "local_unknown",
-   "play_verdict": "play_offshore"
+   "verdict": "both_ok",
+   "play_verdict": "play_none"
   },
   {
    "api": "https://thzy1.me/api.php/provide/vod",
@@ -487,7 +487,7 @@
   },
   {
    "api": "http://jiduo.3116598.xyz/PHP/pkty.php",
-   "verdict": "local_unknown",
+   "verdict": "both_ok",
    "play_verdict": "play_unknown"
   },
   {
@@ -552,12 +552,12 @@
   },
   {
    "api": "https://360zy.com/api.php/provide/vod/from/360zy/",
-   "verdict": "local_unknown",
+   "verdict": "both_ok",
    "play_verdict": "play_none"
   },
   {
    "api": "https://360zy.com/api.php/seaxml/vod/",
-   "verdict": "local_unknown",
+   "verdict": "both_ok",
    "play_verdict": "play_unknown"
   },
   {
@@ -743,7 +743,7 @@
   {
    "api": "http://ffzy1.tv/api.php/provide/vod/",
    "verdict": "both_ok",
-   "play_verdict": "play_off_untested"
+   "play_verdict": "play_unknown"
   },
   {
    "api": "https://lzizy1.com/api.php/provide/vod/",
@@ -813,7 +813,7 @@
   {
    "api": "https://ys.cxkjg.cn/api/provide/vod/",
    "verdict": "both_ok",
-   "play_verdict": "play_local"
+   "play_verdict": "play_both"
   },
   {
    "api": "https://api.wujinapi.net/api.php/provide/vod/",
@@ -918,46 +918,46 @@
   {
    "api": "http://ffzy5.tv/api.php/provide/vod",
    "verdict": "both_ok",
-   "play_verdict": "play_off_untested"
+   "play_verdict": "play_unknown"
   },
   {
    "api": "https://www.iqiyizyapi.com/api.php/provide/vod/",
-   "verdict": "local_unknown",
+   "verdict": "both_ok",
    "play_verdict": "play_unknown"
   },
   {
    "api": "https://www.hongniuzy2.com/api.php/provide/vod/from/hnm3u8/",
-   "verdict": "local_unknown",
+   "verdict": "both_ok",
    "play_verdict": "play_both"
   },
   {
    "api": "https://www.mdzyapi.com/api.php/provide/vod/from/modum3u8/",
-   "verdict": "local_unknown",
+   "verdict": "both_ok",
    "play_verdict": "play_unknown"
   },
   {
    "api": "https://jszyapi.com/api.php/provide/vod/at/json",
-   "verdict": "local_unknown",
+   "verdict": "both_ok",
    "play_verdict": "play_none"
   },
   {
    "api": "https://cj.rycjapi.com/api.php/provide/vod/at/json/",
-   "verdict": "local_unknown",
-   "play_verdict": "play_unknown"
+   "verdict": "both_ok",
+   "play_verdict": "play_off_untested"
   },
   {
    "api": "http://so.yinpai.xyz/wanpan.php?type=quark|uc|baidu|tianyi|xunlei|123",
-   "verdict": "local_unknown",
+   "verdict": "both_ok",
    "play_verdict": "play_unknown"
   },
   {
    "api": "https://zuida.xyz/api.php/provide/vod/",
-   "verdict": "local_unknown",
+   "verdict": "both_ok",
    "play_verdict": "play_unknown"
   },
   {
    "api": "https://yayazy2.com/api.php/provide/vod/",
-   "verdict": "local_unknown",
+   "verdict": "both_ok",
    "play_verdict": "play_unknown"
   },
   {
@@ -997,23 +997,23 @@
   },
   {
    "api": "https://api.1080zyku.com/inc/api_mac10.php",
-   "verdict": "local_unknown",
+   "verdict": "both_ok",
    "play_verdict": "play_local"
   },
   {
    "api": "https://www.ffzy.tv/api.php/provide/vod/",
-   "verdict": "local_unknown",
-   "play_verdict": "play_off_untested"
+   "verdict": "both_ok",
+   "play_verdict": "play_unknown"
   },
   {
    "api": "https://yutuzy3.com/api.php/provide/vod/",
-   "verdict": "local_unknown",
+   "verdict": "both_ok",
    "play_verdict": "play_unknown"
   },
   {
    "api": "http://cj.ffzyapi.com/api.php/provide/vod",
    "verdict": "both_ok",
-   "play_verdict": "play_both"
+   "play_verdict": "play_local"
   },
   {
    "api": "https://www.huyaapi.com/api.php/provide/vod/from/hym3u8",
@@ -1037,42 +1037,42 @@
   },
   {
    "api": "https://api.guangsuapi.com/api.php/provide/vod/from/gsm3u8/",
-   "verdict": "local_unknown",
+   "verdict": "both_ok",
    "play_verdict": "play_unknown"
   },
   {
    "api": "https://huangguo-cms.jiahua151526.workers.dev",
-   "verdict": "local_unknown",
+   "verdict": "both_ok",
    "play_verdict": "play_unknown"
   },
   {
    "api": "https://360zy.com/api.php/provide/vod/?ac=list",
-   "verdict": "local_unknown",
+   "verdict": "both_ok",
    "play_verdict": "play_unknown"
   },
   {
    "api": "https://api.xinlangapi.me/xinlangapi.php/provide/vod/",
-   "verdict": "local_unknown",
+   "verdict": "both_ok",
    "play_verdict": "play_unknown"
   },
   {
    "api": "https://www.maoyanzy.com/api.php/provide/vod/",
-   "verdict": "local_unknown",
+   "verdict": "both_ok",
    "play_verdict": "play_none"
   },
   {
    "api": "https://api.zeqaht.com/api.php/provide/vod/",
-   "verdict": "local_unknown",
+   "verdict": "both_ok",
    "play_verdict": "play_none"
   },
   {
    "api": "https://api.maoyanapi.top/api.php/provide/vod/at/json",
-   "verdict": "local_unknown",
+   "verdict": "both_ok",
    "play_verdict": "play_unknown"
   },
   {
    "api": "http://110.42.66.100:12678/api.php",
-   "verdict": "local_unknown",
+   "verdict": "local_only",
    "play_verdict": "play_unknown"
   },
   {
@@ -1117,82 +1117,82 @@
   },
   {
    "api": "https://dy.7772888.xyz/api.php/tvbox",
-   "verdict": "local_unknown",
+   "verdict": "both_ok",
    "play_verdict": "play_unknown"
   },
   {
    "api": "https://wwzy.tv/api.php/provide/vod/?ac=list",
-   "verdict": "local_unknown",
+   "verdict": "both_fail",
    "play_verdict": "play_unknown"
   },
   {
    "api": "https://tyyszy.com/api.php/provide/vod/?ac=list",
-   "verdict": "local_unknown",
+   "verdict": "both_ok",
    "play_verdict": "play_unknown"
   },
   {
    "api": "http://ffzy5.tv/api.php/provide/vod/?ac=list",
-   "verdict": "local_unknown",
-   "play_verdict": "play_both"
+   "verdict": "both_ok",
+   "play_verdict": "play_local"
   },
   {
    "api": "https://caiji.maotaizy.cc/api.php/provide/vod/?ac=list",
-   "verdict": "local_unknown",
+   "verdict": "both_ok",
    "play_verdict": "play_unknown"
   },
   {
    "api": "https://dbzy.tv/api.php/provide/vod/?ac=list",
-   "verdict": "local_unknown",
+   "verdict": "both_fail",
    "play_verdict": "play_unknown"
   },
   {
    "api": "https://api.ukuapi88.com/api.php/provide/vod/?ac=list",
-   "verdict": "local_unknown",
+   "verdict": "both_ok",
    "play_verdict": "play_unknown"
   },
   {
    "api": "https://www.huyaapi.com/api.php/provide/vod/?ac=list",
-   "verdict": "local_unknown",
+   "verdict": "both_ok",
    "play_verdict": "play_none"
   },
   {
    "api": "https://cj.lziapi.com/api.php/provide/vod/?ac=list",
-   "verdict": "local_unknown",
+   "verdict": "both_ok",
    "play_verdict": "play_unknown"
   },
   {
    "api": "https://api.wujinapi.me/api.php/provide/vod/?ac=list",
-   "verdict": "local_unknown",
+   "verdict": "both_ok",
    "play_verdict": "play_unknown"
   },
   {
    "api": "https://www.hongniuzy2.com/api.php/provide/vod/?ac=list",
-   "verdict": "local_unknown",
+   "verdict": "both_ok",
    "play_verdict": "play_both"
   },
   {
    "api": "http://sdzyapi.com/api.php/provide/vod/?ac=list",
-   "verdict": "local_unknown",
+   "verdict": "both_ok",
    "play_verdict": "play_unknown"
   },
   {
    "api": "https://cj.yayazy.net/api.php/provide/vod/?ac=list",
-   "verdict": "local_unknown",
+   "verdict": "both_ok",
    "play_verdict": "play_unknown"
   },
   {
    "api": "https://ffzy.tv/api.php/provide/vod/",
    "verdict": "both_ok",
-   "play_verdict": "play_off_untested"
+   "play_verdict": "play_unknown"
   },
   {
    "api": "https://www.gdlsp.com/api/json.php",
-   "verdict": "local_unknown",
+   "verdict": "both_ok",
    "play_verdict": "play_both"
   },
   {
    "api": "https://www.xrbsp.com/api/json.php",
-   "verdict": "local_unknown",
+   "verdict": "both_ok",
    "play_verdict": "play_off_untested"
   },
   {
@@ -1202,12 +1202,12 @@
   },
   {
    "api": "https://jipinvip1.com/api.php/provide/vod",
-   "verdict": "local_unknown",
+   "verdict": "both_ok",
    "play_verdict": "play_none"
   },
   {
    "api": "https://api.1080zyku.com/inc/apijson.php/",
-   "verdict": "local_unknown",
+   "verdict": "both_ok",
    "play_verdict": "play_unknown"
   },
   {
@@ -1222,7 +1222,7 @@
   },
   {
    "api": "https://suonizy.net/api.php/provide/vod",
-   "verdict": "local_unknown",
+   "verdict": "both_ok",
    "play_verdict": "play_local"
   },
   {
@@ -1232,17 +1232,17 @@
   },
   {
    "api": "http://zuidazy.me/api.php/provide/vod",
-   "verdict": "local_unknown",
+   "verdict": "both_ok",
    "play_verdict": "play_unknown"
   },
   {
    "api": "http://hongniuzy2.com/api.php/provide/vod",
-   "verdict": "local_unknown",
+   "verdict": "both_ok",
    "play_verdict": "play_both"
   },
   {
    "api": "https://huyazy.net/api.php/provide/vod",
-   "verdict": "local_unknown",
+   "verdict": "both_ok",
    "play_verdict": "play_unknown"
   },
   {
@@ -1252,7 +1252,7 @@
   },
   {
    "api": "https://haohuazy.com/api.php/provide/vod",
-   "verdict": "local_unknown",
+   "verdict": "local_only",
    "play_verdict": "play_unknown"
   },
   {
@@ -1262,22 +1262,22 @@
   },
   {
    "api": "https://ffzy5.tv/api.php/provide/vod",
-   "verdict": "local_unknown",
-   "play_verdict": "play_both"
+   "verdict": "both_ok",
+   "play_verdict": "play_local"
   },
   {
    "api": "https://fqzy.me/api.php/provide/vod",
-   "verdict": "local_unknown",
+   "verdict": "both_ok",
    "play_verdict": "play_unknown"
   },
   {
    "api": "https://mtzy5.com/api.php/provide/vod",
-   "verdict": "local_unknown",
+   "verdict": "both_ok",
    "play_verdict": "play_unknown"
   },
   {
    "api": "https://jyzyapi.com/provide/vod",
-   "verdict": "local_unknown",
+   "verdict": "both_ok",
    "play_verdict": "play_both"
   }
  ]
