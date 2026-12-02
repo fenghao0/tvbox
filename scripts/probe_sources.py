@@ -1148,13 +1148,20 @@ def looks_adult_local(name, api):
 #           只有 2 个成人分类，是综合影视站。
 # 以接口返回的分类名为准最可靠。实测「伦理片」是正常影视类型
 # （内容是《男与女》《恋爱的味道》这类韩片），不能算成人。
+# 2026-12-03 重大修正：「伦理片」从主流分类移除。
+# 实测 40 个含「伦理片」分类的源里，内容两极分化：
+#   · 猫眼资源：韩国剧情片（男与女/恋爱的味道）—— 正常
+#   · 速播/豪华/光速/红牛/金鹰/虎牙等约 30 个源：
+#     《偷香窃欲》《单纯的小姨子，与姐夫的成长教育》—— 成人
+# 分类名相同、内容完全不同，不能按名字一刀切。
+# 「伦理片」现在作为触发内容抽检的信号，见 check_ethnic_category()。
 CAT_MAINSTREAM = (
     "电影", "电视剧", "连续剧", "综艺", "动漫", "动作片", "喜剧片", "爱情片",
     "科幻片", "恐怖片", "剧情片", "战争片", "国产剧", "欧美剧", "韩剧", "日剧",
     "港剧", "台剧", "泰剧", "纪录片", "香港剧", "韩国剧", "美国剧", "惊悚片",
     "家庭片", "古装片", "历史片", "体育", "资讯", "公告", "头条", "动漫电影",
     "犯罪片", "动画电影", "日韩综艺", "港台综艺", "欧美综艺", "国产动漫",
-    "港台剧", "日韩剧", "伦理片", "教程",
+    "港台剧", "日韩剧", "教程",
 )
 # 三级片专属分类：2026-12-03 用户要求「三级片必须归入成人源」。
 # 实测佐证（最大资源「港台三级」）：《玉蒲团之偷情宝鉴》《新金瓶梅》
@@ -1209,11 +1216,15 @@ def classify_by_category(cats):
 
 
 # 内容级判定词：出现在片名里才算成人（比分类名更实在）
+# 2026-12-03 补充「小姨子/姐夫」：实测多数源的「伦理片」分类下是
+# 《单纯的小姨子，与姐夫的成长教育》这类内容，靠这两个词才能与
+# 猫眼资源的韩国剧情片（男与女/恋爱的味道）区分开。
 CONTENT_ADULT = (
     "性爱", "做爱", "后门", "人妻", "儿媳", "公公", "偷情", "出轨", "淫", "骚",
     "肉体", "色情", "情色", "裸", "乳", "巨乳", "呻吟", "高潮", "插入", "口交",
     "自慰", "SM", "调教", "强奸", "轮奸", "乱伦", "母", "表姐", "熟女", "少妇",
     "嫩模", "无码", "有码", "AV", "痴女", "欲", "淫荡", "发情", "射精", "内射",
+    "小姨子", "姐夫",
 )
 
 
@@ -1267,6 +1278,70 @@ def classify_by_content(api, timeout=None):
     hits = sum(1 for n in names if any(k in n for k in CONTENT_ADULT))
     # 片名里成人词占一半以上 → 判成人
     return hits >= max(3, len(names) // 2)
+
+
+def check_ethnic_category(api, timeout=None):
+    """定向检查「伦理片」分类的实际内容（2026-12-03 新增）。
+
+    背景：实测 40 个含「伦理片」的源里，内容两极分化：
+      · 猫眼资源：韩国剧情片（男与女/恋爱的味道）→ 正常
+      · 速播/豪华/光速等约 30 个源：《偷香窃欲》《小姨子与姐夫》→ 成人
+    分类名相同、内容完全不同，必须取实际片名判定。
+
+    返回 "adult"（内容成人）/ "normal"（内容正常）/ None（取不到）。
+    """
+    try:
+        url = make_probe_url(api, ac="list")
+        req = urllib.request.Request(url, headers=UA, method="GET")
+        with urllib.request.urlopen(req, timeout=timeout or TIMEOUT) as r:
+            data = json.loads(r.read(3 * 1024 * 1024).decode("utf-8", "replace"))
+    except Exception:  # noqa: BLE001
+        return None
+    if not isinstance(data, dict):
+        return None
+    p = urllib.parse.urlsplit(api)
+    base_q = [(k, v) for k, v in urllib.parse.parse_qsl(p.query)
+              if k.lower() not in ("ac", "t", "pg")]
+
+    for cl in data.get("class") or []:
+        if not isinstance(cl, dict):
+            continue
+        nm = str(cl.get("type_name") or "")
+        if "伦理" not in nm:
+            continue
+        q = base_q + [("ac", "videolist"), ("t", str(cl.get("type_id"))), ("pg", "1")]
+        u = urllib.parse.urlunsplit((p.scheme, p.netloc, p.path,
+                                     urllib.parse.urlencode(q), ""))
+        try:
+            req2 = urllib.request.Request(u, headers=UA, method="GET")
+            with urllib.request.urlopen(req2, timeout=timeout or TIMEOUT) as r2:
+                d2 = json.loads(r2.read(3 * 1024 * 1024).decode("utf-8", "replace"))
+            names = [str(x.get("vod_name") or "")
+                     for x in (d2.get("list") or [])][:8]
+        except Exception:  # noqa: BLE001
+            continue
+        if not names:
+            continue
+        hits = sum(1 for n in names if any(k in n for k in CONTENT_ADULT))
+        # 确证信号 A：片名直白命中成人词 ≥2 条 → 成人
+        if hits >= 2:
+            return "adult"
+        # 确证信号 B（2026-12-03）：时长缺失率是艳情短视频站的典型特征。
+        # 实测对比（各取 8 条）：
+        #   猫眼（正常韩剧长片）：115/96/83/101… 全部有时长 → 缺失率 0%
+        #   速播（艳情短视频）：6/8 为空，仅 2 条有"100分钟" → 缺失率 75%
+        # 缺失率 ≥50% → 判成人（艳情短视频站不标注时长）。
+        entries = (d2.get("list") or [])[:8]
+        if len(entries) >= 4:
+            durs = [str(x.get("vod_duration") or "") for x in entries]
+            non_empty = sum(1 for d in durs
+                            if d and any(ch.isdigit() for ch in d))
+            missing_rate = 1 - non_empty / len(durs)
+            if missing_rate >= 0.5:
+                return "adult"
+        # 其余：时长齐全（长片）→ 正常
+        return "normal"
+    return None
 
 
 def _parse_class_list(data):
@@ -1356,6 +1431,12 @@ def refine_adult_by_category(status):
         if cats:
             verdict, m, a = classify_by_category(cats)
             how = "分类"
+        # 「伦理片」单独出现且源被判普通：必须查实际内容（2026-12-03）。
+        # 分类名相同、内容两极分化（猫眼=韩剧 vs 速播等=成人），名字不可信。
+        if verdict == "normal" and cats and any("伦理" in x for x in cats):
+            eth = check_ethnic_category(api)
+            if eth == "adult":
+                verdict, how = "adult", "伦理内容"
         # 分类判不了（或干脆取不到分类）：退回按片名抽样判定
         # 2026-12-03 严格口径：内容抽样「命中成人」是明确证据，可以判成人；
         # 但「没命中」不等于确认干净（只抽 10 条，可能恰好都是普通片），
