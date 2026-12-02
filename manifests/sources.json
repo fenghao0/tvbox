@@ -24,7 +24,7 @@
       "path": "box.json",
       "_note": "101 站/20 直连",
       "_last_commit": "2026-11-11",
-      "_age_days": 19
+      "_age_days": 20
     },
     {
       "repo": "niubihu1/tvbox",
@@ -64,7 +64,7 @@
       "path": "fun.json",
       "_note": "87 站/28 直连",
       "_last_commit": "2026-11-09",
-      "_age_days": 21
+      "_age_days": 22
     },
     {
       "repo": "Lightconer/tvbox-ysc-config",
@@ -80,7 +80,7 @@
       "path": "output/4k.json",
       "_note": "53 站/9 直连，4K 专用",
       "_last_commit": "2026-08-28",
-      "_age_days": 95
+      "_age_days": 96
     },
     {
       "repo": "qist/tvbox",
@@ -112,7 +112,7 @@
       "path": "自用仓库.txt",
       "_note": "多仓 22 个",
       "_last_commit": "2026-11-26",
-      "_age_days": 4
+      "_age_days": 5
     },
     {
       "repo": "niubihu1/tvbox",
@@ -160,7 +160,7 @@
       "path": "output/多仓订阅.json",
       "_note": "auto-discovered 2026-10-16",
       "_last_commit": "2026-10-16",
-      "_age_days": 45
+      "_age_days": 46
     },
     {
       "repo": "qist/tvbox",
@@ -246,7 +246,7 @@
       "path": "XYQTVBox.json",
       "_note": "expand: 香雅情（zknjjjx repos.py）",
       "_last_commit": "2026-11-26",
-      "_age_days": 4
+      "_age_days": 5
     },
     {
       "repo": "老刘备",
@@ -306,7 +306,7 @@
       "path": "qilin.json",
       "_note": "discover: 10 个直连源（2026-12-01）",
       "_last_commit": "2026-11-26",
-      "_age_days": 4
+      "_age_days": 5
     },
     {
       "repo": "Daiwangyang/tvbox-probe",
@@ -354,7 +354,7 @@
       "path": "sources.json",
       "_note": "discover: 3 个直连源（2026-12-01）",
       "_last_commit": "2026-10-06",
-      "_age_days": 56
+      "_age_days": 57
     },
     {
       "repo": "YiMing918/ym-tvbox",
@@ -362,7 +362,7 @@
       "path": "peter_tvbox_pro.json",
       "_note": "discover: 14 个直连源（2026-12-01）",
       "_last_commit": "2026-11-29",
-      "_age_days": 1
+      "_age_days": 2
     },
     {
       "repo": "Inliang/tvbox",
@@ -379,6 +379,46 @@
       "_note": "discover: 77 个直连源（2026-12-01）",
       "_last_commit": "2026-12-01",
       "_age_days": 0
+    },
+    {
+      "repo": "jiahua151526-maker/tvbox",
+      "branch": "main",
+      "path": "ysc_cms.json",
+      "_note": "auto-discovered 2026-12-01",
+      "_last_commit": "2026-12-01",
+      "_age_days": 0
+    },
+    {
+      "repo": "jiahua151526-maker/tvbox",
+      "branch": "main",
+      "path": "ysc_config.json",
+      "_note": "auto-discovered 2026-12-01",
+      "_last_commit": "2026-12-01",
+      "_age_days": 0
+    },
+    {
+      "repo": "danqilin710/tvbox-config",
+      "branch": "main",
+      "path": "qilin_plus.json",
+      "_note": "auto-discovered 2026-12-01",
+      "_last_commit": "2026-12-01",
+      "_age_days": 0
+    },
+    {
+      "repo": "danqilin710/tvbox-config",
+      "branch": "main",
+      "path": "qilin_plus_final_test.json",
+      "_note": "auto-discovered 2026-12-01",
+      "_last_commit": "2026-12-01",
+      "_age_days": 0
+    },
+    {
+      "repo": "danqilin710/tvbox-config",
+      "branch": "main",
+      "path": "qilin_plus_test.json",
+      "_note": "auto-discovered 2026-11-30",
+      "_last_commit": "2026-11-30",
+      "_age_days": 1
     }
   ],
   "retired": [
