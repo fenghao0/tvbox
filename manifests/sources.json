@@ -7,8 +7,8 @@
       "branch": "main",
       "path": "tvbox.json",
       "_note": "主源（原始仓库，替代 fenghao0 镜像）",
-      "_last_commit": "2026-12-01",
-      "_age_days": 1
+      "_last_commit": "2026-12-02",
+      "_age_days": 0
     },
     {
       "repo": "Lightconer/tvbox-ysc-config",
@@ -228,7 +228,7 @@
       "path": "sites.json",
       "_note": "discover: 9 个直连源（2026-12-01）",
       "_last_commit": "2026-11-08",
-      "_age_days": 23
+      "_age_days": 24
     },
     {
       "repo": "danqilin710/tvbox-config",
@@ -236,7 +236,7 @@
       "path": "qilin.json",
       "_note": "discover: 10 个直连源（2026-12-01）",
       "_last_commit": "2026-11-26",
-      "_age_days": 5
+      "_age_days": 6
     },
     {
       "repo": "Daiwangyang/tvbox-probe",
@@ -316,7 +316,7 @@
       "path": "ysc_cms.json",
       "_note": "auto-discovered 2026-12-01",
       "_last_commit": "2026-12-01",
-      "_age_days": 0
+      "_age_days": 1
     },
     {
       "repo": "jiahua151526-maker/tvbox",
@@ -324,15 +324,7 @@
       "path": "ysc_config.json",
       "_note": "auto-discovered 2026-12-01",
       "_last_commit": "2026-12-01",
-      "_age_days": 0
-    },
-    {
-      "repo": "danqilin710/tvbox-config",
-      "branch": "main",
-      "path": "qilin_plus.json",
-      "_note": "auto-discovered 2026-12-01",
-      "_last_commit": "2026-12-02",
-      "_age_days": 0
+      "_age_days": 1
     },
     {
       "repo": "danqilin710/tvbox-config",
@@ -621,6 +613,15 @@
       "path": "http://xhztv.top/4k.json",
       "last_commit": null,
       "age_days": null,
+      "fail_streak": 3,
+      "reason": "fetch-failed x3"
+    },
+    {
+      "repo": "danqilin710/tvbox-config",
+      "branch": "main",
+      "path": "qilin_plus.json",
+      "last_commit": "2026-12-02",
+      "age_days": 0,
       "fail_streak": 3,
       "reason": "fetch-failed x3"
     }
