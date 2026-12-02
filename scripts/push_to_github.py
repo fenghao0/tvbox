@@ -88,6 +88,7 @@ FILES = [
     "scripts/observe_spiders.py",
     "scripts/build_play_rank.py",
     "scripts/compare_doubao.py",
+    "scripts/audit_links.py",
     # 已合并进 playback_probe.py，保留作历史参考
     "scripts/playback_sample.py",
     "scripts/catchup.py",
