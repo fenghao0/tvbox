@@ -1,8 +1,5 @@
 {
- "at": "2026-12-02 20:08 UTC+8",
- "failed": [
-  "danqilin710/tvbox-config/qilin_plus.json",
-  "dxawi/https://dxawi.github.io/0/0.json"
- ],
- "failed_count": 2
+ "at": "2026-12-03 00:06 UTC+8",
+ "failed": [],
+ "failed_count": 0
 }
