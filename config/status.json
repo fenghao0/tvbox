@@ -524,7 +524,7 @@
       "kb_s": 7.5,
       "tier": "slow",
       "stability": "steady",
-      "adult_kind": "adult",
+      "adult_kind": "triple",
       "adult_source": "keyword"
     },
     {
@@ -783,7 +783,7 @@
       "kb_s": 1.0,
       "tier": "slow",
       "stability": "steady",
-      "adult_kind": "adult",
+      "adult_kind": "triple",
       "adult_source": "keyword"
     },
     {
@@ -868,7 +868,7 @@
       "kb_s": 4.6,
       "tier": "slow",
       "stability": "steady",
-      "adult_kind": "adult",
+      "adult_kind": "triple",
       "adult_source": "keyword"
     },
     {
@@ -2744,7 +2744,7 @@
       "tier": "fast",
       "stability": "steady",
       "empty": true,
-      "adult_kind": "normal"
+      "adult_kind": "unknown"
     },
     {
       "name": "360资源┃采集",
@@ -3103,7 +3103,7 @@
       "kb_s": 15.2,
       "tier": "slow",
       "stability": "steady",
-      "adult_kind": "normal"
+      "adult_kind": "unknown"
     },
     {
       "name": "🍀｜360｜采集",
@@ -5074,7 +5074,7 @@
       "kb_s": 1.8,
       "tier": "slow",
       "stability": "steady",
-      "adult_kind": "adult",
+      "adult_kind": "triple",
       "adult_source": "keyword"
     },
     {
@@ -5160,7 +5160,7 @@
       "kb_s": 19.1,
       "tier": "normal",
       "stability": "steady",
-      "adult_kind": "normal"
+      "adult_kind": "unknown"
     },
     {
       "name": "★魔都m3u8",
@@ -5188,7 +5188,7 @@
       "kb_s": 72.9,
       "tier": "slow",
       "stability": "steady",
-      "adult_kind": "normal"
+      "adult_kind": "unknown"
     },
     {
       "name": "️✈️极速采集",
@@ -5550,7 +5550,7 @@
       "kb_s": 298.1,
       "tier": "normal",
       "stability": "steady",
-      "adult_kind": "normal"
+      "adult_kind": "unknown"
     },
     {
       "name": "1080资源",
@@ -5914,7 +5914,7 @@
       "kb_s": 86.0,
       "tier": "slow",
       "stability": "steady",
-      "adult_kind": "normal"
+      "adult_kind": "unknown"
     },
     {
       "name": "★百度资源",
@@ -5942,7 +5942,7 @@
       "kb_s": 3.3,
       "tier": "slow",
       "stability": "steady",
-      "adult_kind": "normal"
+      "adult_kind": "unknown"
     },
     {
       "name": "★则奇资源",
@@ -5970,7 +5970,7 @@
       "kb_s": 42.7,
       "tier": "slow",
       "stability": "steady",
-      "adult_kind": "normal"
+      "adult_kind": "unknown"
     },
     {
       "name": "💝分享猫眼",
