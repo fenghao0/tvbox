@@ -83,6 +83,9 @@ FILES = [
     "scripts/sync_upstream.py",
     # 播放抽样 + 分辨率检测（合并版，日常流程使用）
     "scripts/playback_probe.py",
+    # 周度全量细测（每周日跑）
+    "scripts/weekly_probe.py",
+    "scripts/observe_spiders.py",
     # 已合并进 playback_probe.py，保留作历史参考
     "scripts/playback_sample.py",
     "scripts/catchup.py",
@@ -102,6 +105,7 @@ FILES = [
     "config/playback-sample.json",
     "config/resolution-map.json",
     "config/resolution-slim.json",
+    "config/spider-observe.json",
     "config/dual-network-slim.json",
 ]
 # 只在本地保留、不推送的：data/seed.json、data/history/*（体积与隐私考虑）
