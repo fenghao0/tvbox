@@ -43,6 +43,7 @@ FILES = [
     "config/tvbox-ok.json",
     "config/tvbox-ok-normal.json",
     "config/tvbox-ok-adult.json",
+    "config/tvbox-ok-degraded.json",
     "config/tvbox-all.json",
     "config/status.json",
     "LINKS.md",
