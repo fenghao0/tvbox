@@ -1,6 +1,6 @@
 # TVBox 配置地址（自动生成）
 
-生成时间：2026-12-02 16:56 (UTC+8)　上游数据更新：2026-12-02 12:07 UTC+8
+生成时间：2026-12-02 19:13 (UTC+8)　上游数据更新：2026-12-02 12:07 UTC+8
 
 > **口径说明**：这里的「可用」指**从本机网络出口**能否取到数据，
 > 不代表源站在全球范围内是否可用。换网络环境数字会明显变化。
@@ -375,7 +375,7 @@ https://raw.githubusercontent.com/fenghao0/tvbox/main/config/tvbox-ok.json
 
 ## 与上一轮相比
 
-新增可用 **0** 个；本轮失效 **1** 个（相对上轮验活版）。
+新增可用 **0** 个；本轮失效 **0** 个（相对上轮验活版）。
 
 ### 新增可用
 
@@ -383,4 +383,4 @@ https://raw.githubusercontent.com/fenghao0/tvbox/main/config/tvbox-ok.json
 
 ### 本轮失效
 
-- · *辣椒资源  https://apilj.com/api.php/provide/vod/at/json/
+- 无
