@@ -1,0 +1,17 @@
+{
+ "limits": {
+  "max_source_files": 60,
+  "max_aggregated_sites": 300,
+  "expand_threshold_ok": 110,
+  "expand_batch": 5
+ },
+ "current": {
+  "source_files": 47,
+  "aggregated": 242,
+  "ok": 123,
+  "total": 182
+ },
+ "expand_allowed": false,
+ "reason": "可用源 123 仍高于触发线 110，暂不扩大",
+ "checked_at": "2026-12-01 22:30:32"
+}
