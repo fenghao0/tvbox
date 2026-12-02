@@ -406,7 +406,71 @@
    ],
    "ok": 180,
    "total": 242
+  },
+  {
+   "at": "2026-12-02 01:48:41",
+   "total_sec": 431.8,
+   "stages": [
+    {
+     "stage": "refresh_sources",
+     "started_at": "2026-12-02 01:41:30",
+     "elapsed_sec": 35.4,
+     "rc": 1,
+     "timed_out": false
+    },
+    {
+     "stage": "aggregate_sources",
+     "started_at": "2026-12-02 01:42:05",
+     "elapsed_sec": 9.2,
+     "rc": 0,
+     "timed_out": false
+    },
+    {
+     "stage": "probe_sources",
+     "started_at": "2026-12-02 01:42:14",
+     "elapsed_sec": 37.2,
+     "rc": 0,
+     "timed_out": false
+    },
+    {
+     "stage": "dual_network",
+     "started_at": "2026-12-02 01:42:52",
+     "elapsed_sec": 0.1,
+     "rc": 0,
+     "timed_out": false
+    },
+    {
+     "stage": "playback_sample",
+     "started_at": "2026-12-02 01:42:52",
+     "elapsed_sec": 179.2,
+     "rc": 0,
+     "timed_out": false
+    },
+    {
+     "stage": "detect_resolution",
+     "started_at": "2026-12-02 01:45:51",
+     "elapsed_sec": 122.1,
+     "rc": 0,
+     "timed_out": false
+    },
+    {
+     "stage": "push_to_github",
+     "started_at": "2026-12-02 01:47:53",
+     "elapsed_sec": 43.8,
+     "rc": 0,
+     "timed_out": false
+    },
+    {
+     "stage": "check_endpoints",
+     "started_at": "2026-12-02 01:48:37",
+     "elapsed_sec": 4.8,
+     "rc": 0,
+     "timed_out": false
+    }
+   ],
+   "ok": 180,
+   "total": 242
   }
  ],
- "updated_at": "2026-12-02 01:17:36"
+ "updated_at": "2026-12-02 01:48:41"
 }
