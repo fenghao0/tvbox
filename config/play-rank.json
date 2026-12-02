@@ -1,10 +1,10 @@
 {
- "at": "2026-12-02 12:07:33",
- "total": 111,
+ "at": "2026-12-02 15:52:19",
+ "total": 110,
  "by_source": {
   "境外": 27,
-  "豆包": 88,
-  "本机": 39
+  "豆包": 87,
+  "本机": 40
  },
  "note": "播放判定合并：本机 > 豆包 > 境外。rank 越小越靠前。",
  "sites": [
@@ -30,8 +30,8 @@
    "api": "http://jinyingzy.com/provide/vod",
    "verdict": "流畅",
    "source": "本机",
-   "kbps": 2462,
-   "min_kbps": 2204,
+   "kbps": 2394,
+   "min_kbps": 2394,
    "stalls": 0,
    "rank": 0
   },
@@ -416,10 +416,10 @@
   {
    "api": "https://www.xrbsp.com/api/json.php",
    "verdict": "流畅",
-   "source": "豆包",
-   "kbps": 1810,
-   "min_kbps": 884,
-   "stalls": 1,
+   "source": "本机",
+   "kbps": 862,
+   "min_kbps": 862,
+   "stalls": 0,
    "rank": 0
   },
   {
@@ -588,15 +588,6 @@
    "kbps": 2806,
    "min_kbps": 530,
    "stalls": 3,
-   "rank": 2
-  },
-  {
-   "api": "https://sdzyapi.com/api.php/provide/vod",
-   "verdict": "偶卡",
-   "source": "豆包",
-   "kbps": 2530,
-   "min_kbps": 1589,
-   "stalls": 0,
    "rank": 2
   },
   {
@@ -880,10 +871,10 @@
   },
   {
    "api": "https://cj.yayazy.net/api.php/provide/vod",
-   "verdict": "卡",
+   "verdict": "卡顿",
    "source": "本机",
-   "kbps": 229,
-   "min_kbps": 169,
+   "kbps": 133,
+   "min_kbps": 88,
    "stalls": 0,
    "rank": 3
   },
@@ -988,11 +979,11 @@
   },
   {
    "api": "https://www.msnii.com/api/json.php",
-   "verdict": "卡",
+   "verdict": "卡顿",
    "source": "本机",
-   "kbps": 783,
-   "min_kbps": 429,
-   "stalls": 1,
+   "kbps": 119,
+   "min_kbps": 119,
+   "stalls": 0,
    "rank": 3
   }
  ]
