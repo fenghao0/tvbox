@@ -51,7 +51,7 @@ jobs:
           import concurrent.futures as cf
           import json, ssl, urllib.error, urllib.parse, urllib.request
 
-          UA = {"User-Agent": "Mozilla/5.0 (compatible; tvbox-jk-offshore/1.0)",
+          UA = {"User-Agent": "Mozilla/5.0 (compatible; tvbox-offshore/1.0)",
                 "Connection": "close"}
           TIMEOUT = 15
 
@@ -118,7 +118,7 @@ jobs:
           UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
                               "(KHTML, like Gecko) Chrome/120.0 Safari/537.36",
                 "Connection": "close"}
-          TIMEOUT = 15
+          TIMEOUT = 12
 
           def sniff(buf):
               """按文件头判断内容类型。"""
