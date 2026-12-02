@@ -524,7 +524,7 @@
       "kb_s": 7.5,
       "tier": "slow",
       "stability": "steady",
-      "adult_kind": "triple",
+      "adult_kind": "adult",
       "adult_source": "keyword"
     },
     {
@@ -2128,7 +2128,7 @@
       "api": "https://www.pgxdy.com/api/json.php",
       "group": "采集源",
       "source": "looomix/TVbox-Configs",
-      "adult": false,
+      "adult": true,
       "status": "JSON",
       "ok": true,
       "effective": "available",
@@ -2149,7 +2149,8 @@
       "kb_s": 13.9,
       "tier": "normal",
       "stability": "steady",
-      "adult_kind": "unknown"
+      "adult_kind": "adult",
+      "adult_source": "关键字"
     },
     {
       "name": "非凡资源·api┃采集",
@@ -2437,7 +2438,7 @@
       "api": "https://www.msnii.com/api/json.php",
       "group": "采集源",
       "source": "looomix/TVbox-Configs",
-      "adult": false,
+      "adult": true,
       "status": "JSON",
       "ok": true,
       "effective": "available",
@@ -2458,7 +2459,8 @@
       "kb_s": 24.1,
       "tier": "fast",
       "stability": "steady",
-      "adult_kind": "unknown"
+      "adult_kind": "adult",
+      "adult_source": "关键字"
     },
     {
       "name": "· iQIYI｜采集",
@@ -2604,7 +2606,7 @@
       "api": "https://www.kxgav.com/api/json.php",
       "group": "采集源",
       "source": "looomix/TVbox-Configs",
-      "adult": false,
+      "adult": true,
       "status": "JSON",
       "ok": true,
       "effective": "available",
@@ -2625,7 +2627,8 @@
       "kb_s": 24.8,
       "tier": "fast",
       "stability": "steady",
-      "adult_kind": "unknown"
+      "adult_kind": "adult",
+      "adult_source": "关键字"
     },
     {
       "name": "豆豆 - NSFW",
@@ -3100,7 +3103,7 @@
       "kb_s": 15.2,
       "tier": "slow",
       "stability": "steady",
-      "adult_kind": "unknown"
+      "adult_kind": "normal"
     },
     {
       "name": "🍀｜360｜采集",
@@ -5157,7 +5160,7 @@
       "kb_s": 19.1,
       "tier": "normal",
       "stability": "steady",
-      "adult_kind": "unknown"
+      "adult_kind": "normal"
     },
     {
       "name": "★魔都m3u8",
@@ -5185,7 +5188,7 @@
       "kb_s": 72.9,
       "tier": "slow",
       "stability": "steady",
-      "adult_kind": "unknown"
+      "adult_kind": "normal"
     },
     {
       "name": "️✈️极速采集",
@@ -5547,7 +5550,7 @@
       "kb_s": 298.1,
       "tier": "normal",
       "stability": "steady",
-      "adult_kind": "unknown"
+      "adult_kind": "normal"
     },
     {
       "name": "1080资源",
@@ -5911,7 +5914,7 @@
       "kb_s": 86.0,
       "tier": "slow",
       "stability": "steady",
-      "adult_kind": "unknown"
+      "adult_kind": "normal"
     },
     {
       "name": "★百度资源",
@@ -5939,7 +5942,7 @@
       "kb_s": 3.3,
       "tier": "slow",
       "stability": "steady",
-      "adult_kind": "unknown"
+      "adult_kind": "normal"
     },
     {
       "name": "★则奇资源",
@@ -5967,7 +5970,7 @@
       "kb_s": 42.7,
       "tier": "slow",
       "stability": "steady",
-      "adult_kind": "unknown"
+      "adult_kind": "normal"
     },
     {
       "name": "💝分享猫眼",
@@ -6134,7 +6137,7 @@
       "kb_s": 173.5,
       "tier": "normal",
       "stability": "steady",
-      "adult_kind": "unknown"
+      "adult_kind": "normal"
     },
     {
       "name": "大众影视",
@@ -6619,7 +6622,7 @@
       "api": "https://www.xrbsp.com/api/json.php",
       "group": "采集源",
       "source": "huye0128/tvbox-subscription",
-      "adult": false,
+      "adult": true,
       "status": "JSON",
       "ok": true,
       "effective": "available",
@@ -6640,14 +6643,15 @@
       "kb_s": 20.2,
       "tier": "fast",
       "stability": "steady",
-      "adult_kind": "unknown"
+      "adult_kind": "adult",
+      "adult_source": "内容"
     },
     {
       "name": "香系源",
       "api": "https://www.gdlsp.com/api/json.php",
       "group": "采集源",
       "source": "huye0128/tvbox-subscription",
-      "adult": false,
+      "adult": true,
       "status": "JSON",
       "ok": true,
       "effective": "available",
@@ -6668,7 +6672,8 @@
       "kb_s": 20.3,
       "tier": "fast",
       "stability": "steady",
-      "adult_kind": "unknown"
+      "adult_kind": "adult",
+      "adult_source": "内容"
     },
     {
       "name": "百度云",
