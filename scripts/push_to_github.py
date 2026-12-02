@@ -39,13 +39,17 @@ TOKEN_FILE = os.environ.get(
 # .github/workflows/sync.yml + build_config.py 写的是同一路径。
 # 合并完成前，Actions 仍可能覆盖它 —— 见 README 的「过渡期说明」。
 FILES = [
-    # 产物
-    "config/tvbox-ok.json",
-    "config/tvbox-ok-normal.json",
-    "config/tvbox-ok-adult.json",
-    "config/tvbox-ok-degraded.json",
-    "config/tvbox-all.json",
+    # ---- 对外接口：五档配置 ----
+    "config/tvbox-ok-normal.json",     # 普通（实测流畅）
+    "config/tvbox-ok-degraded.json",   # 降级（普通类·播放不佳）
+    "config/tvbox-ok-adult.json",      # 成人
+    "config/tvbox-ok-triple.json",     # 三级
+    "config/tvbox-uncertain.json",     # 未确定
+    "config/tvbox-ok.json",            # 合并版（全部验活通过的源）
+    # ---- 参考数据 ----
     "config/status.json",
+    "config/play-rank.json",
+    "config/latest-summary.json",
     "LINKS.md",
     "cmstv.json",
     "data/run-log.txt",
@@ -61,40 +65,24 @@ FILES = [
     "scripts/history.py",
     "scripts/cleanup_repo.py",
     "scripts/push_to_github.py",
-    # 诊断工具（备份用，不参与日常流程）
-    "scripts/check_playback.py",
-    "scripts/check_cms_playback.py",
-    "scripts/sample_playback.py",
-    "scripts/calibrate_playback.py",
-    "scripts/test_playback_verify.py",
+    # 2026-12-03 精简：不再推送一次性诊断脚本（本地保留，按需手动运行）
+    #   check_playback / check_cms_playback / sample_playback / calibrate_playback
+    #   test_playback_verify / diag_segment / check_quality / probe_cdn_concentration
+    #   measure_speedtest_cost / sample_speed / prepare_compare / test_classify
+    #   run_spider_track / scan_spiders / sample_py_spiders / playback_via_spider
+    #   misatv_spider_check / sync_upstream
+    # 仅保留有排障价值的两个
     "scripts/diagnose_tls.py",
-    "scripts/diag_segment.py",
-    "scripts/check_quality.py",
-    "scripts/probe_cdn_concentration.py",
-    "scripts/measure_speedtest_cost.py",
-    "scripts/sample_speed.py",
-    "scripts/prepare_compare.py",
-    "scripts/test_classify.py",
-    "scripts/run_spider_track.py",
-    "scripts/scan_spiders.py",
-    "scripts/sample_py_spiders.py",
-    "scripts/playback_via_spider.py",
-    "scripts/misatv_spider_check.py",
-    "scripts/sync_upstream.py",
+    "scripts/compare_doubao.py",
     # 播放抽样 + 分辨率检测（合并版，日常流程使用）
     "scripts/playback_probe.py",
     # 周度全量细测（每周日跑）
     "scripts/weekly_probe.py",
     "scripts/observe_spiders.py",
     "scripts/build_play_rank.py",
-    "scripts/compare_doubao.py",
     "scripts/audit_links.py",
-    # 多格式输出（P3）：供不同客户端使用
+    # 多格式输出：2026-12-03 起只保留 mirrors + healthy（统计版）
     "scripts/export_formats.py",
-    "config/sub/tvbox.txt",
-    "config/sub/list.json",
-    "config/sub/sources.txt",
-    "config/sub/moontv.json",
     "config/sub/healthy.json",
     "config/sub/mirrors.json",
     "scripts/catchup.py",
@@ -113,11 +101,10 @@ FILES = [
     "BACKUP-NOTE.md",
     "TIMING.md",
     "config/playback-sample.json",
-    "config/resolution-slim.json",
-    "config/play-rank.json",
-    "config/dual-network-slim.json",
-    # 补充：有长期参考价值的数据（健康度检查后补入）
-    "config/latest-summary.json",
+    # 2026-12-03 精简：移除中间产物
+    #   tvbox-all.json（255 个未验活源，含全部成人/三级，无对外价值）
+    #   resolution-slim.json / dual-network-slim.json（与完整版重复）
+    #   playback-cms.json / playback-probe.json / speedtest-cost.json 等一次性诊断
     "manifests/quota.json",
     "manifests/fetch-failures.json",
     "manifests/fetch-fail-history.json",
