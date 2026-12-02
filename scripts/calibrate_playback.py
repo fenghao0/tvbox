@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 import os
 
-ROOT = r"E:\AI数据\DeepSeekHarnessWorkspace\tvbox-jk"
+ROOT = r"E:\AI数据\DeepSeekHarnessWorkspace\tvbox"
 CMS = os.path.join(ROOT, "config", "playback-cms.json")
 OUT = os.path.join(ROOT, "config", "calibration.json")
 
