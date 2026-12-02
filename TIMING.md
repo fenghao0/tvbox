@@ -3,35 +3,35 @@
 > 本文件由 `scripts/run_track.py` 每轮自动更新，记录各环节执行时间。
 > 明细数据在 `config/stage-timing.json`（保留最近 200 轮）。
 
-## 最近一轮（2026-12-02 01:48:41）
+## 最近一轮（2026-12-02 08:41:25）
 
 | 环节 | 耗时 | 状态 |
 |---|---|---|
-| refresh_sources | 35.4s | ❌ |
-| aggregate_sources | 9.2s | ✅ |
-| probe_sources | 37.2s | ✅ |
+| refresh_sources | 76.9s | ❌ |
+| aggregate_sources | 20.2s | ✅ |
+| probe_sources | 41.5s | ✅ |
 | dual_network | 0.1s | ✅ |
-| playback_sample | 179.2s | ✅ |
-| detect_resolution | 122.1s | ✅ |
-| push_to_github | 43.8s | ✅ |
-| check_endpoints | 4.8s | ✅ |
-| **合计** | **431.8s** | |
+| playback_probe | 157.3s | ✅ |
+| push_to_github | 71.0s | ✅ |
+| check_endpoints | 2.8s | ✅ |
+| **合计** | **369.8s** | |
 
 ## 近 7 轮 vs 近 30 轮
 
 | 环节 | 7轮中位 | 30轮中位 | 最小 | 最大 | 失败率 |
 |---|---|---|---|---|---|
-| aggregate_sources | 17.5s | 20.3s | 9.2s | 121.1s | 0% |
-| check_endpoints | 11.6s | 11.9s | 4.8s | 18.5s | 0% |
+| aggregate_sources | 17.5s | 20.2s | 9.2s | 121.1s | 0% |
+| check_endpoints | 10.8s | 11.6s | 2.8s | 18.5s | 0% |
 | detect_resolution | 116.9s | 116.9s | 59.5s | 127.6s | 0% |
 | dual_network | 0.1s | 0.1s | 0.1s | 0.1s | 0% |
+| playback_probe | 157.3s | 157.3s | 157.3s | 157.3s | 0% |
 | playback_sample | 179.2s | 179.2s | 40.7s | 339.1s | 0% |
-| probe_sources | 49.6s | 50.5s | 32.7s | 155.2s | 0% |
-| push_to_github | 71.8s | 76.5s | 43.8s | 189.1s | 0% |
-| refresh_sources | 62.6s | 62.8s | 35.4s | 175.5s | 88% |
-| **合计** | | **368.3s** | 151.0s | 649.8s | |
+| probe_sources | 48.2s | 50.0s | 32.7s | 155.2s | 0% |
+| push_to_github | 69.0s | 73.8s | 43.8s | 189.1s | 0% |
+| refresh_sources | 62.6s | 63.0s | 35.4s | 175.5s | 89% |
+| **合计** | | **369.1s** | 151.0s | 649.8s | |
 
-## 最近 9 轮总时长
+## 最近 10 轮总时长
 
 | 时间 | 总耗时 | 可用源 |
 |---|---|---|
@@ -44,6 +44,7 @@
 | 12-02 00:57 | 645s | 181/242 |
 | 12-02 01:17 | 514s | 180/242 |
 | 12-02 01:48 | 432s | 180/242 |
+| 12-02 08:41 | 370s | 180/242 |
 
 ---
 
