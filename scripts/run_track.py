@@ -245,7 +245,10 @@ def main():
     # 轮换：按当前轮次决定测 A 组还是 B 组
     group = current_rotation_group()
     # 生成播放判定排名（供排序使用）：合并本机/豆包/境外播放数据。
-    # 必须在 probe_sources 之前跑，否则排序用的是上一轮的排名。
+    # 2026-12-03 修正：原来在这里（probe_sources 之前），读的是上一轮的播放数据，
+    # 本轮 ⑦ 刚测出的结果要到下一轮才生效 —— 分档整整滞后一轮。
+    # 现在只在播放探测(⑦)之后重建一次，见下方 probe_sources 之后与 playback_probe 之后。
+    # （保留首次调用作为兜底：本机池子可能因聚合变动新增源，先有一份排名总比没有好）
     run("build_play_rank.py")
 
     if group:
@@ -261,6 +264,9 @@ def main():
     snap = archive_history()
     with open(STATUS, encoding="utf-8") as f:
         status = json.load(f)
+
+    # 播放探测完成后再重建一次排名（2026-12-03 时序修正的第二步，见下方）。
+    # 放在这里会读不到本轮播放数据，所以真正的重建在 playback_probe 之后。
 
     # P3：双网络对照（若境外结果存在则合并，否则跳过不影响主流程）
     dual_ok = "skipped"
@@ -314,6 +320,16 @@ def main():
             pass
     if os.environ.get("PB_SAMPLE_N", "12") != "0":
         run("playback_probe.py")
+        # 时序修正（2026-12-03）：播放探测刚写完 config/playback-sample.json，
+        # 立刻重建播放排名，让本轮的判定参与后面的重新分档与导出。
+        # 原来排名在 probe_sources 之前生成，导致分档永远滞后一轮
+        # （本轮刚测成"偶卡/卡"的源仍留在普通档里）。
+        run("build_play_rank.py")
+        # 用新排名重新分档：重跑 probe_sources 的「分档+导出+LINKS」局部。
+        # PROBE_REGROUP_ONLY=1 让它跳过全部网络探测，只读 status.json 出档。
+        code, _ = run("probe_sources.py", extra_env={"PROBE_REGROUP_ONLY": "1"})
+        if code != 0:
+            print("[警告] 重新分档失败，沿用验活阶段的分档结果")
         pb_path = os.path.join(ROOT, "config", "playback-sample.json")
         if os.path.exists(pb_path):
             try:
