@@ -1,7 +1,7 @@
 # 备份说明
 
 备份时间：2026-12-01 21:44
-备份来源：探测机 `E:\AI数据\DeepSeekHarnessWorkspace\tvbox-jk`
+备份来源：探测机 `E:\AI数据\DeepSeekHarnessWorkspace\tvbox`
 
 ## 内容
 
@@ -75,7 +75,7 @@
 
 ```bash
 # 把 scripts/ 和 manifests/ 拷回工作目录即可
-cp -r scripts manifests /path/to/tvbox-jk/
+cp -r scripts manifests /path/to/tvbox/
 ```
 
 ## 注意
