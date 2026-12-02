@@ -1,16 +1,16 @@
 # -*- coding: utf-8 -*-
-"""把验活版配置转成多种客户端格式。
+"""把验活版配置转成客户端格式。
 
 为什么需要：不同影视壳的配置格式不兼容，输出多份就多覆盖一批客户端。
-参考 looomix/TVbox-Configs 的六格式设计。
 
 输入：config/tvbox-ok-normal.json / tvbox-ok-adult.json / tvbox-ok.json
 输出（都在 config/sub/ 下）：
   tvbox.txt     多仓 TXT：每行「仓库名,json地址」
   list.json     数组格式：[{"name":..,"url":..}]（LibreTV / OuonnkiTV）
-  sources.txt   纯文本：每行「名称|API」（任意文本客户端）
-  moontv.json   MoonTV 系结构
   healthy.json  机器可读状态：含延迟、内容量、播放判定（脚本/看板用）
+  mirrors.json  同一配置的多镜像地址
+
+已停用（2026-12-03）：sources.txt、moontv.json —— 用户不再需要这两种格式。
 """
 from __future__ import annotations
 
@@ -69,103 +69,59 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     now = time.strftime("%Y-%m-%d %H:%M:%S")
 
-    # ---- 1) tvbox.txt：多仓 TXT ----
-    # 格式：仓库名,json地址（每行一个），多仓壳读取后列出可切换的仓库
-    lines = ["# TVBox 多仓订阅　生成于 %s" % now,
-             "# 格式：仓库名,配置文件地址"]
-    for label, fname in (("普通源", "tvbox-ok-normal.json"),
-                         ("合并版", "tvbox-ok.json")):
-        if os.path.exists(os.path.join(CFG, fname)):
-            lines.append("%s,%s/%s" % (label, RAW_BASE, fname))
-    write(os.path.join(OUT, "tvbox.txt"), "\n".join(lines) + "\n")
+    # ---- 1) 已停用的格式（2026-12-03）----
+    # 用户明确不再需要这些格式，也不再推送。删除本地历史文件。
+    for stale in ("sources.txt", "moontv.json", "tvbox.txt", "list.json"):
+        p = os.path.join(OUT, stale)
+        try:
+            if os.path.exists(p):
+                os.remove(p)
+                print("  已移除 %s（格式停用）" % stale)
+        except OSError:
+            pass
 
-    # ---- 2) list.json：数组格式 ----
-    # [{name, url}]，LibreTV / OuonnkiTV / KVideo 这类客户端用
-    arr = []
-    for label, fname in (("普通源", "tvbox-ok-normal.json"),
-                         ("合并版", "tvbox-ok.json"),
-                         ("另一类源", "tvbox-ok-adult.json")):
-        if os.path.exists(os.path.join(CFG, fname)):
-            arr.append({"name": label, "url": "%s/%s" % (RAW_BASE, fname)})
-    write(os.path.join(OUT, "list.json"),
-          json.dumps(arr, ensure_ascii=False, indent=1) + "\n")
 
-    # ---- 3) sources.txt：纯文本「名称|API」 ----
-    # 接受「名称|API」逐行格式的客户端（含部分自定义壳与脚本）
-    rows = []
-    for label, conf in (("普通", normal), ("合并", merged), ("其他", adult)):
-        for s in (conf or {}).get("sites") or []:
-            name = str(s.get("name") or "").replace("|", "/")
-            api = str(s.get("api") or "")
-            if api:
-                rows.append("%s|%s" % (name, api))
-    # 去重（合并版与分档会重复）
-    seen, uniq = set(), []
-    for r in rows:
-        if r not in seen:
-            seen.add(r)
-            uniq.append(r)
-    write(os.path.join(OUT, "sources.txt"),
-          "# 名称|API　共 %d 个源　生成于 %s\n%s\n"
-          % (len(uniq), now, "\n".join(uniq)))
+    # ---- 2) healthy.json：只统计各档位数量，不列出源明细 ----
+    # 2026-12-03 用户要求：不再输出源列表（体积大、含敏感信息），
+    # 只给出档位规模与质量分布，供看板/脚本判断整体健康度。
+    tiers = [
+        ("normal", "tvbox-ok-normal.json", "普通（实测流畅）"),
+        ("degraded", "tvbox-ok-degraded.json", "降级（普通类·播放不佳）"),
+        ("adult", "tvbox-ok-adult.json", "成人"),
+        ("triple", "tvbox-ok-triple.json", "三级"),
+        ("uncertain", "tvbox-uncertain.json", "未确定"),
+        ("all", "tvbox-ok.json", "全量（仅验活通过）"),
+    ]
+    tier_counts = {}
+    for key, fname, _label in tiers:
+        conf = load(fname) or {}
+        tier_counts[key] = len(conf.get("sites") or [])
 
-    # ---- 4) moontv.json：MoonTV 系结构 ----
-    # MoonTV / LunaTV / KatelyaTV / DecoTV 接受 {sites:[{key,name,type,api,...}]}
-    moon = {
-        "name": "CineNest",
-        "updated": now,
-        "sites": [],
-    }
-    for i, s in enumerate((merged.get("sites") or []), 1):
-        moon["sites"].append({
-            "key": "m%03d" % i,
-            "name": s.get("name") or "",
-            "type": int(s.get("type") or 1),
-            "api": s.get("api") or "",
-            "searchable": int(s.get("searchable") or 1),
-            "quickSearch": int(s.get("quickSearch") or 1),
-            "filterable": int(s.get("filterable") or 1),
-            "ext": s.get("ext") or "",
-            "group": s.get("group") or "",
-        })
-    write(os.path.join(OUT, "moontv.json"),
-          json.dumps(moon, ensure_ascii=False, indent=1) + "\n")
+    # 播放判定分布（来自 play-rank.json，只统计数量）
+    verdict_dist = {}
+    for e in (rank.get("sites") or []):
+        v = e.get("verdict") or "未知"
+        verdict_dist[v] = verdict_dist.get(v, 0) + 1
 
-    # ---- 5) healthy.json：机器可读状态 ----
-    # 给脚本/看板用，不是给壳用。含延迟、内容量、播放判定、分辨率。
-    play_map = {e.get("api"): e for e in (rank.get("sites") or [])}
-    st_map = {e.get("api"): e for e in (status.get("sites") or [])}
-    healthy = []
-    for s in (merged.get("sites") or []):
-        api = s.get("api") or ""
-        st = st_map.get(api) or {}
-        pl = play_map.get(api) or {}
-        healthy.append({
-            "api": api,
-            "name": s.get("name") or "",
-            "group": s.get("group") or "",
-            "latency_ms": st.get("ms") or 0,
-            "classes": st.get("classes") or 0,
-            "items": st.get("items") or 0,
-            "ok_rate": st.get("ok_rate") or 0,
-            "fail_streak": st.get("fail_streak") or 0,
-            "four_k": bool(st.get("four_k")),
-            "orientation": s.get("orientation") or "",
-            "resolution": s.get("resolution") or "",
-            "play_verdict": pl.get("verdict") or "",
-            "play_kbps": pl.get("kbps") or 0,
-            "play_source": pl.get("source") or "",
-        })
+    # 验活状态分布（来自 status.json，只统计数量）
+    eff_dist = {}
+    for e in (status.get("sites") or []):
+        k = e.get("effective") or "未知"
+        eff_dist[k] = eff_dist.get(k, 0) + 1
+
     write(os.path.join(OUT, "healthy.json"),
           json.dumps({
               "generated_at": now,
-              "total": len(healthy),
-              "note": "机器可读状态清单，含延迟/内容量/播放判定/分辨率，"
-                      "供脚本与看板使用；不要直接填进影视壳。",
-              "sites": healthy,
+              "note": "档位规模与质量分布统计（不含源明细）。"
+                      "要具体源请用各档位配置文件。",
+              "tiers": tier_counts,
+              "tier_labels": {k: lbl for k, _f, lbl in tiers},
+              "verify_status": eff_dist,
+              "play_verdict": verdict_dist,
+              "total_sources": len((status.get("sites") or [])),
           }, ensure_ascii=False, indent=1) + "\n")
 
-    # ---- 6) mirrors.json：多镜像地址 ----
+    # ---- 3) mirrors.json：多镜像地址 ----
     mirrors = []
     for name, tpl in MIRRORS:
         mirrors.append({"node": name, "url": tpl % "tvbox-ok-normal.json"})
@@ -179,12 +135,10 @@ def main():
           }, ensure_ascii=False, indent=1) + "\n")
 
     print("[多格式输出] 生成于 %s" % now)
-    print("  tvbox.txt    %d 行（多仓）" % len(lines))
-    print("  list.json    %d 条" % len(arr))
-    print("  sources.txt  %d 个源" % len(uniq))
-    print("  moontv.json  %d 个站点" % len(moon["sites"]))
-    print("  healthy.json %d 个源" % len(healthy))
+    print("  healthy.json 档位统计：%s"
+          % " / ".join("%s=%d" % (k, v) for k, v in tier_counts.items()))
     print("  mirrors.json %d 个镜像" % len(mirrors))
+    print("  （tvbox.txt / list.json / sources.txt / moontv.json 已停用）")
     print("[输出目录] %s" % OUT)
     return 0
 
