@@ -1,0 +1,77 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8">
+<title>TVBox 严谨档 · 全量播放测试</title>
+<style>
+:root{--bg:#0f1216;--card:#1a1f27;--line:#2a323d;--tx:#e6edf3;--mu:#8b98a9;--ok:#3fb950;--warn:#d29922;--bad:#f85149}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,"Microsoft YaHei",sans-serif;padding:32px 24px}
+.wrap{max-width:1080px;margin:0 auto}
+h1{font-size:24px;margin:0 0 6px}
+h2{font-size:15px;color:var(--mu);font-weight:500;margin:30px 0 12px;letter-spacing:.5px}
+.sub{color:var(--mu);font-size:13px;margin-bottom:22px;line-height:1.7}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.card .k{color:var(--mu);font-size:12px}
+.card .v{font-size:26px;font-weight:600;margin-top:6px}
+.bar{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:13px}
+.bar .nm{width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .tr{flex:1;height:9px;background:#222933;border-radius:5px;overflow:hidden}
+.bar .tr i{display:block;height:100%;background:linear-gradient(90deg,#1f6feb,#3fb950)}
+.bar .vl{width:96px;text-align:right;color:var(--mu);font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:13px;background:var(--card);border-radius:10px;overflow:hidden}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line)}
+th{color:var(--mu);font-weight:500;font-size:12px}
+td{font-variant-numeric:tabular-nums}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.note{background:var(--card);border-left:3px solid #1f6feb;padding:14px 16px;border-radius:8px;font-size:13px;line-height:1.9;color:var(--mu)}
+.note b{color:var(--tx)}
+</style></head><body><div class="wrap">
+<h1>TVBox 严谨档 · 全量播放测试</h1>
+<div class="sub">2026-12-02 09:12–09:52 · 上午低峰 ｜ 配置快照 probe_stage1.csv（143 个源）<br>
+口径：单线程串行 · 预热丢弃 3s + 稳态 12s + 源间间隔 3s · 强制 IPv4 · 浏览器 UA · AES key 校验</div>
+<div class="cards">
+  <div class="card"><div class="k">参与筛选</div><div class="v">143</div></div>
+  <div class="card"><div class="k">列表可用</div><div class="v">101</div></div>
+  <div class="card"><div class="k">取到流</div><div class="v">90</div></div>
+  <div class="card"><div class="k">流畅</div><div class="v ok">56</div></div>
+  <div class="card"><div class="k">偶卡</div><div class="v warn">17</div></div>
+  <div class="card"><div class="k">卡 / 不能播</div><div class="v bad">17</div></div>
+</div>
+<h2>筛选分档（起播 + 首片带宽）</h2>
+<div class="bar"><span class="nm">C 可用</span><span class="tr"><i style="width:46%"></i></span><span class="vl">66 个</span></div>
+<div class="bar"><span class="nm">D 失效</span><span class="tr"><i style="width:37%"></i></span><span class="vl">53 个</span></div>
+<div class="bar"><span class="nm">C- 勉强</span><span class="tr"><i style="width:9%"></i></span><span class="vl">13 个</span></div>
+<div class="bar"><span class="nm">B 良好</span><span class="tr"><i style="width:8%"></i></span><span class="vl">11 个</span></div>
+<h2>播放实测 · 平均带宽前 20</h2>
+<div class="bar"><span class="nm">爱奇艺┃采集</span><span class="tr"><i style="width:100.0%"></i></span><span class="vl">16801 kbps</span></div>
+<div class="bar"><span class="nm">艾旦 | 采集</span><span class="tr"><i style="width:73.9%"></i></span><span class="vl">12420 kbps</span></div>
+<div class="bar"><span class="nm">采集影视</span><span class="tr"><i style="width:71.6%"></i></span><span class="vl">12030 kbps</span></div>
+<div class="bar"><span class="nm">🥑┃量子┃资源</span><span class="tr"><i style="width:52.7%"></i></span><span class="vl">8848 kbps</span></div>
+<div class="bar"><span class="nm">🍀┃巨量┃资源 1442ms</span><span class="tr"><i style="width:26.2%"></i></span><span class="vl">4397 kbps</span></div>
+<div class="bar"><span class="nm">非凡</span><span class="tr"><i style="width:24.9%"></i></span><span class="vl">4183 kbps</span></div>
+<div class="bar"><span class="nm">虎牙资源</span><span class="tr"><i style="width:24.2%"></i></span><span class="vl">4067 kbps</span></div>
+<div class="bar"><span class="nm">索尼资源</span><span class="tr"><i style="width:23.3%"></i></span><span class="vl">3908 kbps</span></div>
+<div class="bar"><span class="nm">非凡资源·api┃采集</span><span class="tr"><i style="width:22.3%"></i></span><span class="vl">3742 kbps</span></div>
+<div class="bar"><span class="nm">★红牛m3u8</span><span class="tr"><i style="width:21.8%"></i></span><span class="vl">3658 kbps</span></div>
+<div class="bar"><span class="nm">红牛资源·hongniuzy3┃采集</span><span class="tr"><i style="width:21.4%"></i></span><span class="vl">3593 kbps</span></div>
+<div class="bar"><span class="nm">鸡坤 | 采集</span><span class="tr"><i style="width:21.1%"></i></span><span class="vl">3550 kbps</span></div>
+<div class="bar"><span class="nm">极速资源┃采集</span><span class="tr"><i style="width:20.6%"></i></span><span class="vl">3469 kbps</span></div>
+<div class="bar"><span class="nm">★爱奇艺www</span><span class="tr"><i style="width:20.1%"></i></span><span class="vl">3373 kbps</span></div>
+<div class="bar"><span class="nm">优质 | 采集</span><span class="tr"><i style="width:19.6%"></i></span><span class="vl">3287 kbps</span></div>
+<div class="bar"><span class="nm">️✈️极速采集</span><span class="tr"><i style="width:19.5%"></i></span><span class="vl">3273 kbps</span></div>
+<div class="bar"><span class="nm">森林 - NSFW</span><span class="tr"><i style="width:19.4%"></i></span><span class="vl">3263 kbps</span></div>
+<div class="bar"><span class="nm">🐯虎牙采集</span><span class="tr"><i style="width:19.4%"></i></span><span class="vl">3251 kbps</span></div>
+<div class="bar"><span class="nm">红牛</span><span class="tr"><i style="width:19.1%"></i></span><span class="vl">3216 kbps</span></div>
+<div class="bar"><span class="nm">森林 | 采集</span><span class="tr"><i style="width:19.0%"></i></span><span class="vl">3196 kbps</span></div>
+<h2>流畅源 · 前 20</h2>
+<table><thead><tr><th>源</th><th>档</th><th>分辨率</th><th>起播s</th><th>平均kbps</th><th>最低kbps</th><th>卡顿</th><th>判定</th></tr></thead><tbody><tr><td>艾旦 | 采集</td><td>C</td><td>1080x608</td><td>18.9</td><td>12420</td><td>4906</td><td>2</td><td>流畅</td></tr><tr><td>🍀┃巨量┃资源 1442ms</td><td>C</td><td>-</td><td>7.27</td><td>4397</td><td>2111</td><td>1</td><td>流畅</td></tr><tr><td>虎牙资源</td><td>C</td><td>-</td><td>8.36</td><td>4067</td><td>2127</td><td>1</td><td>流畅</td></tr><tr><td>索尼资源</td><td>C</td><td>-</td><td>7.55</td><td>3908</td><td>2453</td><td>0</td><td>流畅</td></tr><tr><td>非凡资源·api┃采集</td><td>C</td><td>1920x1080</td><td>10.52</td><td>3742</td><td>3210</td><td>0</td><td>流畅</td></tr><tr><td>★红牛m3u8</td><td>C</td><td>-</td><td>6.43</td><td>3658</td><td>2118</td><td>1</td><td>流畅</td></tr><tr><td>红牛资源·hongniuzy3┃采集</td><td>C</td><td>-</td><td>7.08</td><td>3593</td><td>2281</td><td>0</td><td>流畅</td></tr><tr><td>鸡坤 | 采集</td><td>C</td><td>1280x720</td><td>8.21</td><td>3550</td><td>2480</td><td>0</td><td>流畅</td></tr><tr><td>极速资源┃采集</td><td>B</td><td>-</td><td>5.99</td><td>3469</td><td>2832</td><td>0</td><td>流畅</td></tr><tr><td>★爱奇艺www</td><td>C</td><td>-</td><td>8.16</td><td>3373</td><td>1917</td><td>1</td><td>流畅</td></tr><tr><td>️✈️极速采集</td><td>B</td><td>-</td><td>5.73</td><td>3273</td><td>2202</td><td>0</td><td>流畅</td></tr><tr><td>森林 - NSFW</td><td>C</td><td>1280x720</td><td>6.6</td><td>3263</td><td>2590</td><td>0</td><td>流畅</td></tr><tr><td>🐯虎牙采集</td><td>C</td><td>-</td><td>6.14</td><td>3251</td><td>1988</td><td>0</td><td>流畅</td></tr><tr><td>红牛</td><td>C</td><td>-</td><td>11.34</td><td>3216</td><td>1752</td><td>1</td><td>流畅</td></tr><tr><td>森林 | 采集</td><td>C</td><td>1280x720</td><td>9.45</td><td>3196</td><td>2735</td><td>0</td><td>流畅</td></tr><tr><td>杏吧 - NSFW</td><td>C</td><td>720x1280</td><td>7.51</td><td>3166</td><td>2284</td><td>0</td><td>流畅</td></tr><tr><td>西瓜资源</td><td>C</td><td>1906x650</td><td>7.29</td><td>3139</td><td>1864</td><td>1</td><td>流畅</td></tr><tr><td>桃花 - NSFW</td><td>C</td><td>-</td><td>6.84</td><td>3086</td><td>1550</td><td>1</td><td>流畅</td></tr><tr><td>155 | 采集</td><td>C</td><td>1280x720</td><td>7.1</td><td>3081</td><td>2638</td><td>0</td><td>流畅</td></tr><tr><td>大奶子 | 采集</td><td>C</td><td>-</td><td>7.3</td><td>3060</td><td>1585</td><td>2</td><td>流畅</td></tr></tbody></table>
+<h2>偶卡与卡顿源（按最低带宽排）</h2>
+<table><thead><tr><th>源</th><th>档</th><th>分辨率</th><th>起播s</th><th>平均kbps</th><th>最低kbps</th><th>卡顿</th><th>判定</th></tr></thead><tbody><tr><td>火速 | 采集</td><td>C</td><td>1280x696</td><td>25.31</td><td>166</td><td>166</td><td>0</td><td>卡</td></tr><tr><td>新极品</td><td>C</td><td>720x1280</td><td>9.65</td><td>451</td><td>244</td><td>1</td><td>卡</td></tr><tr><td>樱花资源</td><td>C</td><td>1280x720</td><td>6.55</td><td>2421</td><td>273</td><td>2</td><td>卡</td></tr><tr><td>★360m3u8</td><td>C</td><td>720x1280</td><td>6.55</td><td>1068</td><td>289</td><td>2</td><td>卡</td></tr><tr><td>嘿嘿 | 采集</td><td>C</td><td>1280x960</td><td>22.12</td><td>436</td><td>326</td><td>0</td><td>卡</td></tr><tr><td>CK资源</td><td>C</td><td>-</td><td>5.95</td><td>1504</td><td>331</td><td>1</td><td>卡</td></tr><tr><td>优质 | 采集</td><td>C</td><td>1920x1080</td><td>7.16</td><td>3287</td><td>421</td><td>1</td><td>卡</td></tr><tr><td>AV | 采集</td><td>C</td><td>1280x720</td><td>9.57</td><td>1342</td><td>454</td><td>1</td><td>卡</td></tr><tr><td>番茄</td><td>C</td><td>-</td><td>9.1</td><td>1426</td><td>537</td><td>1</td><td>偶卡</td></tr><tr><td>🍀┃天堂┃资源 335ms</td><td>C</td><td>1920x1080</td><td>6.6</td><td>2362</td><td>555</td><td>3</td><td>卡</td></tr><tr><td>[595ms|直播] 👖裤佬丨采集 「tvy</td><td>C</td><td>1280x720</td><td>12.72</td><td>1244</td><td>573</td><td>1</td><td>卡</td></tr><tr><td>souav | 采集</td><td>C</td><td>1280x720</td><td>8.04</td><td>1604</td><td>631</td><td>1</td><td>卡</td></tr><tr><td>无尽 | 采集</td><td>C</td><td>1280x720</td><td>13.02</td><td>1261</td><td>697</td><td>2</td><td>卡</td></tr><tr><td>天涯资源</td><td>C</td><td>-</td><td>6.35</td><td>1522</td><td>731</td><td>2</td><td>偶卡</td></tr><tr><td>360zyzz.com┃采集</td><td>C</td><td>1280x720</td><td>8.93</td><td>1223</td><td>739</td><td>0</td><td>偶卡</td></tr><tr><td>♾️┃无尽┃采集</td><td>C</td><td>1280x720</td><td>8.94</td><td>1329</td><td>759</td><td>1</td><td>偶卡</td></tr><tr><td>无尽</td><td>C</td><td>1280x720</td><td>7.66</td><td>1468</td><td>779</td><td>2</td><td>偶卡</td></tr><tr><td>wujinapi无尽</td><td>C</td><td>1280x720</td><td>9.42</td><td>1446</td><td>844</td><td>1</td><td>偶卡</td></tr><tr><td>🔞奥斯卡</td><td>C</td><td>1280x720</td><td>7.65</td><td>1842</td><td>934</td><td>1</td><td>偶卡</td></tr><tr><td>X色仓库</td><td>B</td><td>1280x2276</td><td>5.98</td><td>1885</td><td>945</td><td>3</td><td>卡</td></tr><tr><td>大众影视</td><td>C</td><td>720x1280</td><td>8.83</td><td>1622</td><td>1004</td><td>0</td><td>偶卡</td></tr><tr><td>黄色仓库</td><td>C</td><td>1280x2276</td><td>8.46</td><td>1752</td><td>1037</td><td>1</td><td>卡</td></tr><tr><td>🍀｜360｜采集</td><td>C</td><td>720x1280</td><td>9.21</td><td>1508</td><td>1163</td><td>0</td><td>偶卡</td></tr><tr><td>最大</td><td>C</td><td>1920x1080</td><td>7.56</td><td>2111</td><td>1236</td><td>1</td><td>卡</td></tr><tr><td>牛牛</td><td>C</td><td>1920x1080</td><td>10.58</td><td>2028</td><td>1585</td><td>0</td><td>偶卡</td></tr></tbody></table>
+<h2>怎么读这份数据</h2>
+<div class="note">
+<b>判定按分辨率分档：</b>480P 门槛约 600、720P 约 1200、1080P 约 2500 kbps。采集站多为 480P/720P，用统一的 800 一刀切会把正常可看的源判死。<br>
+<b>为什么必须串行：</b>并发拉流互相抢带宽，读数会成倍缩水；并发超过 8 还会触发源站限流，产生成片假失效。<br>
+<b>首片≠播放速度：</b>筛选阶段的首片带宽只是 3MB 瞬时峰值，常虚高数倍；请以平均 / 最低 / 卡顿为准。<br>
+<b>卡顿判定的边界：</b>个别极快源（平均上万 kbps）会出现“突发-停顿-突发”，stalls 次数高但实际不卡，这类请对照 p10 一起看，不要单看 stalls。<br>
+<b>覆盖范围：</b>列表连不上的直接进 D，不占播放时间；能取到流但播不动的计入“卡 / 不能播”。
+</div>
+</div></body></html>
