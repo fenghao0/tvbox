@@ -83,6 +83,13 @@ FLAGS = [
     "tudou", "pptv", "mgtv", "wasu", "bilibili",
 ]
 VALID_STATUSES = ("JSON", "XML")
+# limited 状态：主机应答了，但拿不到可用列表。
+#   HTML        反爬页/挑战页/跳转页
+#   INVALID_JSON 不是 CMS JSON（参数错、接口改版）
+#   INVALID_XML  不是合法 XML
+#   EMPTY        应答为空
+# 这些不是「源站死了」，而是「当前取不到可用数据」——和 404/连接失败分开记。
+LIMITED_STATUSES = ("HTML", "INVALID_JSON", "INVALID_XML", "EMPTY")
 
 
 # ---------------------------------------------------------------- 数据装载
@@ -270,9 +277,21 @@ class ProbeResult:
     """一次探测的完整结果。
 
     与旧版（只返回 status 字符串）相比，多了两样东西：
-      - layer：失败发生在哪一层（DNS / TCP / TLS / HTTP / CONTENT），
+      - layer：失败发生在哪一层（DNS / TCP / TLS / HTTP / FORBIDDEN / CONTENT），
         这样「握手 8 秒被超时杀掉」和「域名解析不了」不再是同一个红标签。
       - quality：返回内容的量（分类数、条目数），用于区分「能连上但空库」。
+
+    ★ 判定契约（必须遵守，来自实测教训，见 经验记录.md）：
+      网络层失败（DNS / TCP / TLS 超时、握手中断、连接重置）**永远不判「源已死」**。
+      这些只说明「探测端到当前网络路径不通」，不代表源站没了 ——
+      换网络（国内→境外、家宽→机房）、换时段、关代理都可能恢复。
+      证书错误尤其如此：实测 MisaTV 日志里 5 个 network 失败全是「证书校验失败」，
+      源本身完好，是本机代理导致的。
+
+      真正能判死的只有两类：
+        · HTTP 404/410  —— 端点确实不存在
+        · 连续多轮失败且历史成功率极低 —— 见 DROP_STREAK 逻辑
+      其余一律保留观察。
     """
 
     __slots__ = ("site", "status", "ms", "error", "layer", "classes", "items",
@@ -613,7 +632,8 @@ def probe(site):
                         backoff(attempt)
                         continue
                     return ProbeResult(site, result, elapsed(),
-                                       "HTTP %s" % status, "HTTP",
+                                       "HTTP %s" % status,
+                                       "FORBIDDEN" if status in (403, 429) else "HTTP",
                                        attempts=attempts, timeout_used=timeout)
                 body = response.read(MAX_RESPONSE_BYTES + 1)
                 if len(body) > MAX_RESPONSE_BYTES:
@@ -644,8 +664,12 @@ def probe(site):
                 seen_layers.append("HTTP")
                 backoff(attempt)
                 continue
+            # 403/429 单独归为 FORBIDDEN：这是「被拦截/被限流」，
+            # 不等于源站死掉 —— 换 UA、换 IP、等一会儿都可能恢复。
+            # 和 404/410（端点确实不存在）必须分开，否则会误删好源。
             return ProbeResult(site, "HTTP_%s" % code, elapsed(),
-                               last_error, "HTTP",
+                               last_error,
+                               "FORBIDDEN" if code in (403, 429) else "HTTP",
                                attempts=attempts, timeout_used=timeout)
 
         except (socket.timeout, TimeoutError):
@@ -913,6 +937,12 @@ def build_status(updated, results, previous, grace_keys=None):
             effective = "available"
         elif key in grace_keys:
             effective = "grace_kept"
+        elif item.status in LIMITED_STATUSES:
+            # limited：主机活着，但不是可用列表（反爬页/参数错/空结果/格式不符）。
+            # 和 failed 分开：failed 是「明确拒绝或连不上」（404/410/连接失败），
+            # limited 是「应答了但用不了」，换参数、换 UA、过段时间都可能恢复。
+            # 参考 looomix/TVbox-Configs 的四档判定（ok/limited/down/off）。
+            effective = "limited"
         else:
             effective = "failed"
         prev_ok_runs = int(old.get("ok_runs") or 0)
@@ -989,6 +1019,7 @@ def build_status(updated, results, previous, grace_keys=None):
 
     ok_count = sum(1 for e in entries if e["ok"])
     grace_count = sum(1 for e in entries if e["effective"] == "grace_kept")
+    limited_count = sum(1 for e in entries if e["effective"] == "limited")
     empty_count = sum(1 for e in entries if e.get("empty"))
     # 4K 汇总：有 4K 分类的源里，分类为空壳的有几个
     has_4k = [e for e in entries if e.get("four_k")]
@@ -1016,6 +1047,7 @@ def build_status(updated, results, previous, grace_keys=None):
         "failed": len(entries) - ok_count,
         "ok_rate": round(ok_count / len(entries), 4) if entries else 0,
         "grace_kept": grace_count,
+        "limited": limited_count,
         "empty": empty_count,
         # 验活版实际可用源 = 实测通过 + 兜底保留
         "effective": ok_count + grace_count,
@@ -1256,7 +1288,11 @@ def save_links(status, results, previously_ok):
         "- 同一 API 只测一次；同一域名的源串行探测，避免触发源站限速。",
         "- 自适应超时：首次 %ds，超时类失败再放宽到 %ds 重试——慢但能用的源不再被误杀。" % (
             TIMEOUT, TIMEOUT_MAX),
-        "- 失败按层记录（DNS / TCP / TLS / HTTP / CONTENT），区分「域名没了」「握手被重置」「网页拦截」。",
+        "- 失败按层记录（DNS / TCP / TLS / HTTP / FORBIDDEN / CONTENT），区分「域名没了」「握手被重置」「网页拦截」「被限流」。",
+        "- **403/429 单列为 `FORBIDDEN`**：这是被拦截或被限流，换 UA、换 IP、等一会儿都可能恢复，"
+        "不等于源站死掉 —— 和 404/410（端点确实不存在）分开记。",
+        "- **网络层失败永不判死**：DNS / TCP / TLS 超时、握手中断、连接重置只说明"
+        "「探测端到当前网络路径不通」，换网络或换时段可能恢复。证书错误尤其如此（多为本机代理导致）。",
         "- 兜底只针对临时性失败（超时/重置/5xx）；DNS 失败、端口拒连、4xx 属确定性死亡，不保留。",
         "- **排序规则**：前排普通源、后排另一类源；各自内部按 "
         "**播放判定（流畅 > 偶卡 > 卡顿 > 未知）> 本轮可用 > 历史可用率 > 连续失败少 > 响应快 > 内容量** 排列。",
@@ -1508,6 +1544,8 @@ def main():
     print("实测通过 %d，兜底保留 %d，验活版合计 %d（去重后 %d）/ %d（%.1f%%）" % (
         status["ok"], status["grace_kept"], len(ok_sites), len(ok_deduped), len(sites),
         len(ok_deduped) * 100.0 / len(sites) if sites else 0))
+    if status.get("limited"):
+        print("受限 %d（主机应答但拿不到可用列表，不计入失败）" % status["limited"])
     quality = status.get("quality") or {}
     if quality:
         lat = quality.get("latency") or {}
