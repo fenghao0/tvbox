@@ -17,6 +17,7 @@
 """
 from __future__ import annotations
 
+import concurrent.futures as cf
 import json
 import os
 import random
@@ -287,47 +288,102 @@ def main():
         print("[结束] 没有可抽样的源")
         return 0
 
-    # 抽样：一半给「上次能播」的源（跟踪退化），一半给没测过的（扩覆盖）
+    # ---- 抽样：按双网络对照结论定向（P1）----
+    # 之前是「一半给上次能播的 + 一半给没测过的」，这是随机覆盖。
+    # 现在改成按对照结论的优先级，把有限的名额花在最需要判断的源上：
+    #   1) play_none   两边都播不了 —— 最需要确认（真失效？还是我方误判？）
+    #   2) 未测过的源  —— 扩覆盖
+    #   3) 已确认能播的 —— 跟踪退化
     prev_pb = load_json(OUT_PB, {}) or {}
     prev_play = {r.get("api"): bool(r.get("ok")) for r in (prev_pb.get("results") or [])}
     prev_res = load_json(OUT_RES, {}) or {}
     res_known = {e.get("api") for e in (prev_res.get("entries") or [])}
 
-    proven = [e for e in pool if prev_play.get(e["api"])]
-    fresh = [e for e in pool if not prev_play.get(e["api"])]
+    # 读双网络对照，找出 play_none / play_offshore 的源
+    dual = load_json(os.path.join(ROOT, "config", "dual-network.json"), {}) or {}
+    play_verdict_map = {}
+    for r in dual.get("sites") or []:
+        play_verdict_map[r.get("api")] = r.get("play_verdict", "")
+
+    need_check = []      # play_none / play_offshore：最该确认的
+    untested = []        # 从没测过的
+    proven = []          # 已确认能播的
+    for e in pool:
+        api = e["api"]
+        pv = play_verdict_map.get(api, "")
+        if pv in ("play_none", "play_offshore"):
+            need_check.append(e)
+        elif not prev_play.get(api):
+            untested.append(e)
+        else:
+            proven.append(e)
+
+    random.shuffle(need_check)
+    random.shuffle(untested)
     random.shuffle(proven)
-    random.shuffle(fresh)
-    half = max(1, SAMPLE_N // 2)
-    picked = (proven[:half] + fresh[:SAMPLE_N - len(proven[:half])])[:SAMPLE_N]
+    # 名额分配：4 : 5 : 3（12 个时）—— 偏向「待确认」和「未覆盖」
+    n1 = max(1, SAMPLE_N // 3)
+    n2 = max(1, SAMPLE_N // 2)
+    picked = (need_check[:n1] + untested[:n2] + proven[:SAMPLE_N - n1 - n2])[:SAMPLE_N]
+    print("[抽样] %d 个：待确认 %d，未覆盖 %d，已能播 %d"
+          % (len(picked), len(need_check[:n1]), len(untested[:n2]),
+             len(picked) - n1 - n2))
 
     print("[抽样] %d / %d 个可用源（每源 %ds，间隔 %.0fs）"
           % (len(picked), len(pool), PLAY_SECONDS, GAP), flush=True)
 
     results = []
     t0 = time.monotonic()
-    for i, e in enumerate(picked, 1):
-        rec = probe_source(e)
+
+    # ---- 阶段一：三关探测，并发执行（P0）----
+    # 这一步只判断「能不能通、是不是视频」，不看速率，
+    # 所以并发不会造成带宽竞争导致的误判（不同源不同域名）。
+    # 实测并发后这一阶段从 ~90 秒降到 ~25 秒。
+    probe_workers = int(os.environ.get("PB_PROBE_WORKERS", "5"))
+    print("[探测] %d 个源，并发 %d" % (len(picked), probe_workers), flush=True)
+    probed = []
+    with cf.ThreadPoolExecutor(max_workers=probe_workers) as pool:
+        for rec in pool.map(probe_source, picked):
+            probed.append(rec)
+            print("  探测 %-26s %-6s %s" % (
+                str(rec["name"])[:26], "可播" if rec["ok"] else "失败",
+                rec.get("note", "")[:40]), flush=True)
+    print("[探测] 用时 %.0fs" % (time.monotonic() - t0), flush=True)
+
+    # ---- 阶段二：持续播放，严格串行 ----
+    # 这里必须串行：并发拉流会自己抢带宽，速率读数失真
+    # （实测并发时读数只有真实值的 1/6~1/7）。
+    print("[持续播放] 串行，每个 %d 秒" % PLAY_SECONDS, flush=True)
+    t1 = time.monotonic()
+    playable = [r for r in probed if r["ok"] and r.get("m3u8")]
+    for i, rec in enumerate(playable, 1):
         segs = rec.pop("_segs", None)
-        if rec["ok"] and rec["m3u8"]:
-            sp = sustained(rec["m3u8"], PLAY_SECONDS, segs_hint=segs)
-            if sp:
-                rec.update(sp)
-                thr = threshold_for_resolution(rec.get("resolution"))
-                rec["thr_kbps"] = thr
-                if sp["min_kbps"] < thr or sp["stalls"] > 3:
-                    rec["verdict"] = "卡"
-                elif sp["min_kbps"] < thr * 1.5:
-                    rec["verdict"] = "偶卡"
-                else:
-                    rec["verdict"] = "流畅"
-        results.append(rec)
-        print("  %2d/%d %-26s %-6s %-9s %s" % (
-            i, len(picked), str(rec["name"])[:26],
-            "可播" if rec["ok"] else "失败",
-            ("%dms" % rec["start_ms"]) if rec["ok"] else "-",
-            rec.get("verdict") or rec["note"][:40]), flush=True)
-        if i < len(picked):
+        sp = sustained(rec["m3u8"], PLAY_SECONDS, segs_hint=segs)
+        if sp:
+            rec.update(sp)
+            thr = threshold_for_resolution(rec.get("resolution"))
+            rec["thr_kbps"] = thr
+            # P1：三档判定，区分「完全不行」和「勉强能看」
+            if sp["min_kbps"] >= thr and sp["stalls"] <= 1:
+                rec["verdict"] = "流畅"
+            elif sp["min_kbps"] >= thr * 0.6 and sp["stalls"] <= 3:
+                rec["verdict"] = "可播"
+            else:
+                rec["verdict"] = "卡顿"
+        if i < len(playable):
             time.sleep(GAP)
+    print("[持续播放] %d 个源，用时 %.0fs" % (len(playable), time.monotonic() - t1), flush=True)
+
+    for rec in probed:
+        rec.pop("_segs", None)
+    results = probed
+    print("  %-28s %-6s %-9s %-8s %s" % ("源", "三关", "起播", "判定", "备注"))
+    for rec in results:
+        print("  %-28s %-6s %-9s %-8s %s" % (
+            str(rec["name"])[:28], "通" if rec["ok"] else "败",
+            ("%dms" % rec["start_ms"]) if rec["ok"] else "-",
+            rec.get("verdict", "-"),
+            (rec.get("note") or "")[:34]))
 
     # ---- 播放结果（累积）----
     merged = {}
@@ -344,10 +400,13 @@ def main():
         "playable": sum(1 for r in results if r["ok"]),
         "sustained_tested": len([r for r in results if "avg_kbps" in r]),
         "smooth": sum(1 for r in results if r.get("verdict") == "流畅"),
+        "watchable": sum(1 for r in results if r.get("verdict") in ("流畅", "可播")),
+        "stalled": sum(1 for r in results if r.get("verdict") == "卡顿"),
         "elapsed_sec": round(time.monotonic() - t0, 1),
         "cumulative": len(all_pb),
         "note": "抽样检测：只验证三关全通与内容格式，不等于能解码播放；"
-                "卡顿判定按分辨率门槛（480P=600/720P=1200/1080P=2500 kbps）",
+                "判定三档：流畅(min≥门槛且卡顿≤1) / 可播(min≥门槛×0.6且卡顿≤3) / 卡顿(其余)，"
+                "门槛按分辨率（480P=600/720P=1200/1080P=2500 kbps）",
         "results": all_pb,
     }
     with open(OUT_PB, "w", encoding="utf-8", newline="\n") as f:
@@ -386,9 +445,10 @@ def main():
         f.write("\n")
 
     print()
-    print("[完成] 本轮 %d 个，可播 %d，流畅 %d；用时 %.0fs"
-          % (len(results), pb_payload["playable"], pb_payload["smooth"],
-             pb_payload["elapsed_sec"]))
+    print("[完成] 本轮 %d 个，可播 %d；用时 %.0fs"
+          % (len(results), pb_payload["playable"], pb_payload["elapsed_sec"]))
+    print("  判定：流畅 %d，可播 %d，卡顿 %d"
+          % (pb_payload["smooth"], pb_payload["watchable"], pb_payload["stalled"]))
     print("  播放累计 %d 条（能播 %d）"
           % (len(all_pb), sum(1 for r in all_pb if r.get("ok"))))
     print("  分辨率累计 %d 条（有分辨率 %d，竖屏 %d）"
