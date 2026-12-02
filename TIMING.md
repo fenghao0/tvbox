@@ -3,35 +3,37 @@
 > 本文件由 `scripts/run_track.py` 每轮自动更新，记录各环节执行时间。
 > 明细数据在 `config/stage-timing.json`（保留最近 200 轮）。
 
-## 最近一轮（2026-12-02 08:57:12）
+## 最近一轮（2026-12-02 09:16:44）
 
 | 环节 | 耗时 | 状态 |
 |---|---|---|
-| refresh_sources | 23.1s | ✅ |
-| aggregate_sources | 4.7s | ✅ |
-| probe_sources | 41.8s | ✅ |
+| refresh_sources | 8.6s | ❌ |
+| aggregate_sources | 10.1s | ✅ |
+| probe_sources | 32.3s | ✅ |
 | dual_network | 0.1s | ✅ |
-| playback_probe | 68.3s | ❌ |
-| push_to_github | 30.2s | ✅ |
-| check_endpoints | 2.4s | ✅ |
-| **合计** | **170.6s** | |
+| observe_spiders | 9.8s | ✅ |
+| playback_probe | 85.8s | ❌ |
+| push_to_github | 58.2s | ✅ |
+| check_endpoints | 7.7s | ✅ |
+| **合计** | **212.6s** | |
 
 ## 近 7 轮 vs 近 30 轮
 
 | 环节 | 7轮中位 | 30轮中位 | 最小 | 最大 | 失败率 |
 |---|---|---|---|---|---|
-| aggregate_sources | 16.7s | 18.9s | 4.7s | 121.1s | 0% |
-| check_endpoints | 7.7s | 11.2s | 2.4s | 18.5s | 0% |
+| aggregate_sources | 11.5s | 17.5s | 4.7s | 121.1s | 0% |
+| check_endpoints | 6.2s | 10.8s | 2.4s | 18.5s | 0% |
 | detect_resolution | 116.9s | 116.9s | 59.5s | 127.6s | 0% |
 | dual_network | 0.1s | 0.1s | 0.1s | 0.1s | 0% |
-| playback_probe | 112.8s | 112.8s | 68.3s | 157.3s | 50% |
-| playback_sample | 179.2s | 179.2s | 40.7s | 339.1s | 0% |
-| probe_sources | 41.8s | 49.6s | 32.7s | 155.2s | 0% |
-| push_to_github | 66.8s | 71.0s | 30.2s | 189.1s | 0% |
-| refresh_sources | 51.6s | 62.8s | 23.1s | 175.5s | 80% |
-| **合计** | | **368.3s** | 151.0s | 649.8s | |
+| observe_spiders | 9.8s | 9.8s | 9.8s | 9.8s | 0% |
+| playback_probe | 85.8s | 85.8s | 68.3s | 157.3s | 67% |
+| playback_sample | 192.8s | 179.2s | 40.7s | 339.1s | 0% |
+| probe_sources | 41.5s | 48.9s | 32.3s | 155.2s | 0% |
+| push_to_github | 62.4s | 69.0s | 30.2s | 189.1s | 0% |
+| refresh_sources | 46.9s | 62.6s | 8.6s | 175.5s | 82% |
+| **合计** | | **326.1s** | 151.0s | 649.8s | |
 
-## 最近 11 轮总时长
+## 最近 12 轮总时长
 
 | 时间 | 总耗时 | 可用源 |
 |---|---|---|
@@ -46,6 +48,7 @@
 | 12-02 01:48 | 432s | 180/242 |
 | 12-02 08:41 | 370s | 180/242 |
 | 12-02 08:57 | 171s | 190/251 |
+| 12-02 09:16 | 213s | 189/251 |
 
 ---
 
