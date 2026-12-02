@@ -143,7 +143,86 @@ def fetch_offshore_playback():
     return True
 
 
+def trigger_offshore_workflow():
+    """主动触发境外检测 workflow（cron 失效时的自愈）。
+
+    背景：GitHub 的 cron 有两个不可控因素 ——
+      1. 整点前后可能延迟 15~60 分钟（高峰期更久）
+      2. **workflow 文件被修改后，新的 cron 从下一个周期才生效**
+    所以不能只依赖定时。本机发现境外数据过旧时主动触发一次，
+    等它跑完再重算对照。
+
+    需要 token 具备 actions:write 权限；没有就跳过（不影响主流程）。
+    """
+    import json
+    import urllib.error
+    import urllib.request
+
+    token_file = os.path.join(os.path.dirname(ROOT), ".secrets", "github-token.txt")
+    if not os.path.exists(token_file):
+        print("[自愈] 没有 token 文件，跳过触发")
+        return False
+    token = open(token_file, encoding="utf-8-sig").read().strip()
+    repo = os.environ.get("TARGET_REPO", "fenghao0/tvbox")
+    url = "https://api.github.com/repos/%s/actions/workflows/dual-network.yml/dispatches" % repo
+    body = json.dumps({"ref": "main"}).encode()
+    h = {"Authorization": "token " + token, "User-Agent": "dsh",
+         "Accept": "application/vnd.github+json", "Content-Type": "application/json"}
+    try:
+        req = urllib.request.Request(url, data=body, headers=h, method="POST")
+        with urllib.request.urlopen(req, timeout=30) as r:
+            print("[自愈] 已触发境外检测 workflow（HTTP %s）" % r.status)
+            return True
+    except urllib.error.HTTPError as e:
+        print("[自愈] 触发失败 HTTP %s（token 可能缺 actions:write 权限）" % e.code)
+    except Exception as e:  # noqa: BLE001
+        print("[自愈] 触发失败：%s" % str(e)[:60])
+    return False
+
+
+def offshore_age_hours():
+    """境外数据距今多少小时。取不到返回 None。"""
+    import json
+    import urllib.request
+    repo = os.environ.get("TARGET_REPO", "fenghao0/tvbox")
+    url = ("https://raw.githubusercontent.com/%s/main/config/offshore-status.json" % repo)
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "dsh"})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            d = json.loads(r.read().decode("utf-8-sig"))
+        ts = d.get("at") or ""
+        if not ts:
+            return None
+        import calendar
+        import time as _t
+        t = calendar.timegm(_t.strptime(ts[:19], "%Y-%m-%dT%H:%M:%S"))
+        return (_t.time() - t) / 3600.0
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def do_dual_refresh():
+    # P0/P1：境外数据过旧时先自愈触发，再等它跑完
+    max_age = float(os.environ.get("OFFSHORE_MAX_AGE_H", "8"))
+    age = offshore_age_hours()
+    if age is not None:
+        print("[境外数据] 距今 %.1f 小时（阈值 %.0f）" % (age, max_age))
+        if age > max_age:
+            print("[自愈] 数据过旧，触发一次境外检测")
+            trigger_offshore_workflow()
+            # 等待其完成（workflow 通常 8~12 分钟）
+            wait_min = float(os.environ.get("OFFSHORE_WAIT_MIN", "15"))
+            print("[自愈] 等待最多 %.0f 分钟…" % wait_min)
+            deadline = time.time() + wait_min * 60
+            while time.time() < deadline:
+                time.sleep(60)
+                new_age = offshore_age_hours()
+                if new_age is not None and new_age < age - 0.2:
+                    print("[自愈] 境外数据已更新（%.1f 小时）" % new_age)
+                    break
+            else:
+                print("[自愈] 等待超时，仍用旧数据（%.1f 小时）" % age)
+
     print("[双网络补跑] 拉取最新境外播放数据")
     fetch_offshore_playback()
     print("[双网络补跑] 用最新的境外数据重算对照")
