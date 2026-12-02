@@ -1065,16 +1065,34 @@ def rank_sites(sites, activity=None):
         后排：成人源，同样活跃的在前
 
     「活跃」的衡量，优先级从高到低：
-      1. 本轮是否可用（可用的永远排在不可用前面）
-      2. 历史可用率 ok_rate（连续多轮稳定的更靠前）
-      3. 连续失败次数 fail_streak 少
-      4. 响应快（ms 小）
-      5. 内容多（items 多）
+      1. 播放判定（流畅 > 偶卡 > 卡顿 > 未知）—— 来自 play-rank.json
+      2. 本轮是否可用（可用的永远排在不可用前面）
+      3. 历史可用率 ok_rate（连续多轮稳定的更靠前）
+      4. 连续失败次数 fail_streak 少
+      5. 响应快（ms 小）
+      6. 内容多（items 多）
+
+    注意：kb_s（接口传输速率）不再作为排序键 ——
+    它测的是列表接口返回快慢，与视频能否流畅播放无关。
+
     activity: {normalized_api: entry}，来自 status.json，用于取历史指标。
     """
     activity = activity or {}
-    # 播放验证已停用（见 run_track.py 注释），排序只看验活 + 测速指标
-    playback = {}
+    # 播放判定（P1 排序优化）：本机 > 豆包 > 境外，由 build_play_rank.py 合并。
+    # 之前排序完全没用播放数据，只用接口传输速率 kb_s —— 那是错配指标
+    # （kb_s 测的是列表接口返回快慢，与视频能不能播无关）。
+    play_map = {}
+    play_path = os.path.join(OUT_DIR, "play-rank.json")
+    if os.path.exists(play_path):
+        try:
+            with open(play_path, encoding="utf-8-sig") as f:
+                for e in (json.load(f).get("sites") or []):
+                    play_map[e.get("api")] = e
+        except (OSError, ValueError):
+            play_map = {}
+
+    # 判定排序值：流畅0 可播1 偶卡2 卡顿3 未知4（未知排最后，优先用已验证能播的）
+    PLAY_RANK = {"流畅": 0, "可播": 1, "偶卡": 2, "卡顿": 3, "卡": 3, "不能播": 4}
 
     def key(site):
         api = normalize_api(site.get("api", ""))
@@ -1086,14 +1104,18 @@ def rank_sites(sites, activity=None):
         adult_rank = 1 if is_adult else 0
         ok = e.get("ok")
         ok_rank = 0 if ok else (1 if ok is False else 2)
+        # 播放判定优先级：已验证能播的排最前，未知排最后
+        pe = play_map.get(api)
+        play_rank = PLAY_RANK.get(pe.get("verdict"), 4) if pe else 4
         return (
             adult_rank,                                   # 普通源(0) 在成人源(1) 前
-            ok_rank,                                      # 可用优先
+            play_rank,                                    # ★ 播放判定：流畅 > 偶卡 > 未知
+            ok_rank,                                      # 本轮可用优先
             -(e.get("ok_rate") or 0),                     # 历史可用率高优先
             int(e.get("fail_streak") or 0),               # 连续失败少优先
-            -(e.get("kb_s") or 0),                        # 有效速率高优先
             int(e.get("ms") or 99999),                    # 响应快优先
             -(e.get("items") or 0),                       # 条目多优先
+            # kb_s 不再作为主排序键：它测的是接口传输速率，不是视频播放速度
             str(site.get("name") or ""),                  # 最后按名字稳定排序
         )
 
