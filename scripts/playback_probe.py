@@ -83,6 +83,52 @@ def all_m3u8(play, limit=3):
     return out
 
 
+def resolve_m3u8(m3u8, text, depth=0):
+    """递归解析 M3U8：master playlist 里的子 playlist 要再钻一层（P2）。
+
+    借鉴 yingsu 的 parseM3u8：很多源给出的是 master.m3u8，
+    里面列出各清晰度的子 playlist（.m3u8），真正的分片在子 playlist 里。
+    只解析一层会拿不到分片，误判成「无分片」。
+
+    返回 (真实地址, 该层文本, 分片列表)。最多钻 2 层，避免无限递归。
+    """
+    if depth >= 2:
+        return m3u8, text, []
+    lines = [l.strip() for l in text.splitlines() if l.strip()]
+    has_stream_inf = any(l.startswith("#EXT-X-STREAM-INF") for l in lines)
+    if not has_stream_inf:
+        return m3u8, text, []
+    # 找出 master 里的子 playlist 地址（STREAM-INF 后第一个非注释行）
+    children = []
+    for i, l in enumerate(lines):
+        if not l.startswith("#EXT-X-STREAM-INF"):
+            continue
+        for nxt in lines[i + 1:]:
+            if nxt.startswith("#"):
+                continue
+            if nxt.lower().endswith(".m3u8") or ".m3u8" in nxt.lower():
+                children.append(nxt)
+            break
+    if not children:
+        return m3u8, text, []
+    # 取第一个子 playlist 继续钻
+    child = children[0]
+    if not child.startswith("http"):
+        child = urllib.parse.urljoin(m3u8, child)
+    try:
+        body, _ = get(child, cap=64 * 1024)
+    except Exception:  # noqa: BLE001
+        return m3u8, text, []
+    child_text = body.decode("utf-8", "replace")
+    return resolve_m3u8(child, child_text, depth + 1)
+
+
+def segs_of(text):
+    """从 m3u8 文本取分片地址（非注释行）。"""
+    return [l.strip() for l in text.splitlines()
+            if l.strip() and not l.startswith("#")]
+
+
 def parse_m3u8_resolutions(text):
     """从 m3u8 文本解析各清晰度的分辨率与带宽。"""
     out = []
@@ -297,7 +343,13 @@ def _probe_one_play(api, sample):
             rec["resolution"] = "%dx%d" % (best["w"], best["h"])
             rec["declared_kbps"] = max(r["bandwidth"] for r in res) // 1000
 
-        segs = [l.strip() for l in text.splitlines() if l.strip() and not l.startswith("#")]
+        # P2：master playlist 要再钻一层才能拿到真正的分片
+        real_url, real_text, real_segs = resolve_m3u8(m3u8, text)
+        if real_segs:
+            m3u8 = real_url
+            text = real_text
+            rec["m3u8"] = real_url
+        segs = segs_of(text)
         rec["segments"] = len(segs)
         if not segs:
             rec["stage"] = "segment"
