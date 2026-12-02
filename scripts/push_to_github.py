@@ -86,6 +86,7 @@ FILES = [
     # 周度全量细测（每周日跑）
     "scripts/weekly_probe.py",
     "scripts/observe_spiders.py",
+    "scripts/build_play_rank.py",
     "scripts/compare_doubao.py",
     # 已合并进 playback_probe.py，保留作历史参考
     "scripts/playback_sample.py",
@@ -109,6 +110,7 @@ FILES = [
     "config/resolution-map.json",
     "config/resolution-slim.json",
     "config/spider-observe.json",
+    "config/play-rank.json",
     "config/dual-network-slim.json",
 ]
 # 只在本地保留、不推送的：data/seed.json、data/history/*（体积与隐私考虑）
