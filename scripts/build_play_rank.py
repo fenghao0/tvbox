@@ -33,7 +33,9 @@ STATUS = os.path.join(ROOT, "config", "status.json")
 OUT = os.path.join(ROOT, "config", "play-rank.json")
 
 # 判定排序值：越小越靠前
-RANK = {"流畅": 0, "可播": 1, "偶卡": 2, "流畅+偶卡": 2, "卡顿": 3, "卡": 3, "不能播": 4}
+# 「境外通」= 仅境外能取到分片，只作参考，排序上与「未知」同级（均为 4）
+RANK = {"流畅": 0, "可播": 1, "偶卡": 2, "流畅+偶卡": 2, "卡顿": 3, "卡": 3,
+        "不能播": 4, "境外通": 4}
 
 
 def norm_name(s):
@@ -71,6 +73,11 @@ def main():
     stats = {}
 
     # 优先级 3（先写，后被覆盖）：境外播放数据
+    # 2026-12-03 口径修正：境外数据【只作参考，不参与实质判断】。
+    # 原来境外 ok 的源记为「可播」(rank=1)，会参与排序并让源进普通档，
+    # 导致「国内打不开、只有美国机房能取到分片」的源被抬进推荐档。
+    # 现在改记「境外通」(rank=4，与未知同级)，并保留 offshore 字段供对照展示。
+    offshore_only = {}
     off = load_json(PB_OFFSHORE)
     if off:
         n = 0
@@ -78,10 +85,11 @@ def main():
             if not e.get("ok"):
                 continue
             api = normalize_api(e.get("api", ""))
-            # 境外只有「通/不通」，没有流畅度细分，记为可播
-            merged[api] = {"verdict": "可播", "source": "境外", "kbps": 0, "rank": RANK["可播"]}
+            offshore_only[api] = {"verdict": "境外通", "source": "境外",
+                                  "kbps": 0, "offshore_only": True,
+                                  "rank": RANK["境外通"]}
             n += 1
-        stats["境外"] = n
+        stats["境外(仅参考)"] = n
 
     # 优先级 2：豆包数据（按 name 匹配）
     if os.path.exists(DB_PLAY):
@@ -128,7 +136,9 @@ def main():
         "at": __import__("time").strftime("%Y-%m-%d %H:%M:%S"),
         "total": len(merged),
         "by_source": stats,
-        "note": "播放判定合并：本机 > 豆包 > 境外。rank 越小越靠前。",
+        "note": "播放判定合并：本机 > 豆包 > 境外(仅参考)。"
+                "「境外通」只表示境外能取到分片，不参与排序与分档；rank 越小越靠前。",
+        "offshore_only": sorted(offshore_only),
         "sites": [
             {"api": api, **v} for api, v in
             sorted(merged.items(), key=lambda kv: (kv[1]["rank"], kv[0]))
@@ -143,6 +153,7 @@ def main():
     print("[播放判定合并] %d 个源" % len(merged))
     print("  来源:", stats)
     print("  判定:", dict(c))
+    print("  境外仅参考（不进 sorted_sites 排序依据）: %d 个" % len(offshore_only))
     print("[输出] %s" % OUT)
     return 0
 
