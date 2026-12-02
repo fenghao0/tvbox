@@ -99,6 +99,8 @@ FILES = [
     "tools/misa_log_parse.py",
     "tools/README.md",
     "README.md",
+    "经验记录.md",
+    "资料归档.md",
     "BACKUP-NOTE.md",
     "TIMING.md",
     "config/stage-timing.json",
