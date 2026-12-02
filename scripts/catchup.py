@@ -114,33 +114,41 @@ def do_catchup(check_only=False):
     return code
 
 
-def fetch_offshore_playback():
-    """下载境外播放检测结果（Actions 产出，在仓库里）。
+def fetch_offshore_data():
+    """下载境外检测结果（Actions 产出，在仓库里）。
 
-    本机要做「本机 vs 境外」的播放层对照，就必须有境外那份数据。
-    Actions 02:30 跑完会提交 config/offshore-playback.json，本机 03:00 拉一次。
+    本机要做「本机 vs 境外」的双层对照，必须同时有：
+      · offshore-status.json    接口层
+      · offshore-playback.json  播放层
+    Actions 02:30 跑完会提交这两个文件，本机 03:00 拉一次。
+
+    只下载播放数据会让 dual_network.py 读到本机旧的接口数据，
+    表现为「播放数据是新的，时效告警却说过期」——必须两个一起更新。
     """
     import json
     import urllib.request
     repo = os.environ.get("TARGET_REPO", "fenghao0/tvbox")
-    url = ("https://raw.githubusercontent.com/%s/main/config/offshore-playback.json"
-           % repo)
-    dest = os.path.join(ROOT, "config", "offshore-playback.json")
-    try:
-        req = urllib.request.Request(url, headers={"User-Agent": "dsh"})
-        with urllib.request.urlopen(req, timeout=30) as r:
-            body = r.read()
-        d = json.loads(body.decode("utf-8-sig"))
-    except Exception as e:  # noqa: BLE001
-        print("[下载] 境外播放数据失败：%s" % str(e)[:60])
-        return False
-    os.makedirs(os.path.dirname(dest), exist_ok=True)
-    with open(dest, "w", encoding="utf-8", newline="\n") as f:
-        f.write(body.decode("utf-8-sig"))
-        f.write("\n")
-    print("[下载] 境外播放数据 %d 条（境外 %s 时）"
-          % (d.get("total", 0), d.get("at", "?")))
-    return True
+    results = {}
+    for name in ("offshore-status.json", "offshore-playback.json"):
+        url = ("https://raw.githubusercontent.com/%s/main/config/%s" % (repo, name))
+        dest = os.path.join(ROOT, "config", name)
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "dsh"})
+            with urllib.request.urlopen(req, timeout=30) as r:
+                body = r.read()
+            d = json.loads(body.decode("utf-8-sig"))
+        except Exception as e:  # noqa: BLE001
+            print("[下载] %s 失败：%s" % (name, str(e)[:60]))
+            results[name] = False
+            continue
+        os.makedirs(os.path.dirname(dest), exist_ok=True)
+        with open(dest, "w", encoding="utf-8", newline="\n") as f:
+            f.write(body.decode("utf-8-sig"))
+            f.write("\n")
+        print("[下载] %s %d 条（境外 %s 时）"
+              % (name, d.get("total", 0), d.get("at", "?")))
+        results[name] = True
+    return all(results.values())
 
 
 def trigger_offshore_workflow():
@@ -223,8 +231,8 @@ def do_dual_refresh():
             else:
                 print("[自愈] 等待超时，仍用旧数据（%.1f 小时）" % age)
 
-    print("[双网络补跑] 拉取最新境外播放数据")
-    fetch_offshore_playback()
+    print("[双网络补跑] 拉取最新境外数据（接口层 + 播放层）")
+    fetch_offshore_data()
     print("[双网络补跑] 用最新的境外数据重算对照")
     code = run_script(DUAL)
     if code == 0:
