@@ -109,6 +109,7 @@ FILES = [
     "README.md",
     "经验记录.md",
     "资料归档.md",
+    "HANDOFF.md",
     "BACKUP-NOTE.md",
     "TIMING.md",
     "config/playback-sample.json",
