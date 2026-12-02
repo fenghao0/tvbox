@@ -18,11 +18,11 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-ROOT = r"E:\AI数据\DeepSeekHarnessWorkspace\tvbox-jk"
+ROOT = r"E:\AI数据\DeepSeekHarnessWorkspace\tvbox"
 STATUS = os.path.join(ROOT, "config", "status.json")
 SET_FILE = os.path.join(ROOT, "config", "compareset.json")
 RESULT = os.path.join(ROOT, "config", "compare-result.json")
-UA = {"User-Agent": "Mozilla/5.0 (compatible; tvbox-jk-cmp/1.0)", "Connection": "close"}
+UA = {"User-Agent": "Mozilla/5.0 (compatible; tvbox-cmp/1.0)", "Connection": "close"}
 TIMEOUT = 15
 N = 20
 
