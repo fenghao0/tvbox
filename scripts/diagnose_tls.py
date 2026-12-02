@@ -22,7 +22,7 @@ import time
 import urllib.parse
 from datetime import datetime, timedelta, timezone
 
-ROOT = r"E:\AI数据\DeepSeekHarnessWorkspace\tvbox-jk"
+ROOT = r"E:\AI数据\DeepSeekHarnessWorkspace\tvbox"
 STATUS = os.path.join(ROOT, "config", "status.json")
 OUT = os.path.join(ROOT, "config", "tls-diagnosis.json")
 TIMEOUT = 12
