@@ -13,9 +13,9 @@ import time
 import urllib.parse
 import urllib.request
 
-ROOT = r"E:\AI数据\DeepSeekHarnessWorkspace\tvbox-jk"
+ROOT = r"E:\AI数据\DeepSeekHarnessWorkspace\tvbox"
 STATUS = os.path.join(ROOT, "config", "status.json")
-UA = {"User-Agent": "Mozilla/5.0 (compatible; tvbox-jk/1.0)", "Connection": "close"}
+UA = {"User-Agent": "Mozilla/5.0 (compatible; tvbox/1.0)", "Connection": "close"}
 TIMEOUT = 20
 SAMPLES = 5
 
