@@ -1,9 +1,9 @@
 {
- "at": "2026-12-02 08:40:11",
- "total": 48,
- "with_resolution": 27,
- "vertical": 2,
- "vertical_ratio": 0.07,
+ "at": "2026-12-02 10:17:26",
+ "total": 58,
+ "with_resolution": 35,
+ "vertical": 6,
+ "vertical_ratio": 0.17,
  "note": "分辨率取自 m3u8 的 RESOLUTION 标签；bandwidth 为源自报，可能虚标",
  "entries": [
   {
@@ -170,19 +170,12 @@
   {
    "api": "http://cj.rycjapi.com/api.php/provide/vod",
    "name": "[595ms|直播] 🌼如意┃影视🌼 「tvyuan」 [2.6s]",
-   "resolutions": [
-    {
-     "w": 1080,
-     "h": 608,
-     "bandwidth": 800000
-    }
-   ],
+   "resolutions": [],
    "orientation": "横屏",
    "max_bandwidth": 800000,
-   "m3u8": "https://svip.ryiplay18.com/20260812/9341_467a6157/index.m3u8",
+   "declared_kbps": 800,
    "max_w": 1080,
-   "max_h": 608,
-   "declared_kbps": 800
+   "max_h": 608
   },
   {
    "api": "https://cj.rycjapi.com/api.php/provide/vod/",
@@ -534,6 +527,102 @@
    "declared_kbps": 1000,
    "max_w": 720,
    "max_h": 1280
+  },
+  {
+   "api": "https://ikunzyapi.com/api.php/provide/vod/from/ikm3u8/at/json",
+   "name": "❤ikun资源",
+   "resolutions": [],
+   "orientation": "横屏",
+   "max_bandwidth": 3346000,
+   "declared_kbps": 3346,
+   "max_w": 1920,
+   "max_h": 1080
+  },
+  {
+   "api": "https://jipinvip1.com/api.php/provide/vod",
+   "name": "新极品",
+   "resolutions": [],
+   "orientation": "竖屏",
+   "max_bandwidth": 2695000,
+   "declared_kbps": 2695,
+   "max_w": 720,
+   "max_h": 1280
+  },
+  {
+   "api": "https://lbapi9.com/api.php/provide/vod/?ac=list",
+   "name": "💕乐播(直连)",
+   "resolutions": [],
+   "orientation": "竖屏",
+   "max_bandwidth": 1500000,
+   "declared_kbps": 1500,
+   "max_w": 720,
+   "max_h": 1280
+  },
+  {
+   "api": "https://api.heiapi.cc/api.php/provide/vod/",
+   "name": "嘿嘿 | 采集",
+   "resolutions": [],
+   "orientation": "横屏",
+   "max_bandwidth": 2000000,
+   "declared_kbps": 2000,
+   "max_w": 1280,
+   "max_h": 960
+  },
+  {
+   "api": "https://api.apibdzy.com/api.php/provide/vod/ac/detail",
+   "name": "★百度资源",
+   "resolutions": [],
+   "orientation": "",
+   "max_bandwidth": 0,
+   "declared_kbps": 0
+  },
+  {
+   "api": "https://ffzy.tv/api.php/provide/vod/",
+   "name": "非凡2",
+   "resolutions": [],
+   "orientation": "横屏",
+   "max_bandwidth": 800000,
+   "declared_kbps": 800,
+   "max_w": 1280,
+   "max_h": 720
+  },
+  {
+   "api": "https://www.mdzyapi.com/api.php/provide/vod/?ac=list",
+   "name": "魔都资源",
+   "resolutions": [],
+   "orientation": "横屏",
+   "max_bandwidth": 1145000,
+   "declared_kbps": 1145,
+   "max_w": 1920,
+   "max_h": 960
+  },
+  {
+   "api": "https://360zy.com/api.php/provide/vod/from/360zy/ac/detail",
+   "name": "★360m3u8",
+   "resolutions": [],
+   "orientation": "竖屏",
+   "max_bandwidth": 1792000,
+   "declared_kbps": 1792,
+   "max_w": 1080,
+   "max_h": 1920
+  },
+  {
+   "api": "https://www.hongniuzy2.com/api.php/provide/vod/",
+   "name": "红牛资源·hongniuzy2┃采集",
+   "resolutions": [],
+   "orientation": "",
+   "max_bandwidth": 0,
+   "declared_kbps": 0
+  },
+  {
+   "api": "https://hsckzy.xyz/api.php/provide/vod",
+   "name": "黄色仓库",
+   "resolutions": [],
+   "orientation": "竖屏",
+   "max_bandwidth": 2000000,
+   "declared_kbps": 2000,
+   "max_w": 1280,
+   "max_h": 2276
   }
  ]
 }
