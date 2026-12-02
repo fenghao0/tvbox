@@ -19,13 +19,15 @@
 | 时间 | 动作 | 位置 |
 |---|---|---|
 | **每天 01:00** | 主任务：拉取上游 → 聚合 → 轮换验活 → 播放抽样 → 双网络对照 → 推送产物 | 探测机 |
-| 01:00–01:06 | 产物推送到本仓库 | GitHub |
-| **每天 02:30** | 双网络对照：从美国机房探测一遍 | GitHub Actions |
-| **每天 03:00** | 双网络对照补跑：用最新境外数据重算，把滞后压到 1 小时内 | 探测机 |
+| 01:00–01:05 | 产物推送到本仓库 | GitHub |
+| **每天 02:30** | 境外检测：从美国机房探测接口层 + 播放层 | GitHub Actions |
+| **每天 03:00** | 双网络对照补跑：下载境外数据 + 重算双层对照（过期时自愈触发） | 探测机 |
 | **每天 04:00** | 补偿检查：机器休眠错过主任务时补跑 | 探测机 |
+| **每周日 06:00** | 周度全量细测：3 条线路 + 六档分档 | 探测机 |
 | 随时 | 远程拉取接口地址使用 | 用户 |
 
-**GitHub Actions 只有一个 workflow 在跑，且只写 `config/offshore-status.json`**，不碰其它产物，不会与探测机抢写文件。
+**GitHub Actions 只有一个 workflow 在跑，且只写 `config/offshore-status.json` 和
+`config/offshore-playback.json`**，不碰其它产物，不会与探测机抢写文件。
 
 ---
 
@@ -41,10 +43,10 @@
 │     · 同仓库里若有更新的同类文件，自动补入                  │
 │                                                            │
 │  ② 聚合外部源    aggregate_sources.py                      │
-│     · 并发下载 47 个来源文件（8 线程）                     │
+│     · 并发下载 51 个来源文件（8 线程）                     │
 │     · 只取 type=1 的直连 CMS 源                            │
 │     · 剔除本机/内网地址（对他人无效）                      │
-│     · 按域名+路径归一化去重 → 约 242 个源                  │
+│     · 按域名+路径归一化去重 → 约 252 个源                  │
 │                                                            │
 │  ③ 轮换验活      probe_sources.py                          │
 │     · 按域名聚类后均衡分成 A/B 两组                        │
@@ -52,32 +54,42 @@
 │     · 未测组沿用上一轮结论                                 │
 │     · 同域名串行 + 间隔；不同域名并发（上限 32）            │
 │     · 每源请求 ?ac=list，同时记录响应字节数与耗时          │
+│     · 首片读码率 kb_s 只作参考，不参与排序（测的是接口非视频）│
 │     · 失败按层级归类：DNS/TCP/TLS/HTTP/CONTENT             │
 │     · 连续失败 ≥3 轮且历史成功率 <30% 才剔除该源           │
+│     · 生成 play-rank.json：合并本机/豆包/境外播放判定        │
 │                                                            │
 │  ④ 分档输出                                                │
 │     · 普通源 → config/tvbox-ok-normal.json                 │
 │     · 其他档 → config/tvbox-ok-adult.json                  │
 │     · 合并档 → config/tvbox-ok.json                        │
+│     · 排序：普通源在前 → 播放判定（流畅>偶卡>卡顿>未知）     │
 │                                                            │
-│  ⑤ 播放抽样检测  playback_sample.py                        │
-│     · 每天抽 12 个源走完整链路：详情→m3u8→首片            │
-│     · 内容过魔数校验（m3u8/ts/mp4/flv），不看 HTTP 200     │
-│     · 对通过的源连续拉流 8 秒，丢前 3 秒预热               │
-│     · 卡顿判定按分辨率门槛（480P=600/720P=1200/1080P=2500） │
-│     · 结果单独写 config/playback-sample.json               │
+│  ⑤ 播放抽样 + 分辨率检测  playback_probe.py                 │
+│     · 每天按价值抽 12 个源：待确认/未覆盖/已能播             │
+│     · 三关探测并发 5（详情→m3u8→首片），内容过魔数校验      │
+│     · 对通过三关的源串行拉流 8 秒（并发会抢带宽导致读数失真）│
+│     · 丢前 3 秒预热；判定四档（流畅/偶卡/卡顿/未知）         │
+│     · 门槛按分辨率短边（1000+→2500/700+→1200/400+→600/其他800）│
+│     · 同时读 m3u8 的 RESOLUTION 标签，写 resolution-map.json│
 │                                                            │
-│  ⑥ 双网络对照    dual_network.py                           │
-│     · 合并境外出口的探测结果                               │
-│     · 区分「两边都通 / 仅本地通 / 仅境外通 / 都不通」      │
+│  ⑥ spider 观测  observe_spiders.py                         │
+│     · 只读 MisaTV 日志（零请求），观测 type=3 源状态         │
 │                                                            │
-│  ⑦ 推送产物      push_to_github.py                         │
+│  ⑦ 双网络对照    dual_network.py                           │
+│     · 合并境外出口的接口层 + 播放层结果                     │
+│     · 双层四类对照；境外数据超 8 小时会告警                 │
+│                                                            │
+│  ⑧ 推送产物      push_to_github.py                         │
 │     · 一次 Trees API 拿全目录树，只推内容有变化的文件       │
 │     · 可用数比上轮跌超 30% 时跳过推送（保护）               │
 │                                                            │
-│  ⑧ 接口一致性    check_endpoints.py                        │
+│  ⑨ 接口一致性    check_endpoints.py                        │
 │     · 检查 raw 与各 CDN 节点返回的站点数是否与本地一致     │
 │     · 不一致时写入告警（CDN 缓存滞后）                     │
+│                                                            │
+│  ⑩ 耗时统计      stage_timing.py                           │
+│     · 记录每个环节耗时，写 TIMING.md                       │
 │                                                            │
 │  ⑨ 耗时统计      stage_timing.py                          │
 │     · 记录每个环节耗时，写 config/stage-timing.json        │
@@ -187,19 +199,27 @@ https://raw.githubusercontent.com/fenghao0/tvbox/main/config/tvbox-all.json
 
 ## 七、上游来源
 
-来源清单在 [`manifests/sources.json`](manifests/sources.json)，当前 22 个配置文件，覆盖 5 个活跃仓库：
+来源清单在 [`manifests/sources.json`](manifests/sources.json)，当前 51 个配置文件，覆盖 15 个有贡献的仓库（共 31 个仓库记录，其余为待观察）：
 
 | 仓库 | 配置文件 | 贡献源数 |
 |---|---|---|
-| fenghao0/tvbox | 2 | 93 |
+| zknjjjx/tvbox | 2 | 68 |
 | cluntop/tvbox | 3 | 34 |
+| huye0128/tvbox-subscription | 1 | 33 |
 | Lightconer/tvbox-ysc-config | 7 | 26 |
+| islikai/tvbox-aggregator | 1 | 19 |
 | qist/tvbox | 5 | 17 |
+| jiahua151526-maker/tvbox | 3 | 13 |
+| looomix/TVbox-Configs | 1 | 12 |
 | niubihu1/tvbox | 3 | 12 |
+| TAO-2026-beep/iptv-hub | 1 | 8 |
+| Inliang/tvbox | 1 | 4 |
+| 其余 4 个仓库 | 各 1 | 共 6 |
 
-更早加入的若干仓库因文件长期未更新，已被自动剔除（记录在 `manifests/sources.json` 的 `retired` 字段）。
+更早加入的仓库因文件长期未更新或连续拉取失败，已被自动剔除（记录在 `manifests/sources.json` 的 `retired` 字段，当前 25 条）。
 
 **新增来源**：在 `sources` 数组追加 `{repo, branch, path}` 即可，下一轮自动生效。
+也可运行 `python scripts/discover_repos.py --apply` 自动发现活跃仓库（受配额限制）。
 
 ---
 
@@ -247,7 +267,7 @@ ROTATE=0 python scripts/probe_sources.py
 | 轮换模式有滞后 | 每源最坏 12 小时才被发现失效 |
 | 单网络视角 | 结果反映探测机的网络环境，换网络会不同 |
 | CDN 缓存延迟 | 镜像节点可能返回旧版本，以 raw 为准 |
-| 播放抽样只覆盖 12/242 | 每日轮换抽样，不是全量判定 |
+| 播放抽样只覆盖 12/252 | 每日轮换抽样，不是全量判定 |
 | 双网络对照滞后 1 小时 | 本机 03:00 补跑，用的是 Actions 当日 02:30 的数据 |
 
 ---
@@ -292,7 +312,8 @@ python scripts/stage_timing.py --render  # 重新生成 TIMING.md
 
 **时间均为北京时间（UTC+8）。**
 
-当前一轮约 4~5 分钟，主要耗时在推送（90 秒）、来源刷新（60 秒）、验活（50 秒）。
+当前一轮约 2~6 分钟，主要耗时在播放抽样（约 80~160 秒）、推送（约 60~90 秒）、验活（约 30~60 秒）。
+历史最低 170 秒，最高 645 秒（受任务并发影响）。详见 [`TIMING.md`](TIMING.md)。
 
 ---
 
