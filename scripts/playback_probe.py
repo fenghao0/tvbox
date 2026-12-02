@@ -49,7 +49,7 @@ WARMUP = float(os.environ.get("PB_WARMUP", "3"))
 
 # 分辨率门槛（kbps）：≤480P 600 / 720P 1200 / 1080P 2500
 THR_BY_RES = {"480": 600, "720": 1200, "1080": 2500}
-DEFAULT_THR = 1200
+DEFAULT_THR = 800   # 无分辨率时用默认门槛（对齐豆包严谨档的 else 800）
 
 
 def build(api, **kw):
@@ -110,18 +110,27 @@ def orientation_of(w, h):
 
 
 def threshold_for_resolution(resolution):
-    """按分辨率给出门槛 kbps。≤480P 600 / 720P 1200 / 1080P+ 2500。"""
+    """按分辨率短边给门槛 kbps（对齐豆包严谨档口径）。
+
+    关键：竖屏源 720x1280 的短边是 720，不是 1280。
+    用第二个数会把竖屏短视频按 1080P 门槛判，严重过严。
+    """
     if not resolution:
         return DEFAULT_THR
     try:
-        w, h = (int(x) for x in resolution.split("x"))
+        m = re.search(r"(\d+)x(\d+)", str(resolution))
+        if not m:
+            return DEFAULT_THR
+        h = min(int(m.group(1)), int(m.group(2)))   # 短边
     except (ValueError, AttributeError):
         return DEFAULT_THR
-    if h <= 480:
-        return THR_BY_RES["480"]
-    if h <= 720:
+    if h >= 1000:
+        return THR_BY_RES["1080"]
+    if h >= 700:
         return THR_BY_RES["720"]
-    return THR_BY_RES["1080"]
+    if h >= 400:
+        return THR_BY_RES["480"]
+    return DEFAULT_THR
 
 
 def sustained(m3u8, seconds, segs_hint=None):
@@ -363,11 +372,11 @@ def main():
             rec.update(sp)
             thr = threshold_for_resolution(rec.get("resolution"))
             rec["thr_kbps"] = thr
-            # P1：三档判定，区分「完全不行」和「勉强能看」
-            if sp["min_kbps"] >= thr and sp["stalls"] <= 1:
+            # 四档判定，对齐豆包严谨档（90 源复算 90/90 一致）
+            if sp["min_kbps"] >= thr and sp["stalls"] <= 3:
                 rec["verdict"] = "流畅"
-            elif sp["min_kbps"] >= thr * 0.6 and sp["stalls"] <= 3:
-                rec["verdict"] = "可播"
+            elif sp["min_kbps"] >= thr * 0.6 and sp["stalls"] <= 5:
+                rec["verdict"] = "偶卡"
             else:
                 rec["verdict"] = "卡顿"
         if i < len(playable):
@@ -400,13 +409,13 @@ def main():
         "playable": sum(1 for r in results if r["ok"]),
         "sustained_tested": len([r for r in results if "avg_kbps" in r]),
         "smooth": sum(1 for r in results if r.get("verdict") == "流畅"),
-        "watchable": sum(1 for r in results if r.get("verdict") in ("流畅", "可播")),
+        "occasional": sum(1 for r in results if r.get("verdict") == "偶卡"),
         "stalled": sum(1 for r in results if r.get("verdict") == "卡顿"),
         "elapsed_sec": round(time.monotonic() - t0, 1),
         "cumulative": len(all_pb),
         "note": "抽样检测：只验证三关全通与内容格式，不等于能解码播放；"
-                "判定三档：流畅(min≥门槛且卡顿≤1) / 可播(min≥门槛×0.6且卡顿≤3) / 卡顿(其余)，"
-                "门槛按分辨率（480P=600/720P=1200/1080P=2500 kbps）",
+                "判定四档对齐豆包严谨档：流畅(min≥门槛且卡顿≤3) / 偶卡(min≥门槛×0.6且卡顿≤5) / "
+                "卡顿(其余)，门槛按分辨率短边（≥1000=2500/≥700=1200/≥400=600/其他800）",
         "results": all_pb,
     }
     with open(OUT_PB, "w", encoding="utf-8", newline="\n") as f:
@@ -447,8 +456,8 @@ def main():
     print()
     print("[完成] 本轮 %d 个，可播 %d；用时 %.0fs"
           % (len(results), pb_payload["playable"], pb_payload["elapsed_sec"]))
-    print("  判定：流畅 %d，可播 %d，卡顿 %d"
-          % (pb_payload["smooth"], pb_payload["watchable"], pb_payload["stalled"]))
+    print("  判定：流畅 %d，偶卡 %d，卡顿 %d"
+          % (pb_payload["smooth"], pb_payload["occasional"], pb_payload["stalled"]))
     print("  播放累计 %d 条（能播 %d）"
           % (len(all_pb), sum(1 for r in all_pb if r.get("ok"))))
     print("  分辨率累计 %d 条（有分辨率 %d，竖屏 %d）"
