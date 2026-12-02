@@ -439,10 +439,32 @@ def main():
     # 名额分配：4 : 5 : 3（12 个时）—— 偏向「待确认」和「未覆盖」
     n1 = max(1, SAMPLE_N // 3)
     n2 = max(1, SAMPLE_N // 2)
-    picked = (need_check[:n1] + untested[:n2] + proven[:SAMPLE_N - n1 - n2])[:SAMPLE_N]
-    print("[抽样] %d 个：待确认 %d，未覆盖 %d，已能播 %d"
-          % (len(picked), len(need_check[:n1]), len(untested[:n2]),
-             len(picked) - n1 - n2))
+    # 2026-12-03 修复：A 方案（全量，SAMPLE_N≈池子大小）下，
+    # 原来的 picked = need_a + untested_b + proven_c 会重复选源 ——
+    # proven 里包含已被 need_check/untested 抽走的源，且各段切片长度
+    # 之和可能超过实际可用数量，导致同一个源被测两次、结果互相覆盖。
+    # 现在按 api 去重，并按池子实际规模动态分配名额。
+    picked, seen = [], set()
+
+    def take(bucket, limit):
+        for e in bucket:
+            if len(picked) >= SAMPLE_N or limit <= 0:
+                break
+            key = e["api"]
+            if key in seen:
+                continue
+            seen.add(key)
+            picked.append(e)
+            limit -= 1
+
+    take(need_check, n1)
+    take(untested, n2)
+    # 剩余名额：先补未覆盖，再补已能播（全量模式下会把池子吃满）
+    take(untested, SAMPLE_N)
+    take(need_check, SAMPLE_N)
+    take(proven, SAMPLE_N)
+    print("[抽样] %d 个（池子 %d）：待确认候选 %d，未覆盖候选 %d，已能播候选 %d"
+          % (len(picked), len(pool), len(need_check), len(untested), len(proven)))
 
     print("[抽样] %d / %d 个可用源（每源 %ds，间隔 %.0fs）"
           % (len(picked), len(pool), PLAY_SECONDS, GAP), flush=True)
