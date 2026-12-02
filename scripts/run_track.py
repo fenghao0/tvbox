@@ -244,6 +244,10 @@ def main():
 
     # 轮换：按当前轮次决定测 A 组还是 B 组
     group = current_rotation_group()
+    # 生成播放判定排名（供排序使用）：合并本机/豆包/境外播放数据。
+    # 必须在 probe_sources 之前跑，否则排序用的是上一轮的排名。
+    run("build_play_rank.py")
+
     if group:
         print("[轮换] 本轮 %s 组（%s）" % (group, "全量" if not group else "半量"),
               flush=True)
