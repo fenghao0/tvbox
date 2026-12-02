@@ -1,33 +1,33 @@
 {
- "generated_at": "2026-12-02 10:08:49",
+ "generated_at": "2026-12-02 11:08:45",
  "offshore_at": "2026-12-02T01:58:59Z",
  "offshore_total": 251,
  "offshore_ok": 183,
  "local_total": 252,
- "local_ok": 189,
+ "local_ok": 191,
  "tally": {
-  "both_ok": 174,
+  "both_ok": 176,
   "local_only": 7,
-  "offshore_only": 2,
+  "offshore_only": 0,
   "both_fail": 61,
   "local_unknown": 8
  },
- "offshore_age_hours": 0.2,
+ "offshore_age_hours": 2.0,
  "offshore_stale": false,
  "play_tally": {
-  "play_both": 14,
-  "play_local": 19,
-  "play_offshore": 0,
-  "play_none": 36,
-  "play_off_untested": 12,
-  "play_unknown": 171
+  "play_both": 17,
+  "play_local": 21,
+  "play_offshore": 1,
+  "play_none": 51,
+  "play_off_untested": 8,
+  "play_unknown": 154
  },
  "play_data": {
   "offshore_at": "2026-12-02T02:01:01Z",
   "offshore_total": 251,
   "offshore_ok": 27,
-  "local_sampled": 73,
-  "local_ok": 34,
+  "local_sampled": 97,
+  "local_ok": 39,
   "note": "本机播放为抽样（每轮十几个源），未抽到的记为 play_unknown，不计入 play_none"
  },
  "sites": [
@@ -63,8 +63,8 @@
    "offshore_ok": true,
    "offshore_status": "JSON",
    "verdict": "both_ok",
-   "play_verdict": "play_unknown",
-   "local_play": null,
+   "play_verdict": "play_none",
+   "local_play": false,
    "offshore_play": false
   },
   {
@@ -231,8 +231,8 @@
    "offshore_ok": true,
    "offshore_status": "JSON",
    "verdict": "both_ok",
-   "play_verdict": "play_unknown",
-   "local_play": null,
+   "play_verdict": "play_none",
+   "local_play": false,
    "offshore_play": false
   },
   {
@@ -327,8 +327,8 @@
    "offshore_ok": true,
    "offshore_status": "JSON",
    "verdict": "both_ok",
-   "play_verdict": "play_unknown",
-   "local_play": null,
+   "play_verdict": "play_none",
+   "local_play": false,
    "offshore_play": false
   },
   {
@@ -395,7 +395,7 @@
    "name": "成人27",
    "api": "https://api.apilyzy.com/api.php/provide/vod/",
    "local_ok": false,
-   "local_status": "TLS_CERT",
+   "local_status": "HTML",
    "offshore_ok": false,
    "offshore_status": "URLError",
    "verdict": "both_fail",
@@ -435,8 +435,8 @@
    "offshore_ok": true,
    "offshore_status": "JSON",
    "verdict": "both_ok",
-   "play_verdict": "play_unknown",
-   "local_play": null,
+   "play_verdict": "play_none",
+   "local_play": false,
    "offshore_play": false
   },
   {
@@ -483,8 +483,8 @@
    "offshore_ok": true,
    "offshore_status": "JSON",
    "verdict": "both_ok",
-   "play_verdict": "play_unknown",
-   "local_play": null,
+   "play_verdict": "play_none",
+   "local_play": false,
    "offshore_play": false
   },
   {
@@ -507,8 +507,8 @@
    "offshore_ok": true,
    "offshore_status": "JSON",
    "verdict": "both_ok",
-   "play_verdict": "play_off_untested",
-   "local_play": null,
+   "play_verdict": "play_both",
+   "local_play": true,
    "offshore_play": true
   },
   {
@@ -519,8 +519,8 @@
    "offshore_ok": true,
    "offshore_status": "JSON",
    "verdict": "both_ok",
-   "play_verdict": "play_off_untested",
-   "local_play": null,
+   "play_verdict": "play_both",
+   "local_play": true,
    "offshore_play": true
   },
   {
@@ -970,11 +970,11 @@
   {
    "name": "影视 • 尤酷[直连]",
    "api": "https://api.ukuapi.com/api.php/provide/vod/?ac=list",
-   "local_ok": false,
-   "local_status": "DEAD_DOMAIN",
+   "local_ok": true,
+   "local_status": "JSON",
    "offshore_ok": true,
    "offshore_status": "JSON",
-   "verdict": "offshore_only",
+   "verdict": "both_ok",
    "play_verdict": "play_none",
    "local_play": false,
    "offshore_play": false
@@ -1011,8 +1011,8 @@
    "offshore_ok": true,
    "offshore_status": "JSON",
    "verdict": "both_ok",
-   "play_verdict": "play_unknown",
-   "local_play": null,
+   "play_verdict": "play_none",
+   "local_play": false,
    "offshore_play": false
   },
   {
@@ -1167,8 +1167,8 @@
    "offshore_ok": true,
    "offshore_status": "JSON",
    "verdict": "both_ok",
-   "play_verdict": "play_unknown",
-   "local_play": null,
+   "play_verdict": "play_none",
+   "local_play": false,
    "offshore_play": false
   },
   {
@@ -1199,7 +1199,7 @@
    "name": "金马资源网┃采集",
    "api": "https://api.jmzy.com/api.php/provide/vod/",
    "local_ok": false,
-   "local_status": "DEAD_DOMAIN",
+   "local_status": "TIMEOUT",
    "offshore_ok": false,
    "offshore_status": "TIMEOUT",
    "verdict": "both_fail",
@@ -1312,7 +1312,7 @@
    "offshore_status": null,
    "verdict": "local_unknown",
    "play_verdict": "play_unknown",
-   "local_play": null,
+   "local_play": false,
    "offshore_play": null
   },
   {
@@ -1474,11 +1474,11 @@
   {
    "name": "U酷资源┃采集",
    "api": "https://api.ukuapi.com/api.php/provide/vod/",
-   "local_ok": false,
-   "local_status": "DEAD_DOMAIN",
+   "local_ok": true,
+   "local_status": "JSON",
    "offshore_ok": true,
    "offshore_status": "JSON",
-   "verdict": "offshore_only",
+   "verdict": "both_ok",
    "play_verdict": "play_unknown",
    "local_play": null,
    "offshore_play": false
@@ -1779,8 +1779,8 @@
    "offshore_ok": true,
    "offshore_status": "JSON",
    "verdict": "both_ok",
-   "play_verdict": "play_none",
-   "local_play": false,
+   "play_verdict": "play_local",
+   "local_play": true,
    "offshore_play": false
   },
   {
@@ -1863,8 +1863,8 @@
    "offshore_ok": true,
    "offshore_status": "JSON",
    "verdict": "both_ok",
-   "play_verdict": "play_unknown",
-   "local_play": null,
+   "play_verdict": "play_none",
+   "local_play": false,
    "offshore_play": false
   },
   {
@@ -1895,7 +1895,7 @@
    "name": "🧡┃初恋┃官源",
    "api": "https://video.adminqt.cn/api.php/provide/vod/",
    "local_ok": false,
-   "local_status": "HTML",
+   "local_status": "TLS_CERT",
    "offshore_ok": false,
    "offshore_status": "URLError",
    "verdict": "both_fail",
@@ -2031,8 +2031,8 @@
    "offshore_ok": true,
    "offshore_status": "JSON",
    "verdict": "both_ok",
-   "play_verdict": "play_unknown",
-   "local_play": null,
+   "play_verdict": "play_local",
+   "local_play": true,
    "offshore_play": false
   },
   {
@@ -2099,7 +2099,7 @@
    "name": "芒果 | 采集",
    "api": "https://mgzyz1.com/api.php/provide/vod/",
    "local_ok": false,
-   "local_status": "HTML",
+   "local_status": "DEAD_DOMAIN",
    "offshore_ok": false,
    "offshore_status": "HTML/XML",
    "verdict": "both_fail",
@@ -2127,8 +2127,8 @@
    "offshore_ok": true,
    "offshore_status": "JSON",
    "verdict": "both_ok",
-   "play_verdict": "play_unknown",
-   "local_play": null,
+   "play_verdict": "play_none",
+   "local_play": false,
    "offshore_play": false
   },
   {
@@ -2175,8 +2175,8 @@
    "offshore_ok": true,
    "offshore_status": "JSON",
    "verdict": "both_ok",
-   "play_verdict": "play_off_untested",
-   "local_play": null,
+   "play_verdict": "play_both",
+   "local_play": true,
    "offshore_play": true
   },
   {
@@ -2235,8 +2235,8 @@
    "offshore_ok": true,
    "offshore_status": "JSON",
    "verdict": "both_ok",
-   "play_verdict": "play_off_untested",
-   "local_play": null,
+   "play_verdict": "play_offshore",
+   "local_play": false,
    "offshore_play": true
   },
   {
@@ -2247,8 +2247,8 @@
    "offshore_ok": true,
    "offshore_status": "JSON",
    "verdict": "both_ok",
-   "play_verdict": "play_unknown",
-   "local_play": null,
+   "play_verdict": "play_none",
+   "local_play": false,
    "offshore_play": false
   },
   {
@@ -2380,7 +2380,7 @@
    "offshore_status": null,
    "verdict": "local_unknown",
    "play_verdict": "play_unknown",
-   "local_play": null,
+   "local_play": false,
    "offshore_play": null
   },
   {
@@ -2524,7 +2524,7 @@
    "offshore_status": null,
    "verdict": "local_unknown",
    "play_verdict": "play_unknown",
-   "local_play": null,
+   "local_play": false,
    "offshore_play": null
   },
   {
@@ -2583,8 +2583,8 @@
    "offshore_ok": true,
    "offshore_status": "JSON",
    "verdict": "both_ok",
-   "play_verdict": "play_unknown",
-   "local_play": null,
+   "play_verdict": "play_none",
+   "local_play": false,
    "offshore_play": false
   },
   {
@@ -2595,8 +2595,8 @@
    "offshore_ok": true,
    "offshore_status": "JSON",
    "verdict": "both_ok",
-   "play_verdict": "play_unknown",
-   "local_play": null,
+   "play_verdict": "play_none",
+   "local_play": false,
    "offshore_play": false
   },
   {
@@ -2799,8 +2799,8 @@
    "offshore_ok": true,
    "offshore_status": "JSON",
    "verdict": "both_ok",
-   "play_verdict": "play_unknown",
-   "local_play": null,
+   "play_verdict": "play_none",
+   "local_play": false,
    "offshore_play": false
   },
   {
@@ -2823,8 +2823,8 @@
    "offshore_ok": true,
    "offshore_status": "JSON",
    "verdict": "both_ok",
-   "play_verdict": "play_unknown",
-   "local_play": null,
+   "play_verdict": "play_none",
+   "local_play": false,
    "offshore_play": false
   },
   {
@@ -2991,8 +2991,8 @@
    "offshore_ok": false,
    "offshore_status": "ERROR",
    "verdict": "local_only",
-   "play_verdict": "play_unknown",
-   "local_play": null,
+   "play_verdict": "play_none",
+   "local_play": false,
    "offshore_play": false
   },
   {
@@ -3039,8 +3039,8 @@
    "offshore_ok": true,
    "offshore_status": "JSON",
    "verdict": "both_ok",
-   "play_verdict": "play_unknown",
-   "local_play": null,
+   "play_verdict": "play_none",
+   "local_play": false,
    "offshore_play": false
   },
   {
