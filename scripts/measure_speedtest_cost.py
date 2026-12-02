@@ -13,9 +13,9 @@ import sys
 import time
 import urllib.request
 
-ROOT = r"E:\AI数据\DeepSeekHarnessWorkspace\tvbox-jk"
+ROOT = r"E:\AI数据\DeepSeekHarnessWorkspace\tvbox"
 STATUS = os.path.join(ROOT, "config", "status.json")
-UA = {"User-Agent": "Mozilla/5.0 (compatible; tvbox-jk-speedtest/1.0)",
+UA = {"User-Agent": "Mozilla/5.0 (compatible; tvbox-speedtest/1.0)",
       "Connection": "close"}
 TIMEOUT = 15
 SAMPLE_BYTES = 1024 * 1024      # 最多读 1MB 就停，避免真下完整视频
