@@ -1,6 +1,6 @@
 {
- "at": "2026-12-02 10:17:26",
- "total": 58,
+ "at": "2026-12-02 10:31:17",
+ "total": 67,
  "with_resolution": 35,
  "vertical": 6,
  "vertical_ratio": 0.17,
@@ -623,6 +623,78 @@
    "declared_kbps": 2000,
    "max_w": 1280,
    "max_h": 2276
+  },
+  {
+   "api": "https://xsd.sdzyapi.com/api.php/provide/vod",
+   "name": "闪电 (xsd.sdzyapi.com 2)",
+   "resolutions": [],
+   "orientation": "",
+   "max_bandwidth": 0,
+   "declared_kbps": 0
+  },
+  {
+   "api": "https://www.jingpinx.com/api.php/provide/vod/",
+   "name": "精品 | 采集",
+   "resolutions": [],
+   "orientation": "",
+   "max_bandwidth": 0,
+   "declared_kbps": 0
+  },
+  {
+   "api": "http://sdzyapi.com/api.php/provide/vod/?ac=list",
+   "name": "闪电资源",
+   "resolutions": [],
+   "orientation": "",
+   "max_bandwidth": 0,
+   "declared_kbps": 0
+  },
+  {
+   "api": "https://cj.rycjapi.com/api.php/provide/vod/at/json/",
+   "name": "· 如意｜采集",
+   "resolutions": [],
+   "orientation": "",
+   "max_bandwidth": 0,
+   "declared_kbps": 0
+  },
+  {
+   "api": "http://so.yinpai.xyz/wanpan.php?type=quark|uc|baidu|tianyi|xunlei|123",
+   "name": "· 盘搜|集合",
+   "resolutions": [],
+   "orientation": "",
+   "max_bandwidth": 0,
+   "declared_kbps": 0
+  },
+  {
+   "api": "http://madouse.la/api.php/provide/vod/",
+   "name": "★魔法(直连)",
+   "resolutions": [],
+   "orientation": "",
+   "max_bandwidth": 0,
+   "declared_kbps": 0
+  },
+  {
+   "api": "https://api.wujinapi.cc/api.php/provide/vod",
+   "name": "wujinapi无尽",
+   "resolutions": [],
+   "orientation": "",
+   "max_bandwidth": 0,
+   "declared_kbps": 0
+  },
+  {
+   "api": "https://lovedan.net/api.php/provide/vod",
+   "name": "艾旦",
+   "resolutions": [],
+   "orientation": "",
+   "max_bandwidth": 0,
+   "declared_kbps": 0
+  },
+  {
+   "api": "https://jyzyapi.com/provide/vod",
+   "name": "金鹰",
+   "resolutions": [],
+   "orientation": "",
+   "max_bandwidth": 0,
+   "declared_kbps": 0
   }
  ]
 }
