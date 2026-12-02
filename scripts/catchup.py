@@ -29,7 +29,6 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 PY = sys.executable
-RUN_TRACK = os.path.join(HERE, "run_track.py")
 DUAL = os.path.join(HERE, "dual_network.py")
 SUMMARY = os.path.join(ROOT, "config", "latest-summary.json")
 STATE = os.path.join(ROOT, "config", "catchup-state.json")
@@ -105,10 +104,17 @@ def do_catchup(check_only=False):
         print("[补偿检查] 需要补跑（--check 模式不执行）")
         return 1
     print("[补偿检查] 超过阈值，补跑一轮完整跟踪")
-    code = run_script(RUN_TRACK)
+    # 2026-12-03 两段式：补跑走 stage_verify（检测）+ stage_publish（出版），
+    # 不再调用旧 run_track.py —— 旧流程不产出四档结构（三级/未确定），
+    # 补跑一次会把档位文件打回旧格式。
+    verify = os.path.join(HERE, "stage_verify.py")
+    publish = os.path.join(HERE, "stage_publish.py")
+    code = run_script(verify)
+    if code == 0:
+        code = run_script(publish)
     if code == 0:
         mark_success()
-        print("[补偿检查] 补跑成功")
+        print("[补偿检查] 补跑成功（段一 + 段二）")
     else:
         print("[补偿检查] 补跑失败（exit=%s），下轮再试" % code, file=sys.stderr)
     return code
