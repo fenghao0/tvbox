@@ -1273,7 +1273,10 @@ def rank_sites(sites, activity=None):
             play_map = {}
 
     # 判定排序值：流畅0 可播1 偶卡2 卡顿3 未知4（未知排最后，优先用已验证能播的）
-    PLAY_RANK = {"流畅": 0, "可播": 1, "偶卡": 2, "卡顿": 3, "卡": 3, "不能播": 4}
+    # 2026-12-03：境外数据只作参考，不再作为排序依据。
+    # 「境外通」与「未测过」同级(4)；「可播」= 只有境外数据，同样不享受前置优待。
+    PLAY_RANK = {"流畅": 0, "可播": 1, "偶卡": 2, "卡顿": 3, "卡": 3,
+                 "不能播": 4, "境外通": 4}
 
     def key(site):
         api = normalize_api(site.get("api", ""))
@@ -1546,7 +1549,64 @@ def save_links(status, results, previously_ok):
 
 # ---------------------------------------------------------------- 主流程
 
+def regroup_only():
+    """只按当前 play-rank.json 重新分档，不发任何网络请求。
+
+    场景（2026-12-03）：run_track 的 ⑦ playback_probe 测完播放后，
+    需要让「本轮刚测出的判定」立刻参与分档。重跑整个 probe_sources 会再发
+    几百次请求，所以提供这个纯本地入口：读 config/status.json 出档。
+
+    幂等：不写 status.json（那是验活阶段的产物），只覆盖
+    tvbox-ok.json / tvbox-ok-normal.json / tvbox-ok-degraded.json /
+    tvbox-ok-adult.json / LINKS.md，其中依赖播放判定的档位会随之变化。
+    """
+    if not os.path.exists(STATUS_OUT):
+        print("[重分档] 缺少 %s，跳过" % STATUS_OUT)
+        return 2
+    with open(STATUS_OUT, "r", encoding="utf-8-sig") as f:
+        status = json.load(f)
+
+    previous = load_previous_status()
+    all_sites_status = status.get("sites") or []
+    ok_sites = [e for e in all_sites_status
+                if e.get("effective") in ("available", "grace_kept")]
+    if not ok_sites:
+        print("[重分档] status 里没有可用源，跳过")
+        return 2
+
+    # 用 status 里已有的判定重造 results（save_links 需要），不重新探测
+    results = [ProbeResult(
+        {"name": e.get("name"), "api": e.get("api"), "group": e.get("group")},
+        e.get("status") or "UNKNOWN", int(e.get("ms") or 0), "",
+        e.get("layer") or "",
+        classes=int(e.get("classes") or 0),
+        items=int(e.get("items") or 0),
+        four_k=(e.get("four_k") if e.get("four_k") else None),
+    ) for e in all_sites_status]
+    previously_ok = {k for k, v in previous.items() if v.get("ok")}
+
+    items_by_api = {normalize_api(e["api"]): e for e in all_sites_status}
+    enriched = []
+    for s in ok_sites:
+        e = items_by_api.get(normalize_api(s.get("api", "")), {})
+        enriched.append(dict(s, ok=e.get("ok", False), items=e.get("items", 0)))
+    ok_deduped, dup_removed = dedupe_same_endpoint(enriched)
+    if dup_removed:
+        print("[重分档] 同域名同路径冗余 %d 个已合并" % dup_removed)
+
+    save_json(OK_OUT, build(ok_deduped, "CineNest 验活版", items_by_api))
+    adult_keys = {normalize_api(e["api"]) for e in all_sites_status if e.get("adult")}
+    tiers = write_tiers(ok_deduped, adult_keys, items_by_api)
+    save_links(status, results, previously_ok)
+    print("[重分档] 完成（无网络请求）：普通 %d / 降级 %d / 成人 %d"
+          % (tiers["normal"], tiers["degraded"], tiers["adult"]))
+    return 0
+
+
 def main():
+    if os.environ.get("PROBE_REGROUP_ONLY") in ("1", "true", "True"):
+        return regroup_only()
+
     os.makedirs(OUT_DIR, exist_ok=True)
     updated, total, sites, skipped_empty, skipped_dup, added = load_sites()
     previous = load_previous_status()
@@ -1687,73 +1747,9 @@ def main():
 
     save_json(OK_OUT, build(ok_deduped, "CineNest 验活版", items_by_api))
 
-    # 普通源 / 成人源分开出档
-    # 判定统一走 status 里已算好的 adult 字段，避免各处规则不一致
+    # 普通源 / 成人源分开出档（含播放判定分档，见 write_tiers）
     adult_keys = {normalize_api(e["api"]) for e in status["sites"] if e.get("adult")}
-
-    # 播放判定（P4）：普通档只保留「流畅」的源，卡顿的另出降级档。
-    # 依据：实测 26 个卡顿/卡的源混在配置里，用户点开才发现卡。
-    # 另一类源（adult）不做这个过滤，保持原样。
-    play_map = {}
-    play_path = os.path.join(OUT_DIR_ABS, "play-rank.json")
-    if os.path.exists(play_path):
-        try:
-            with open(play_path, encoding="utf-8-sig") as f:
-                for e in (json.load(f).get("sites") or []):
-                    play_map[e.get("api")] = e
-        except (OSError, ValueError):
-            play_map = {}
-
-    def is_smooth(site):
-        """播放判定是否可进普通档。
-
-        · 流畅   → 进（本机/豆包实测过得去）
-        · 可播   → 进（境外数据只测「能否取到分片」，不代表卡顿；
-                        且很多源只有境外数据，全排掉会误伤）
-        · 偶卡/卡顿/卡 → 降到降级档
-        · 无数据 → 进（没测过不能当差源）
-        """
-        e = play_map.get(site.get("api", ""))
-        if not e:
-            return True
-        return e.get("verdict") in ("流畅", "可播")
-
-    normal_sites = [s for s in ok_deduped
-                    if normalize_api(s.get("api", "")) not in adult_keys]
-    adult_sites = [s for s in ok_deduped
-                   if normalize_api(s.get("api", "")) in adult_keys]
-    # 普通档拆成「流畅」与「降级」
-    normal_smooth = [s for s in normal_sites if is_smooth(s)]
-    normal_degraded = [s for s in normal_sites if not is_smooth(s)]
-
-    # 在配置里给卡顿源打标记（另类源不做过滤，但也标出来）。
-    # 注意：不能加自定义字段（如 degraded），部分壳对未知字段做严格校验
-    # 会整份配置加载失败。改用 group 后缀标记，壳只当分组名显示。
-    # 必须在 build() 之前改，因为 build() 按 SHELL_SITE_FIELDS 白名单取值。
-    for s in adult_sites:
-        e = play_map.get(s.get("api", ""))
-        if e and e.get("verdict") not in ("流畅", None, ""):
-            base = s.get("group") or "采集源"
-            if "降级" not in base:
-                s["group"] = "%s·降级" % base
-
-    save_json(OK_NORMAL_OUT, build(normal_smooth, "CineNest 验活版·普通源", items_by_api))
-    save_json(OK_ADULT_OUT, build(adult_sites, "CineNest 验活版·成人源", items_by_api))
-    # 降级档单独输出：卡顿但接口可用的普通源，供需要更多源时使用
-    degraded_out = os.path.join(OUT_DIR, "tvbox-ok-degraded.json")
-    save_json(degraded_out, build(normal_degraded, "CineNest·降级源（播放卡顿）", items_by_api))
-
-    # 降级档里也标出来（同理，build 之前改）
-    for s in normal_degraded:
-        base = s.get("group") or "采集源"
-        if "降级" not in base:
-            s["group"] = "%s·降级" % base
-
-    print("[分档] 普通源 %d 个 -> %s"
-          % (len(normal_smooth), os.path.basename(OK_NORMAL_OUT)))
-    print("[分档] 降级源 %d 个（播放卡顿，已从普通档剔除）-> %s"
-          % (len(normal_degraded), os.path.basename(degraded_out)))
-    print("[分档] 成人源 %d 个 -> %s" % (len(adult_sites), os.path.basename(OK_ADULT_OUT)))
+    write_tiers(ok_deduped, adult_keys, items_by_api)
 
     save_json(STATUS_OUT, status)
     save_links(status, results, previously_ok)
@@ -1780,6 +1776,80 @@ def main():
     print("输出：%s / %s / %s / %s" % (ALL_OUT, OK_OUT, STATUS_OUT, LINKS_OUT))
     print("=" * 60)
     return 0
+
+
+def write_tiers(ok_deduped, adult_keys, items_by_api):
+    """按播放判定把可用源分成 普通/降级/成人 三档并写出。"""
+    # 播放判定（P4）：普通档只保留「流畅」的源，卡顿的另出降级档。
+    # 依据：实测 26 个卡顿/卡的源混在配置里，用户点开才发现卡。
+    # 另一类源（adult）不做这个过滤，保持原样。
+    play_map = {}
+    play_path = os.path.join(OUT_DIR_ABS, "play-rank.json")
+    if os.path.exists(play_path):
+        try:
+            with open(play_path, encoding="utf-8-sig") as f:
+                for e in (json.load(f).get("sites") or []):
+                    play_map[e.get("api")] = e
+        except (OSError, ValueError):
+            play_map = {}
+
+    def tier_of(site):
+        """普通档 / 降级档 的归属（2026-12-03 最终口径）。
+
+        · 流畅            → 普通档（只有实测流畅的源才进推荐档）
+        · 偶卡/卡顿/卡/不能播 → 降级档
+        · 境外通/可播     → 降级档（境外数据只作参考，不参与实质判断）
+        · 无数据          → 降级档（未测过不能进推荐档；测出流畅后自动升档）
+
+        注意：play_map 的键是 normalize_api 之后的（build_play_rank 写入时已规范化），
+        查表必须用 normalize_api，否则末尾带 ?ac=list 之类的源会匹配不上，
+        被当成「无数据」——这正是 2026-12-03 修复的分档漏洞。
+        """
+        e = play_map.get(normalize_api(site.get("api", "")))
+        return "normal" if (e and e.get("verdict") == "流畅") else "degraded"
+
+    normal_sites = [s for s in ok_deduped
+                    if normalize_api(s.get("api", "")) not in adult_keys]
+    adult_sites = [s for s in ok_deduped
+                   if normalize_api(s.get("api", "")) in adult_keys]
+    # 普通档只收实测「流畅」；未测过的也留在降级档，等测出流畅再升档
+    normal_smooth = [s for s in normal_sites if tier_of(s) == "normal"]
+    normal_degraded = [s for s in normal_sites if tier_of(s) == "degraded"]
+
+    # 在配置里给卡顿源打标记（另类源不做过滤，但也标出来）。
+    # 注意：不能加自定义字段（如 degraded），部分壳对未知字段做严格校验
+    # 会整份配置加载失败。改用 group 后缀标记，壳只当分组名显示。
+    # 必须在 build() 之前改，因为 build() 按 SHELL_SITE_FIELDS 白名单取值。
+    for s in adult_sites:
+        e = play_map.get(normalize_api(s.get("api", "")))
+        if e and e.get("verdict") not in ("流畅", None, ""):
+            base = s.get("group") or "采集源"
+            if "降级" not in base:
+                s["group"] = "%s·降级" % base
+
+    save_json(OK_NORMAL_OUT, build(normal_smooth, "CineNest 验活版·普通源", items_by_api))
+    save_json(OK_ADULT_OUT, build(adult_sites, "CineNest 验活版·成人源", items_by_api))
+    # 降级档单独输出：卡顿但接口可用的普通源，供需要更多源时使用
+    degraded_out = os.path.join(OUT_DIR, "tvbox-ok-degraded.json")
+    save_json(degraded_out, build(normal_degraded, "CineNest·降级源（播放卡顿）", items_by_api))
+
+    # 降级档里也标出来（同理，build 之前改）
+    for s in normal_degraded:
+        base = s.get("group") or "采集源"
+        if "降级" not in base:
+            s["group"] = "%s·降级" % base
+
+    print("[分档] 普通源 %d 个 -> %s"
+          % (len(normal_smooth), os.path.basename(OK_NORMAL_OUT)))
+    print("[分档] 降级源 %d 个（播放卡顿，已从普通档剔除）-> %s"
+          % (len(normal_degraded), os.path.basename(degraded_out)))
+    print("[分档] 成人源 %d 个 -> %s" % (len(adult_sites), os.path.basename(OK_ADULT_OUT)))
+    return {
+        "normal": len(normal_smooth),
+        "degraded": len(normal_degraded),
+        "adult": len(adult_sites),
+        "degraded_out": degraded_out,
+    }
 
 
 if __name__ == "__main__":
