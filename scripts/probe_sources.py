@@ -89,7 +89,8 @@ VALID_STATUSES = ("JSON", "XML")
 #   INVALID_XML  不是合法 XML
 #   EMPTY        应答为空
 # 这些不是「源站死了」，而是「当前取不到可用数据」——和 404/连接失败分开记。
-LIMITED_STATUSES = ("HTML", "INVALID_JSON", "INVALID_XML", "EMPTY")
+LIMITED_STATUSES = ("HTML", "INVALID_JSON", "INVALID_XML", "EMPTY",
+                    "NO_PLAYABLE", "LIMITED_NOTFOUND", "LIMITED_SERVER")
 
 
 # ---------------------------------------------------------------- 数据装载
@@ -111,15 +112,43 @@ def normalize_api(api):
     return api.rstrip("/")
 
 
-def make_probe_url(api):
-    """兼容已有查询参数，正确添加 ac=list。"""
+def make_probe_url(api, ac="list", extra=None):
+    """兼容已有查询参数，正确添加 ac 与额外参数。"""
     p = urllib.parse.urlsplit(api)
     query = urllib.parse.parse_qsl(p.query, keep_blank_values=True)
-    query = [(k, v) for k, v in query if k.lower() != "ac"]
-    query.append(("ac", "list"))
+    drop = {"ac"} | set(extra or {})
+    query = [(k, v) for k, v in query if k.lower() not in drop]
+    query.append(("ac", ac))
+    for k, v in (extra or {}).items():
+        query.append((k, v))
     return urllib.parse.urlunsplit((
         p.scheme, p.netloc, p.path, urllib.parse.urlencode(query), ""
     ))
+
+
+# 验活请求的多种形态（P0-1，借鉴 looomix/TVbox-Configs 的 variants）。
+# 不同 CMS 认的 ac 参数不一样：
+#   · ac=list       最常见的「分类+列表」接口
+#   · ac=videolist  老式苹果CMS，只认这个
+#   · ac=detail     按详情返回，部分源没有 list 接口但 detail 可用
+# 固定只发 ac=list 会把「活着但参数不同」的源误判成失效。
+# 顺序即优先级：先试最常见、最省流量的形态。
+PROBE_VARIANTS = (
+    ("list", None),
+    ("detail", {"pg": "1"}),
+    ("videolist", {"pg": "1"}),
+)
+
+
+def probe_urls(api):
+    """生成该源的候选验活地址（按优先级）。"""
+    out = []
+    for ac, extra in PROBE_VARIANTS:
+        try:
+            out.append(make_probe_url(api, ac=ac, extra=extra))
+        except ValueError:
+            continue
+    return out or [make_probe_url(api)]
 
 
 def load_upstream_repos():
@@ -317,6 +346,42 @@ class ProbeResult:
     @property
     def ok(self):
         return self.status in VALID_STATUSES
+
+
+def has_playable(body):
+    """条目里是否带播放链接（P1，借鉴 looomix 的 judgeItems）。
+
+    返回 (有条目的数量, 带 http 链接的数量)。
+
+    为什么需要：`?ac=list` 返回 20 条但条目里全是空标题、没有播放地址，
+    壳里点进去一样是空白。只看「有没有 list 字段」会把这种源算成可用。
+    """
+    named = playable = 0
+    stripped = body.lstrip("\ufeff \r\n\t")
+    if stripped.startswith("{") or stripped.startswith("["):
+        try:
+            obj = json.loads(stripped)
+        except (json.JSONDecodeError, ValueError):
+            return 0, 0
+        rows = obj.get("list") if isinstance(obj, dict) else obj
+        if not isinstance(rows, list):
+            return 0, 0
+        for it in rows:
+            if not isinstance(it, dict):
+                continue
+            if str(it.get("vod_name") or "").strip():
+                named += 1
+            blob = " ".join(str(it.get(k) or "") for k in
+                            ("vod_play_url", "vod_down_url", "vod_url"))
+            if "http" in blob.lower():
+                playable += 1
+        return named, playable
+    # XML：粗判 <dd> 或 <dl> 里是否有 http
+    if stripped.startswith("<"):
+        named = len(re.findall(r"<name>", stripped, re.I))
+        playable = len(re.findall(r"<dd>\s*http", stripped, re.I))
+        return named, playable
+    return 0, 0
 
 
 def parse_quality(body):
@@ -596,10 +661,16 @@ def try_relaxed_once(site, url, timeout, started):
 def probe(site):
     """探测单个源，返回 ProbeResult。
 
-    与旧版的关键差异：超时是「总预算」而不是「单次预算」。
-    实测有些源 TCP 握手就要 8 秒，旧版 10s/次 × 2 次仍会被误判成不可用。
-    这里第一次按 TIMEOUT 跑，若判定为超时类失败且有预算，就放宽到
-    TIMEOUT_MAX 再试一次——慢但能用的源不再被误杀。
+    与旧版的关键差异：
+      1. 超时是「总预算」而不是「单次预算」。实测有些源 TCP 握手就要 8 秒，
+         旧版 10s/次 × 2 次仍会被误判成不可用。
+      2. **多形态尝试（P0-1）**：不同 CMS 认的 ac 参数不一样（list / detail /
+         videolist），固定只发 ac=list 会把「活着但参数不同」的源误判失效。
+         按 PROBE_VARIANTS 顺序试，任一形态通过即算可用。
+      3. **双次确认才判死（P0-2）**：单个 404/5xx 通常是网关或 CDN 抖动，
+         不该删源。同一失败类型出现 2 次才下结论（借鉴 looomix）。
+      4. **连续网络失败就收手**：连续 2 个形态都是网络层失败，说明换参数
+         也没用，把预算留给其他源。
     """
     api = site["api"]
     started = time.monotonic()
@@ -607,11 +678,75 @@ def probe(site):
         parts = urllib.parse.urlsplit(api)
         if parts.scheme.lower() not in ("http", "https") or not parts.netloc:
             return ProbeResult(site, "INVALID_URL", 0, "scheme/netloc 非法", "URL")
-        url = make_probe_url(api)
+        targets = probe_urls(api)
     except (TypeError, ValueError) as error:
         return ProbeResult(site, "INVALID_URL", 0, str(error)[:160], "URL")
 
     elapsed = lambda: int((time.monotonic() - started) * 1000)  # noqa: E731
+    attempts = 0
+    best = None            # 目前最好的结果（ok 优先，其次按严重度）
+    net_fails = 0          # 连续网络层失败次数
+    notfound_hits = 0      # 404/410 出现次数
+    server_hits = 0        # 5xx 出现次数
+
+    for variant_i, url in enumerate(targets):
+        if variant_i and net_fails >= 2:
+            # 连续两个形态都网络层失败：换参数不会有用，收手
+            break
+        res = _probe_one_url(site, url, started, elapsed)
+        attempts += res.attempts
+        if res.ok:
+            return res          # 任一形态通过即算可用
+        # 统计失败类型，用于双次确认
+        st = res.status or ""
+        if st in ("HTTP_404", "HTTP_410"):
+            notfound_hits += 1
+        elif st.startswith("HTTP_5"):
+            server_hits += 1
+        if res.layer in ("DNS", "TCP", "TLS", "NET"):
+            net_fails += 1
+        else:
+            net_fails = 0
+        # 保留「最接近成功」的结果：ok > limited > 其它
+        if best is None or _result_rank(res) > _result_rank(best):
+            best = res
+
+    if best is None:
+        return ProbeResult(site, "CONNECTION_ERROR", elapsed(), "所有请求形态均失败", "NET")
+
+    # 双次确认（P0-2）：只出现 1 次 404/5xx 时降级为 limited，不判死
+    if best.status in ("HTTP_404", "HTTP_410") and notfound_hits < 2:
+        best.status = "LIMITED_NOTFOUND"
+        best.layer = "CONTENT"
+        best.error = (best.error or "") + "（仅 1 次，疑似网关抖动，降级观察）"
+    elif best.status and best.status.startswith("HTTP_5") and server_hits < 2:
+        best.status = "LIMITED_SERVER"
+        best.layer = "CONTENT"
+        best.error = (best.error or "") + "（仅 1 次，疑似 CDN 抖动，降级观察）"
+    best.attempts = attempts
+    return best
+
+
+def _result_rank(res):
+    """结果严重度排序，数值越大越接近成功。用于在多个形态里挑最优。"""
+    if res.ok:
+        return 100
+    st = res.status or ""
+    if st in LIMITED_STATUSES:
+        return 80
+    if st.startswith("LIMITED_"):
+        return 60
+    if st in ("HTTP_403", "HTTP_429"):
+        return 40          # 被拦/限流：源活着
+    if st in ("HTTP_404", "HTTP_410"):
+        return 30
+    if st.startswith("HTTP_5"):
+        return 20
+    return 10              # 网络层失败：最不确定
+
+
+def _probe_one_url(site, url, started, elapsed):
+    """对单个候选地址做一次完整探测（含超时放宽重试）。"""
     last_error = ""
     attempts = 0
     # 超时档位：首次 TIMEOUT，之后放宽到 TIMEOUT_MAX
@@ -647,8 +782,13 @@ def probe(site):
                 four_k = None
                 if result in VALID_STATUSES:
                     classes, items = parse_quality(text)
+                    # P1：条目级可用性检查。有列表但条目里没有播放链接，
+                    # 壳里点进去一样是空白 —— 降级为 limited，不算真正可用。
+                    named, playable = has_playable(text)
+                    if items and playable == 0:
+                        result = "NO_PLAYABLE"
                     # 4K 检测：只对验活通过的源做，且每源额外最多 4 个请求
-                    if FOUR_K_SCAN:
+                    if FOUR_K_SCAN and result in VALID_STATUSES:
                         four_k = probe_4k(site, url)
                 # 测速（零成本）：复用这次请求的字节数与耗时
                 elapsed_ms = elapsed()
