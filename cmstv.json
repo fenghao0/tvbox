@@ -1,10 +1,10 @@
 {
   "name": "tvbox 聚合源",
   "format": "cmstv/1",
-  "updated": "2026-12-02 08:36 UTC+8",
-  "count": 242,
+  "updated": "2026-12-02 08:54 UTC+8",
+  "count": 251,
   "note": "由 manifests/sources.json 聚合外部仓库得来，未验活；每个源保留 source 字段可追溯",
-  "sources_ok": 36,
+  "sources_ok": 41,
   "sources_failed": 8,
   "spider_only_skipped": 2,
   "filtered_local": 6,
@@ -74,6 +74,12 @@
       "api": "http://www.jingpinx.com/api.php/provide/vod/?ac=list",
       "adult": true,
       "source": "qist/tvbox"
+    },
+    {
+      "name": "· *麻豆视频2",
+      "api": "https://madouse.la/api.php/provide/vod/",
+      "adult": true,
+      "source": "jiahua151526-maker/tvbox"
     },
     {
       "name": "艾旦 | 采集",
@@ -148,10 +154,22 @@
       "source": "qist/tvbox"
     },
     {
+      "name": "· *辣椒资源",
+      "api": "https://apilj.com/api.php/provide/vod/at/json/",
+      "adult": true,
+      "source": "jiahua151526-maker/tvbox"
+    },
+    {
       "name": "辣椒(FQ)",
       "api": "https://apilj.com/api.php/provide/vod/at/json/?ac=list",
       "adult": true,
       "source": "qist/tvbox"
+    },
+    {
+      "name": "· 91md",
+      "api": "https://91md.me/api.php/provide/vod/from/mdm3u8/",
+      "adult": true,
+      "source": "jiahua151526-maker/tvbox"
     },
     {
       "name": "成人06",
@@ -542,6 +560,12 @@
       "api": "https://thzy1.me/api.php/provide/vod",
       "adult": false,
       "source": "looomix/TVbox-Configs"
+    },
+    {
+      "name": "· ⚽┃酷克┃体育",
+      "api": "http://jiduo.3116598.xyz/PHP/pkty.php",
+      "adult": false,
+      "source": "jiahua151526-maker/tvbox"
     },
     {
       "name": "360资源┃采集",
@@ -1084,6 +1108,30 @@
       "source": "Inliang/tvbox"
     },
     {
+      "name": "· 如意｜采集",
+      "api": "https://cj.rycjapi.com/api.php/provide/vod/at/json/",
+      "adult": false,
+      "source": "jiahua151526-maker/tvbox"
+    },
+    {
+      "name": "· 盘搜|集合",
+      "api": "http://so.yinpai.xyz/wanpan.php?type=quark|uc|baidu|tianyi|xunlei|123",
+      "adult": false,
+      "source": "jiahua151526-maker/tvbox"
+    },
+    {
+      "name": "· 最大｜采集",
+      "api": "https://zuida.xyz/api.php/provide/vod/",
+      "adult": false,
+      "source": "jiahua151526-maker/tvbox"
+    },
+    {
+      "name": "· 丫丫｜采集",
+      "api": "https://yayazy2.com/api.php/provide/vod/",
+      "adult": false,
+      "source": "jiahua151526-maker/tvbox"
+    },
+    {
       "name": "爱奇艺┃采集",
       "api": "https://iqiyizyapi.com/api.php/provide/vod/",
       "adult": false,
@@ -1136,6 +1184,12 @@
       "api": "https://www.ffzy.tv/api.php/provide/vod/",
       "adult": false,
       "source": "TAO-2026-beep/iptv-hub"
+    },
+    {
+      "name": "· 玉兔资源",
+      "api": "https://yutuzy3.com/api.php/provide/vod/",
+      "adult": false,
+      "source": "jiahua151526-maker/tvbox"
     },
     {
       "name": "非凡┃影视",
