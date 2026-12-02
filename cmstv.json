@@ -1,20 +1,14 @@
 {
   "name": "tvbox 聚合源",
   "format": "cmstv/1",
-  "updated": "2026-12-02 12:07 UTC+8",
-  "count": 254,
+  "updated": "2026-12-02 20:08 UTC+8",
+  "count": 255,
   "note": "由 manifests/sources.json 聚合外部仓库得来，未验活；每个源保留 source 字段可追溯",
-  "sources_ok": 40,
-  "sources_failed": 9,
+  "sources_ok": 39,
+  "sources_failed": 2,
   "spider_only_skipped": 2,
   "filtered_local": 6,
   "sites": [
-    {
-      "name": "[120ms|apple] 黑料 「tvyuan」 [2.4s]",
-      "api": "https://www.heiliaozyapi.com/api.php/provide/vod/",
-      "adult": true,
-      "source": "islikai/tvbox-aggregator"
-    },
     {
       "name": "老色逼 - NSFW",
       "api": "https://apilsbzy1.com/api.php/provide/vod",
@@ -26,6 +20,12 @@
       "api": "https://jkunzyapi.com/api.php/provide/vod/?ac=list",
       "adult": true,
       "source": "qist/tvbox"
+    },
+    {
+      "name": "黑料 - NSFW",
+      "api": "https://www.heiliaozyapi.com/api.php/provide/vod",
+      "adult": true,
+      "source": "looomix/TVbox-Configs"
     },
     {
       "name": "森林 - NSFW",
@@ -250,37 +250,37 @@
       "source": "looomix/TVbox-Configs"
     },
     {
-      "name": "[595ms|直播] 🌼如意┃影视🌼 「tvyuan」 [2.6s]",
+      "name": "[650ms|直播] 🌼如意┃影视🌼 「tvyuan」 [1.5s]",
       "api": "http://cj.rycjapi.com/api.php/provide/vod",
       "adult": false,
       "source": "islikai/tvbox-aggregator"
     },
     {
-      "name": "[595ms|直播] 👖裤佬丨采集 「tvyuan」 [1.3s]",
+      "name": "[650ms|直播] 👖裤佬丨采集 「tvyuan」 [1.0s]",
       "api": "https://api.wsyzy.net/api.php/provide/vod",
       "adult": false,
       "source": "islikai/tvbox-aggregator"
     },
     {
-      "name": "[205ms|我的] 闪电API 「tvyuan」 [1.5s]",
+      "name": "[209ms|我的] 闪电API 「tvyuan」 [1.1s]",
       "api": "https://sdzyapi.com/api.php/provide/vod",
       "adult": false,
       "source": "islikai/tvbox-aggregator"
     },
     {
-      "name": "[386ms|123] 电影天堂 「tvyuan」 [0.1s]",
+      "name": "[474ms|123] 电影天堂 「tvyuan」 [0.0s]",
       "api": "http://caiji.dyttzyapi.com/api.php/provide/vod/?ac=list",
       "adult": false,
       "source": "islikai/tvbox-aggregator"
     },
     {
-      "name": "[595ms|直播] 🐝量子资源 「tvyuan」 [0.3s]",
+      "name": "[650ms|直播] 🐝量子资源 「tvyuan」 [0.2s]",
       "api": "http://cj.lziapi.com/api.php/provide/vod/?ac=list",
       "adult": false,
       "source": "islikai/tvbox-aggregator"
     },
     {
-      "name": "[595ms|直播] 🐝非凡资源 「tvyuan」 [1.7s]",
+      "name": "[650ms|直播] 🐝非凡资源 「tvyuan」 [1.4s]",
       "api": "http://cj.ffzyapi.com/api.php/provide/vod/?ac=list",
       "adult": false,
       "source": "islikai/tvbox-aggregator"
@@ -406,10 +406,10 @@
       "source": "zknjjjx/tvbox"
     },
     {
-      "name": "🍀┃巨量┃资源 1442ms",
+      "name": "🍀┃巨量┃资源·1号VIP源",
       "api": "https://api.juliang.live/api/provide/vod",
       "adult": false,
-      "source": "Daiwangyang/tvbox-probe"
+      "source": "xutaocn/tvbox-config"
     },
     {
       "name": "豆瓣资源·caiji┃采集",
@@ -436,7 +436,7 @@
       "source": "qist/tvbox"
     },
     {
-      "name": "🍀┃天堂┃资源 335ms",
+      "name": "🍀┃天堂┃资源 440ms",
       "api": "https://api.dyttcj.com/api.php/provide/vod",
       "adult": false,
       "source": "Daiwangyang/tvbox-probe"
@@ -1114,6 +1114,12 @@
       "source": "TAO-2026-beep/iptv-hub"
     },
     {
+      "name": "★红牛m3u8",
+      "api": "https://www.hongniuzy2.com/api.php/provide/vod/ac/detail",
+      "adult": false,
+      "source": "TAO-2026-beep/iptv-hub"
+    },
+    {
       "name": "️✈️极速采集",
       "api": "https://jszyapi.com/api.php/provide/vod/at/json",
       "adult": false,
@@ -1450,12 +1456,6 @@
       "source": "huye0128/tvbox-subscription"
     },
     {
-      "name": "IK",
-      "api": "https://ikunzyapi.com/api.php/provide/vod/from/ikm3u8/",
-      "adult": false,
-      "source": "dxawi"
-    },
-    {
       "name": "无尽",
       "api": "https://api.wujinapi.me/api.php/provide/vod",
       "adult": false,
@@ -1494,6 +1494,12 @@
     {
       "name": "虎牙",
       "api": "https://huyazy.net/api.php/provide/vod",
+      "adult": false,
+      "source": "huye0128/tvbox-subscription"
+    },
+    {
+      "name": "IK",
+      "api": "https://ikunzyapi.com/api.php/provide/vod/from/ikm3u8/",
       "adult": false,
       "source": "huye0128/tvbox-subscription"
     },
