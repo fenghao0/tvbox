@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-02 11:58:45",
+ "checked_at": "2026-12-02 11:58:53",
  "local_sites": 144,
  "endpoints": [
   {
@@ -12,7 +12,7 @@
     "resolution"
    ],
    "error": "",
-   "ms": 452,
+   "ms": 484,
    "match": true
   },
   {
@@ -51,7 +51,7 @@
     "resolution"
    ],
    "error": "",
-   "ms": 312,
+   "ms": 219,
    "match": false
   },
   {
@@ -64,7 +64,7 @@
     "resolution"
    ],
    "error": "",
-   "ms": 266,
+   "ms": 295,
    "match": false
   }
  ],
