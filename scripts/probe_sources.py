@@ -40,6 +40,11 @@ from datetime import datetime, timedelta, timezone
 SRC = "cmstv.json"
 UPSTREAM_DIR = "upstream"
 OUT_DIR = "config"
+# 绝对路径版本：读中间产物（如 play-rank.json）必须用它，
+# 否则在非项目根目录运行时会找不到文件（实测踩过：单独在 scripts/ 下跑，
+# play-rank.json 读不到，导致「只保留流畅源」的过滤静默失效）。
+OUT_DIR_ABS = os.path.join(os.path.dirname(os.path.dirname(
+    os.path.abspath(__file__))), "config")
 ALL_OUT = os.path.join(OUT_DIR, "tvbox-all.json")
 OK_OUT = os.path.join(OUT_DIR, "tvbox-ok.json")
 # 普通源 / 成人源分开出档：便于按类使用与按类判定
@@ -63,6 +68,10 @@ OK_GRACE = os.environ.get("OK_GRACE", "1") not in ("0", "false", "False")
 DROP_STREAK = int(os.environ.get("DROP_STREAK", "3"))
 # 且历史成功率低于该值才剔除（避免把偶发抖动的老源误杀）
 DROP_MAX_OKRATE = float(os.environ.get("DROP_MAX_OKRATE", "0.3"))
+# 兜底门槛：网络层失败但历史成功率 ≥ 该值的源继续保留。
+# 实测 94 个网络失败的源 ok_rate 在 0.67~0.92，都是「曾经好用」的，
+# 不该因连续两轮网络波动就出局。
+GRACE_MIN_OKRATE = float(os.environ.get("GRACE_MIN_OKRATE", "0.5"))
 # 4K 内容检测：对每个验活通过的源，翻一次分类找 4K 类，再拉该类确认是否有货。
 # 每源额外最多 4 个请求（1 次分类 + 3 次 4K 分类），仅对可用源生效。
 FOUR_K_SCAN = os.environ.get("FOUR_K_SCAN", "1") not in ("0", "false", "False")
@@ -1254,7 +1263,7 @@ def rank_sites(sites, activity=None):
     # 之前排序完全没用播放数据，只用接口传输速率 kb_s —— 那是错配指标
     # （kb_s 测的是列表接口返回快慢，与视频能不能播无关）。
     play_map = {}
-    play_path = os.path.join(OUT_DIR, "play-rank.json")
+    play_path = os.path.join(OUT_DIR_ABS, "play-rank.json")
     if os.path.exists(play_path):
         try:
             with open(play_path, encoding="utf-8-sig") as f:
@@ -1612,16 +1621,30 @@ def main():
         TRANSIENT = ("TIMEOUT", "TLS_RESET", "CONN_ABORTED", "INCOMPLETE_RESPONSE",
                      "CONNECTION_ERROR", "HTTP_502", "HTTP_503", "HTTP_504",
                      "HTTP_523", "HTTP_429")
+        # 网络层失败（DNS/TLS/TCP/NET）也纳入兜底：它们只说明「探测端到源站
+        # 当前路径不通」，不代表源站死了 —— 换网络、换时段、关代理都可能恢复。
+        # 详见 ProbeResult 的判定契约。
+        NET_LAYERS = ("DNS", "TLS", "TCP", "NET")
         for r in results:
             key = normalize_api(r.site["api"])
             if key in ok_keys:
                 continue
-            old = previous.get(key)
-            if r.status in TRANSIENT and old and old.get("ok"):
+            old = previous.get(key) or {}
+            # 判据一：临时性失败 + 上轮可用（原有逻辑）
+            cond_prev_ok = r.status in TRANSIENT and old.get("ok")
+            # 判据二：网络层失败 + 历史成功率高（新增）
+            #   实测有 94 个网络层失败的源 ok_rate 高达 0.67~0.92，
+            #   它们历史上大部分时间是好的，不该因连续两轮网络波动就出局。
+            rate = float(old.get("ok_rate") or 0)
+            runs = int(old.get("runs") or 0)
+            cond_high_rate = (r.layer in NET_LAYERS or r.status in TRANSIENT) \
+                and runs >= 2 and rate >= GRACE_MIN_OKRATE
+            if cond_prev_ok or cond_high_rate:
                 kept.append(r.site)
                 grace_keys.add(key)
         ok_sites = kept
-        print("[兜底] 临时失败但上轮可用的源保留 %d 个" % len(grace_keys))
+        print("[兜底] 临时/网络失败但历史可用的源保留 %d 个（ok_rate≥%.1f）"
+              % (len(grace_keys), GRACE_MIN_OKRATE))
 
     previously_ok = {k for k, v in previous.items() if v.get("ok")}
     status = build_status(updated, results, previous, grace_keys)
@@ -1667,13 +1690,69 @@ def main():
     # 普通源 / 成人源分开出档
     # 判定统一走 status 里已算好的 adult 字段，避免各处规则不一致
     adult_keys = {normalize_api(e["api"]) for e in status["sites"] if e.get("adult")}
+
+    # 播放判定（P4）：普通档只保留「流畅」的源，卡顿的另出降级档。
+    # 依据：实测 26 个卡顿/卡的源混在配置里，用户点开才发现卡。
+    # 另一类源（adult）不做这个过滤，保持原样。
+    play_map = {}
+    play_path = os.path.join(OUT_DIR_ABS, "play-rank.json")
+    if os.path.exists(play_path):
+        try:
+            with open(play_path, encoding="utf-8-sig") as f:
+                for e in (json.load(f).get("sites") or []):
+                    play_map[e.get("api")] = e
+        except (OSError, ValueError):
+            play_map = {}
+
+    def is_smooth(site):
+        """播放判定是否可进普通档。
+
+        · 流畅   → 进（本机/豆包实测过得去）
+        · 可播   → 进（境外数据只测「能否取到分片」，不代表卡顿；
+                        且很多源只有境外数据，全排掉会误伤）
+        · 偶卡/卡顿/卡 → 降到降级档
+        · 无数据 → 进（没测过不能当差源）
+        """
+        e = play_map.get(site.get("api", ""))
+        if not e:
+            return True
+        return e.get("verdict") in ("流畅", "可播")
+
     normal_sites = [s for s in ok_deduped
                     if normalize_api(s.get("api", "")) not in adult_keys]
     adult_sites = [s for s in ok_deduped
                    if normalize_api(s.get("api", "")) in adult_keys]
-    save_json(OK_NORMAL_OUT, build(normal_sites, "CineNest 验活版·普通源", items_by_api))
+    # 普通档拆成「流畅」与「降级」
+    normal_smooth = [s for s in normal_sites if is_smooth(s)]
+    normal_degraded = [s for s in normal_sites if not is_smooth(s)]
+
+    # 在配置里给卡顿源打标记（另类源不做过滤，但也标出来）。
+    # 注意：不能加自定义字段（如 degraded），部分壳对未知字段做严格校验
+    # 会整份配置加载失败。改用 group 后缀标记，壳只当分组名显示。
+    # 必须在 build() 之前改，因为 build() 按 SHELL_SITE_FIELDS 白名单取值。
+    for s in adult_sites:
+        e = play_map.get(s.get("api", ""))
+        if e and e.get("verdict") not in ("流畅", None, ""):
+            base = s.get("group") or "采集源"
+            if "降级" not in base:
+                s["group"] = "%s·降级" % base
+
+    save_json(OK_NORMAL_OUT, build(normal_smooth, "CineNest 验活版·普通源", items_by_api))
     save_json(OK_ADULT_OUT, build(adult_sites, "CineNest 验活版·成人源", items_by_api))
-    print("[分档] 普通源 %d 个 -> %s" % (len(normal_sites), os.path.basename(OK_NORMAL_OUT)))
+    # 降级档单独输出：卡顿但接口可用的普通源，供需要更多源时使用
+    degraded_out = os.path.join(OUT_DIR, "tvbox-ok-degraded.json")
+    save_json(degraded_out, build(normal_degraded, "CineNest·降级源（播放卡顿）", items_by_api))
+
+    # 降级档里也标出来（同理，build 之前改）
+    for s in normal_degraded:
+        base = s.get("group") or "采集源"
+        if "降级" not in base:
+            s["group"] = "%s·降级" % base
+
+    print("[分档] 普通源 %d 个 -> %s"
+          % (len(normal_smooth), os.path.basename(OK_NORMAL_OUT)))
+    print("[分档] 降级源 %d 个（播放卡顿，已从普通档剔除）-> %s"
+          % (len(normal_degraded), os.path.basename(degraded_out)))
     print("[分档] 成人源 %d 个 -> %s" % (len(adult_sites), os.path.basename(OK_ADULT_OUT)))
 
     save_json(STATUS_OUT, status)
