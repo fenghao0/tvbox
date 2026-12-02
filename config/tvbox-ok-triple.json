@@ -385,23 +385,10 @@
       "ext": ""
     },
     {
-      "name": "番号 | 采集",
-      "api": "http://fhapi9.com/api.php/provide/vod/",
-      "group": "采集源",
-      "key": "c034",
-      "type": 1,
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "ext": "",
-      "orientation": "横屏",
-      "resolution": "1280x720"
-    },
-    {
       "name": "豆豆 - NSFW",
       "api": "https://api.douapi.cc/api.php/provide/vod",
       "group": "采集源",
-      "key": "c035",
+      "key": "c034",
       "type": 1,
       "searchable": 1,
       "quickSearch": 1,
@@ -414,7 +401,7 @@
       "name": "💕越南(直连)",
       "api": "https://vnzyz.com/api.php/provide/vod/?ac=list",
       "group": "采集源",
-      "key": "c036",
+      "key": "c035",
       "type": 1,
       "searchable": 1,
       "quickSearch": 1,
