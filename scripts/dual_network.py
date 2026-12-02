@@ -32,6 +32,7 @@ from __future__ import annotations
 import json
 import os
 import sys
+import time
 import urllib.parse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -41,6 +42,9 @@ OFFSHORE = os.path.join(ROOT, "config", "offshore-status.json")
 OFFSHORE_PLAY = os.path.join(ROOT, "config", "offshore-playback.json")
 LOCAL_PLAY = os.path.join(ROOT, "config", "playback-sample.json")
 OUT = os.path.join(ROOT, "config", "dual-network.json")
+# P1：境外数据超过这个小时数即视为过期（Actions 每天 02:30 跑一次，
+# 正常情况下 24 小时内的数据都是新的；超过 8 小时说明 cron 没触发或失败）
+OFFSHORE_MAX_AGE_H = float(os.environ.get("OFFSHORE_MAX_AGE_H", "8"))
 
 
 def norm(api):
@@ -71,6 +75,22 @@ def main():
     off_map = {}
     for e in offshore.get("results") or []:
         off_map[norm(e["api"])] = e
+
+    # P1：境外数据时效性检查 —— 超过阈值说明 Actions 没跑或跑挂了，
+    # 本机看到的对照结论是基于旧数据的，必须显式告警而不是静默使用。
+    offshore_age_h = None
+    at = offshore.get("at") or ""
+    if at:
+        try:
+            import calendar
+            t = calendar.timegm(time.strptime(at[:19], "%Y-%m-%dT%H:%M:%S"))
+            offshore_age_h = (time.time() - t) / 3600.0
+        except (ValueError, OverflowError):
+            pass
+    stale = offshore_age_h is not None and offshore_age_h > OFFSHORE_MAX_AGE_H
+    if offshore_age_h is not None:
+        print("[时效] 境外数据距今 %.1f 小时%s"
+              % (offshore_age_h, "（已过期，对照结论仅供参考）" if stale else ""))
 
     # 播放层数据（可选）：境外全量播放检测 + 本机播放抽样
     off_play_map = {}
@@ -160,6 +180,9 @@ def main():
         "local_total": local.get("total"),
         "local_ok": local.get("ok"),
         "tally": tally,
+        # 境外数据时效（P1）：stale=true 表示 Actions 没按时跑，对照结论仅供参考
+        "offshore_age_hours": round(offshore_age_h, 1) if offshore_age_h is not None else None,
+        "offshore_stale": stale,
         # 播放层汇总（无播放数据时为空 dict）
         "play_tally": play_tally if have_play else {},
         "play_data": {
@@ -226,6 +249,9 @@ def main():
         if play_tally["play_none"]:
             print("  ⚠ 两边都播不了 %d 个（源活着但内容失效，建议降权）"
                   % play_tally["play_none"])
+    if stale:
+        print("  ⚠ 境外数据已过期（%.1f 小时 > %.0f 小时），对照结论仅供参考"
+              % (offshore_age_h, OFFSHORE_MAX_AGE_H))
     print("[输出] %s" % OUT)
     print("[输出] %s" % slim_out)
     return 0
