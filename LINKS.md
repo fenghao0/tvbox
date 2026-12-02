@@ -1,6 +1,6 @@
 # TVBox 配置地址（自动生成）
 
-生成时间：2026-12-03 00:38 (UTC+8)　上游数据更新：2026-12-03 00:06 UTC+8
+生成时间：2026-12-03 02:00 (UTC+8)　上游数据更新：2026-12-03 00:06 UTC+8
 
 > **口径说明**：这里的「可用」指**从本机网络出口**能否取到数据，
 > 不代表源站在全球范围内是否可用。换网络环境数字会明显变化。
@@ -15,13 +15,13 @@
 https://cdn.jsdelivr.net/gh/fenghao0/tvbox@main/config/tvbox-ok.json
 ```
 
-> 接口体检（2026-12-02 22:05:34）：3/5 个节点与本地不一致（CDN 缓存滞后，用户可能拿到旧配置）
+> 接口体检（2026-12-03 00:40:12）：5/5 个节点与本地不一致（CDN 缓存滞后，用户可能拿到旧配置）
 >
-> - ❌ `raw`：网络错误：_ssl.c:993: The handshake operation timed out
+> - ❌ `raw`：TimeoutError: The read operation timed out
 > - ⚠️ `jsdelivr-cdn`：143 站
-> - ❌ `jsdelivr-fastly`：TimeoutError: The read operation timed out
-> - ✅ `jsdelivr-gcore`：136 站
-> - ✅ `jsdelivr-testingcf`：136 站
+> - ⚠️ `jsdelivr-fastly`：136 站
+> - ⚠️ `jsdelivr-gcore`：136 站
+> - ⚠️ `jsdelivr-testingcf`：136 站
 
 ## 全量版（仅含验活通过的源，不分普通/成人/三级）
 
