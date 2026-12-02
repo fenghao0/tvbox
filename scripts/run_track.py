@@ -190,6 +190,19 @@ def detect_anomalies(status):
             alerts.append("失败高度集中在 %s 层（%d/%d），疑似本机网络问题而非源站失效"
                           % (top_layer, top_n, failed))
 
+    # 4) 境外对照数据过期（Actions 没按时跑或跑挂了）
+    #    没有这条告警的话，本机照常跑完，对照结论却基于旧数据，问题会被掩盖。
+    dual_path = os.path.join(ROOT, "config", "dual-network.json")
+    if os.path.exists(dual_path):
+        try:
+            with open(dual_path, encoding="utf-8-sig") as f:
+                dn = json.load(f)
+            if dn.get("offshore_stale"):
+                alerts.append("境外对照数据已过期（%.0f 小时未更新），双网络结论仅供参考"
+                              % (dn.get("offshore_age_hours") or 0))
+        except (OSError, ValueError):
+            pass
+
     return alerts
 
 
@@ -211,7 +224,7 @@ def append_log(line):
 def main():
     started = now_text()
     print("=" * 56)
-    print("tvbox-jk 跟踪　%s" % started)
+    print("tvbox 跟踪　%s" % started)
     print("=" * 56)
 
     sync_ok = "skipped"
@@ -264,13 +277,12 @@ def main():
     # 保留 scan_spiders.py / sample_py_spiders.py / playback_via_spider.py 作诊断工具。
     spider_result = "disabled"
 
-    # 播放抽样检测（A3）：每天一轮，抽样若干源走完整播放链路
-    # （详情 -> m3u8 -> 首片，内容过魔数校验）。
-    # 抽样而非全量：全量 181 源 × 12 秒 ≈ 36 分钟，太慢。
-    # 结果单独写 config/playback-sample.json，不混进验活版。
+    # 播放抽样 + 分辨率检测（合并，P2）：一次请求链路同时产出两份结果。
+    # 原来两个脚本各自抽样，都要走 list→detail→m3u8→首片，请求重复一半。
     playback_sample_summary = ""
+    res_summary = ""
     if os.environ.get("PB_SAMPLE_N", "12") != "0":
-        run("playback_sample.py")
+        run("playback_probe.py")
         pb_path = os.path.join(ROOT, "config", "playback-sample.json")
         if os.path.exists(pb_path):
             try:
@@ -279,6 +291,16 @@ def main():
                 playback_sample_summary = "抽样 %d，可播 %d，流畅 %d" % (
                     pb.get("sampled", 0), pb.get("playable", 0),
                     pb.get("smooth", 0))
+            except (OSError, ValueError):
+                pass
+        res_path = os.path.join(ROOT, "config", "resolution-map.json")
+        if os.path.exists(res_path):
+            try:
+                with open(res_path, encoding="utf-8-sig") as f:
+                    rm = json.load(f)
+                res_summary = "已标 %d/%d，竖屏 %d" % (
+                    rm.get("with_resolution", 0), rm.get("total", 0),
+                    rm.get("vertical", 0))
             except (OSError, ValueError):
                 pass
     line = "%s\t实测 %d/%d (%.1f%%)\t兜底 %d\t合计 %d\t分层 %s\t上游=%s" % (
@@ -293,21 +315,7 @@ def main():
     if snap:
         print("[归档] %s" % os.path.relpath(snap, ROOT))
 
-    # 分辨率/方向检测：读 m3u8 的 RESOLUTION 标签，给配置加 orientation 标记。
-    # 只做抽样（每轮 20 个），结果累积到 config/resolution-map.json。
-    res_summary = ""
-    if os.environ.get("RES_SAMPLE_N", "20") != "0":
-        run("detect_resolution.py")
-        res_path = os.path.join(ROOT, "config", "resolution-map.json")
-        if os.path.exists(res_path):
-            try:
-                with open(res_path, encoding="utf-8-sig") as f:
-                    rm = json.load(f)
-                res_summary = "已标 %d/%d，竖屏 %d" % (
-                    rm.get("with_resolution", 0), rm.get("total", 0),
-                    rm.get("vertical", 0))
-            except (OSError, ValueError):
-                pass
+    # 分辨率/方向检测已合并进 playback_probe.py（P2），不再单独跑。
 
     # 推送：只要验活成功就推（即使部分源不可用，产物本身是有效的）
     if "--no-push" in sys.argv:
