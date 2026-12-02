@@ -158,7 +158,7 @@ def main():
     qualified, skipped = [], []
     todo = [(fn, info) for fn, info in found.items() if fn not in have_repo]
     # 排除自己的仓库与已知镜像，避免把本仓库产物当新源
-    EXCLUDE = {"fenghao0/tvbox", "fenghao0/tvbox-jk", "zknjjjx/tvbox"}
+    EXCLUDE = {"fenghao0/tvbox", "fenghao0/tvbox", "zknjjjx/tvbox"}
     todo = [(fn, info) for fn, info in todo if fn not in EXCLUDE]
     todo = todo[:40]          # 限制上限，避免一次跑太久
     print("[探测] %d 个候选仓库（上限 40）" % len(todo), flush=True)
