@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-02 08:36 UTC+8",
+  "generated_at": "2026-12-02 08:54 UTC+8",
   "repos": [
     {
       "repo": "niubihu1/tvbox",
@@ -42,6 +42,12 @@
       "path": "output/多仓订阅.json",
       "url": "https://raw.githubusercontent.com/Lightconer/tvbox-ysc-config/main/output/%E5%A4%9A%E4%BB%93%E8%AE%A2%E9%98%85.json",
       "count": 9
+    },
+    {
+      "repo": "jiahua151526-maker/tvbox",
+      "path": "ysc_config.json",
+      "url": "https://raw.githubusercontent.com/jiahua151526-maker/tvbox/main/ysc_config.json",
+      "count": 35
     }
   ]
 }
