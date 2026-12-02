@@ -36,11 +36,25 @@ REFRESH_LOG = os.path.join(ROOT, "manifests", "refresh-log.json")
 # 2026-12-01 曾因逐文件请求 commits API 累积超时，卡住 20 分钟。
 DEADLINE = float(os.environ.get("REFRESH_DEADLINE", "180"))
 API_TIMEOUT = 12
+# 单次 API 调用的总预算（含 DNS 解析）。urlopen 的 timeout 只管 socket，
+# DNS 卡住时不会超时，所以额外用线程 + future 计时兜底。
+API_BUDGET = float(os.environ.get("REFRESH_API_BUDGET", "15"))
 _started_at = time.monotonic()
 
 
 def time_left():
     return DEADLINE - (time.monotonic() - _started_at)
+
+
+def out_of_time():
+    return time_left() <= 0
+
+
+def _pool_budget(n_items, workers=8):
+    """并发批次的等待预算：按批次数 × 单次 API 预算估算，并受 DEADLINE 约束。"""
+    batches = max(1, -(-n_items // max(1, workers)))   # 向上取整
+    rough = batches * API_BUDGET
+    return max(10.0, min(rough, max(10.0, time_left())))
 
 
 def out_of_time():
@@ -80,8 +94,36 @@ def api(url):
     if TOKEN:
         headers["Authorization"] = "token " + TOKEN
     req = urllib.request.Request(url, headers=headers, method="GET")
-    with urllib.request.urlopen(req, timeout=API_TIMEOUT) as r:
-        return json.loads(r.read().decode("utf-8"))
+
+    # 2026-12-02：urlopen 的 timeout 不覆盖 DNS 解析。
+    # 实测新仓库发现阶段会整体卡在 getaddrinfo 上（CPU 不动、无 TCP 连接），
+    # 一卡就是几分钟。用守护线程 + Event 计时，保证单次 API 调用最多占
+    # API_BUDGET 秒。
+    #
+    # 注意：不能用 ThreadPoolExecutor 的 with 块 —— 它退出时会 join 所有线程，
+    # 卡在 DNS 的线程照样会把调用方拖住（实测验证过）。这里用裸线程 + Event，
+    # 超时后直接放弃等待，让卡住的线程自己慢慢烂在后台。
+    import threading
+
+    box = {}
+    done = threading.Event()
+
+    def _do():
+        try:
+            with urllib.request.urlopen(req, timeout=API_TIMEOUT) as r:
+                box["data"] = json.loads(r.read().decode("utf-8"))
+        except Exception as error:  # noqa: BLE001
+            box["error"] = error
+        finally:
+            done.set()
+
+    worker = threading.Thread(target=_do, name="gh-api", daemon=True)
+    worker.start()
+    if not done.wait(API_BUDGET):
+        raise TimeoutError("API 超过 %.0fs 预算（可能卡在 DNS）" % API_BUDGET)
+    if "error" in box:
+        raise box["error"]
+    return box.get("data")
 
 
 def fetch_text(repo, branch, path):
@@ -219,9 +261,23 @@ def fetch_all_times(entries, workers=8):
             return (s["repo"], s.get("branch", "main"), s["path"], None)
 
     out = {}
-    with cf.ThreadPoolExecutor(max_workers=workers) as pool:
-        for repo, branch, path, dt in pool.map(one, targets):
-            out[(repo, branch, path)] = dt
+    # 2026-12-03：改用显式 shutdown(wait=False)，不用 with 块
+    # —— with 退出时会 join 卡在 DNS 的线程，把主流程拖住。
+    pool = cf.ThreadPoolExecutor(max_workers=workers)
+    try:
+        futs = [pool.submit(one, s) for s in targets]
+        try:
+            for fut in cf.as_completed(futs, timeout=_pool_budget(len(targets), workers)):
+                try:
+                    repo, branch, path, dt = fut.result()
+                except Exception:  # noqa: BLE001
+                    continue
+                out[(repo, branch, path)] = dt
+        except cf.TimeoutError:
+            print("[刷新] 提交时间查询超时，已查到 %d/%d 个"
+                  % (len(out), len(targets)), flush=True)
+    finally:
+        pool.shutdown(wait=False, cancel_futures=True)
     return out
 
 
@@ -322,7 +378,12 @@ def main():
                             "last_commit": s["_last_commit"], "age_days": age,
                             "fail_streak": streak,
                             "reason": "fetch-failed x%d" % streak})
-            print("[剔除] %-34s 连续拉取失败 %d 轮" % (repo, path[:24], streak))
+            # 2026-12-03 修复：原来格式串有 3 个占位符但只传了 2 个参数
+            # （"%-34s 连续拉取失败 %d 轮" % (repo, path[:24], streak)），
+            # 导致 TypeError: %d format: a real number is required, not str，
+            # 每次有源达到剔除阈值时整个 refresh_sources 就崩掉。
+            print("[剔除] %-34s %-24s 连续拉取失败 %d 轮"
+                  % (repo, path[:24], streak))
             continue
 
         kept.append(s)
@@ -348,10 +409,23 @@ def main():
     files_cache = {}
     if repo_keys and not out_of_time():
         import concurrent.futures as cf
-        with cf.ThreadPoolExecutor(max_workers=refresh_workers) as pool:
-            for key, files in zip(repo_keys, pool.map(
-                    lambda k: repo_files(k[0], k[1]), repo_keys)):
-                files_cache[key] = files
+        # 2026-12-03：不能用 with 块 —— ThreadPoolExecutor.__exit__ 会 join
+        # 所有线程，卡在 DNS 的 worker 即使 future 已超时也照样把主线程拖住。
+        # 这里显式 shutdown(wait=False, cancel_futures=True)，超时直接放弃。
+        pool = cf.ThreadPoolExecutor(max_workers=refresh_workers)
+        try:
+            futs = {pool.submit(repo_files, k[0], k[1]): k for k in repo_keys}
+            for fut in cf.as_completed(futs, timeout=_pool_budget(len(repo_keys))):
+                key = futs[fut]
+                try:
+                    files_cache[key] = fut.result()
+                except Exception:  # noqa: BLE001
+                    files_cache[key] = []
+        except cf.TimeoutError:
+            print("[刷新] 仓库文件列表查询超时，已查到的 %d 个继续用"
+                  % len(files_cache), flush=True)
+        finally:
+            pool.shutdown(wait=False, cancel_futures=True)
 
     # 收集所有待查的候选文件，一次并发查时间
     cand_all = []
