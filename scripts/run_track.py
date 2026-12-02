@@ -348,6 +348,10 @@ def main():
 
     # 分辨率/方向检测已合并进 playback_probe.py（P2），不再单独跑。
 
+    # 多格式输出（P3）：转成各种客户端能用的格式，存 config/sub/
+    # 不同影视壳格式不兼容，多输出一份就多覆盖一批客户端。
+    run("export_formats.py")
+
     # 推送：只要验活成功就推（即使部分源不可用，产物本身是有效的）
     if "--no-push" in sys.argv:
         print("[跳过] 按参数要求不推送")
