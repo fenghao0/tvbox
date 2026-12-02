@@ -181,51 +181,6 @@ def extract_sites(data, label, stats=None):
     return [], "unknown"
 
 
-def extract_spiders(data, label):
-    """从一份配置里抽出 type=3 源（jar / js spider），单独输出。
-
-    为什么单独成档：
-      · type=3 的 api 不是 HTTP 接口，而是 Java 类名（csp_XXX）或 JS 解析器地址，
-        无法用 ?ac=list 验活 —— 混进主配置会污染已验证源的可信度
-      · 但影视壳（MisaTV / TVBox）原生支持这些格式，用户可能想用
-      · 所以「不验活、单独文件、按需加载」，零成本扩大可用源池
-
-    实测规模：type=1 约 479 个，type=3 约 2700 个（Java 2209 + JS 392）。
-
-    jar 字段处理：
-      Java spider 的 jar 有两种来源 —— 站点自带的 item.jar，或配置顶层 spider 字段
-      （公共 jar）。实测 1878 个 Java spider 里 994 个没有 item.jar，
-      必须补上顶层 spider，否则壳加载时找不到类。
-    """
-    if not isinstance(data, dict):
-        return []
-    top_jar = str(data.get("spider") or "").strip()
-    out = []
-    for item in (data.get("sites") or []):
-        if not isinstance(item, dict) or item.get("type") != 3:
-            continue
-        api = str(item.get("api") or "").strip()
-        if not api:
-            continue
-        # 相对路径（./lib/xxx.py）依赖配置仓库内的文件，远程用户拿不到，跳过
-        if api.startswith("./") or api.startswith("../"):
-            continue
-        jar = str(item.get("jar") or "").strip() or top_jar
-        out.append({
-            "key": item.get("key") or "",
-            "name": str(item.get("name") or api).strip(),
-            "type": 3,
-            "api": api,
-            "ext": str(item.get("ext") or ""),
-            "jar": jar,
-            "searchable": int(item.get("searchable") or 0),
-            "quickSearch": int(item.get("quickSearch") or 0),
-            "filterable": int(item.get("filterable") or 0),
-            "group": str(item.get("group") or "spider"),
-            "source": label,
-        })
-    return out
-
 
 def main():
     if not os.path.exists(MANIFEST):
@@ -242,7 +197,6 @@ def main():
     spider_only = 0
     stats = {}
     failed_labels = []    # 拉取/解析失败的来源，供 refresh_sources 判定是否长期失效
-    spiders = {}          # type=3 源，单独成档（不验活）
 
     # ---- 1) 并发下载所有来源的文本 ----
     # 原来逐个源串行下载（47 个来源 ≈ 100 秒）。这里只并发「下载」，
@@ -281,12 +235,6 @@ def main():
             fail_src += 1
             continue
 
-        # type=3 spider：单独收集，不参与验活与主排序
-        for sp in extract_spiders(data, entry["repo"]):
-            # 去重键：type + api + jar + ext（api 可能是类名，会重复）
-            sk = (sp["type"], sp["api"], sp["jar"], sp["ext"])
-            if sk not in spiders:
-                spiders[sk] = sp
 
         sites, kind = extract_sites(data, entry["repo"], stats)
         if kind == "multi":
@@ -342,74 +290,11 @@ def main():
         json.dump({"generated_at": payload["updated"], "repos": multi_repos},
                   f, ensure_ascii=False, indent=2)
 
-    # type=3 spider 单独成档：不验活，按来源分组，jar 类在前（数量最多）
-    spider_out = os.path.join(ROOT, "config", "tvbox-spider.json")
-    spider_list = sorted(
-        spiders.values(),
-        key=lambda s: (0 if str(s["api"]).startswith("csp_") else 1,
-                       s["source"], s["name"]))
-    # 站点太多电视会卡（上游文档明确提到），限制默认 300 个。
-    # 按来源仓库轮流取，避免全部来自同一个仓库。
-    spider_limit = int(os.environ.get("SPIDER_LIMIT", "300"))
-    if spider_limit > 0 and len(spider_list) > spider_limit:
-        # 按比例分配：Java 70% / JS 30%（JS 数量少但活性可能更高）
-        java_list = [s for s in spider_list if str(s["api"]).startswith("csp_")]
-        js_list = [s for s in spider_list if not str(s["api"]).startswith("csp_")]
-        n_java = int(spider_limit * 0.7)
-        n_js = spider_limit - n_java
-
-        def round_robin(pool, n):
-            """按来源仓库轮流取，避免全来自同一个仓库。"""
-            by_src = {}
-            for s in pool:
-                by_src.setdefault(s["source"], []).append(s)
-            out, i = [], 0
-            while len(out) < n and by_src:
-                for src in sorted(list(by_src)):
-                    if i < len(by_src[src]) and len(out) < n:
-                        out.append(by_src[src][i])
-                    if not by_src[src]:
-                        del by_src[src]
-                i += 1
-            return out
-
-        spider_list = round_robin(java_list, n_java) + round_robin(js_list, n_js)
-        spider_truncated = len(spiders) - len(spider_list)
-    else:
-        spider_truncated = 0
-    spider_payload = {
-        "name": "tvbox spider 源（未验活）",
-        "format": "cmstv/1",
-        "updated": now_text(),
-        "count": len(spider_list),
-        "note": "type=3 源（Java jar / JS 解析器），无法用 ?ac=list 验活。"
-                "影视壳原生支持，但未经验证，按需加载。"
-                "分类：csp_=Java spider，http*.js=JS 解析器。",
-        "by_kind": {
-            "java_csp": sum(1 for s in spider_list if str(s["api"]).startswith("csp_")),
-            "js": sum(1 for s in spider_list if str(s["api"]).lower().endswith(".js")),
-            "other": sum(1 for s in spider_list
-                         if not str(s["api"]).startswith("csp_")
-                         and not str(s["api"]).lower().endswith(".js")),
-        },
-        "total_collected": len(spiders),
-        "truncated": spider_truncated,
-        "note_limit": "限制 %d 个（上游文档提示站点太多电视会卡）；"
-                      "用 SPIDER_LIMIT=0 输出全部" % spider_limit,
-        "sites": spider_list,
-    }
-    with open(spider_out, "w", encoding="utf-8", newline="\n") as f:
-        json.dump(spider_payload, f, ensure_ascii=False, indent=2)
-        f.write("\n")
-
     print()
     print("[完成] 聚合 %d 个 type=1 源（来源成功 %d / 失败 %d，纯 spider 跳过 %d）"
           % (len(sites), ok_src, fail_src, spider_only))
     print("[输出] %s" % OUT)
     print("[输出] %s（%d 个多仓地址）" % (multi_out, len(multi_repos)))
-    print("[输出] %s（输出 %d / 收集 %d 个 type=3 spider：Java %d / JS %d）"
-          % (spider_out, len(spider_list), len(spiders),
-             spider_payload["by_kind"]["java_csp"], spider_payload["by_kind"]["js"]))
 
     # 失败来源清单：供 refresh_sources 判断「连续拉取失败」并自动剔除。
     # 不写这个文件的话，refresh 无法知道某个来源是「这轮临时失败」还是
