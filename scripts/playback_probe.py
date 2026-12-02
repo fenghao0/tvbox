@@ -399,6 +399,25 @@ def main():
         return 2
     status = load_json(STATUS, {}) or {}
     pool = [e for e in status.get("sites") or [] if e.get("ok") and e.get("items")]
+
+    # 2026-12-03 用户口径：播放测速只做「验活通过的普通源」，成人/三级/未确定源不测。
+    # adult_kind 由 probe_sources 的分类复核写入；缺失时退化为只排除 adult=True 的源。
+    # 设 PB_TEST_ADULT=1 可恢复「所有可用源都测」的旧行为。
+    test_adult = os.environ.get("PB_TEST_ADULT", "0") not in ("0", "false", "False")
+    if not test_adult:
+        before = len(pool)
+        kept = []
+        for e in pool:
+            kind = e.get("adult_kind")
+            if kind in ("adult", "triple"):
+                continue          # 成人 / 三级：不测
+            if kind is None and e.get("adult"):
+                continue          # 没有分类依据但已标成人：同样不测
+            kept.append(e)
+        pool = kept
+        print("[范围] 只测普通源（含未确定）：%d -> %d 个（跳过成人/三级 %d 个）"
+              % (before, len(pool), before - len(pool)), flush=True)
+
     if not pool:
         print("[结束] 没有可抽样的源")
         return 0
