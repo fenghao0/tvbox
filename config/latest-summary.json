@@ -1,0 +1,126 @@
+{
+ "at": "2026-12-02 10:08:49",
+ "ok": 189,
+ "total": 252,
+ "rate": 75.0,
+ "grace": 0,
+ "layers": {
+  "TLS": 39,
+  "CONTENT": 15,
+  "HTTP": 7,
+  "TCP": 1,
+  "NET": 1
+ },
+ "quality": {
+  "latency": {
+   "slow": 91,
+   "normal": 92,
+   "fast": 6
+  },
+  "stability": {
+   "steady": 187,
+   "flaky": 2
+  }
+ },
+ "alerts": [
+  "接口不一致：3/5 个节点与本地不一致（CDN 缓存滞后，用户可能拿到旧配置）"
+ ],
+ "endpoint": "3/5 个节点与本地不一致（CDN 缓存滞后，用户可能拿到旧配置）",
+ "endpoint_ok": true,
+ "playback": "",
+ "playback_sample": "抽样 12，可播 8，流畅 2",
+ "weekly": "",
+ "spider_observe": "日志观测 2 个（存活 1）",
+ "spider_result": "disabled",
+ "upstream": [
+  {
+   "repo": "zknjjjx/tvbox",
+   "files": 2,
+   "sites": 68
+  },
+  {
+   "repo": "cluntop/tvbox",
+   "files": 3,
+   "sites": 34
+  },
+  {
+   "repo": "huye0128/tvbox-subscription",
+   "files": 1,
+   "sites": 33
+  },
+  {
+   "repo": "Lightconer/tvbox-ysc-config",
+   "files": 7,
+   "sites": 26
+  },
+  {
+   "repo": "islikai/tvbox-aggregator",
+   "files": 1,
+   "sites": 19
+  },
+  {
+   "repo": "qist/tvbox",
+   "files": 5,
+   "sites": 17
+  },
+  {
+   "repo": "jiahua151526-maker/tvbox",
+   "files": 3,
+   "sites": 13
+  },
+  {
+   "repo": "looomix/TVbox-Configs",
+   "files": 1,
+   "sites": 12
+  },
+  {
+   "repo": "niubihu1/tvbox",
+   "files": 3,
+   "sites": 12
+  },
+  {
+   "repo": "TAO-2026-beep/iptv-hub",
+   "files": 1,
+   "sites": 8
+  },
+  {
+   "repo": "Inliang/tvbox",
+   "files": 1,
+   "sites": 4
+  },
+  {
+   "repo": "TANGZHUCC/tvbox-config",
+   "files": 1,
+   "sites": 2
+  },
+  {
+   "repo": "Daiwangyang/tvbox-probe",
+   "files": 1,
+   "sites": 2
+  },
+  {
+   "repo": "二月红",
+   "files": 1,
+   "sites": 1
+  },
+  {
+   "repo": "dxawi",
+   "files": 1,
+   "sites": 1
+  }
+ ],
+ "upstream_retired": [
+  "cluntop/tvbox",
+  "dlgt7/TVbox-interface",
+  "franksun1211/TVBOX",
+  "gaotianliuyun/gao",
+  "guot55/YGBH",
+  "jhzone/TVbox",
+  "mcp2016/TVBox",
+  "qist/tvbox",
+  "xiongjian83/TvBox",
+  "yangxiaoge/tvbox_cust"
+ ],
+ "raw_url": "https://raw.githubusercontent.com/fenghao0/tvbox/main/config/tvbox-ok.json",
+ "cdn_url": "https://cdn.jsdelivr.net/gh/fenghao0/tvbox@main/config/tvbox-ok.json"
+}
