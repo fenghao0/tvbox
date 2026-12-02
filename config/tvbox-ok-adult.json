@@ -16,9 +16,9 @@
     },
     {
       "key": "c002",
-      "name": "🔞玉兔",
+      "name": "💕老色逼(直连)",
       "type": 1,
-      "api": "https://apiyutu.com/api.php/provide/vod/?ac=list",
+      "api": "https://apilsbzy1.com/api.php/provide/vod/?ac=list",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
@@ -38,6 +38,17 @@
     },
     {
       "key": "c004",
+      "name": "🔞玉兔",
+      "type": 1,
+      "api": "https://apiyutu.com/api.php/provide/vod/?ac=list",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "ext": "",
+      "group": "采集源"
+    },
+    {
+      "key": "c005",
       "name": "成人06",
       "type": 1,
       "api": "http://apilj.com/api.php/provide/vod/at/json/",
@@ -48,17 +59,6 @@
       "group": "采集源",
       "orientation": "横屏",
       "resolution": "1280x720"
-    },
-    {
-      "key": "c005",
-      "name": "💕老色逼(直连)",
-      "type": 1,
-      "api": "https://apilsbzy1.com/api.php/provide/vod/?ac=list",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "ext": "",
-      "group": "采集源"
     },
     {
       "key": "c006",
@@ -115,9 +115,7 @@
       "quickSearch": 1,
       "filterable": 1,
       "ext": "",
-      "group": "采集源",
-      "orientation": "横屏",
-      "resolution": "1280x720"
+      "group": "采集源"
     },
     {
       "key": "c011",
@@ -156,16 +154,16 @@
     },
     {
       "key": "c014",
-      "name": "嘿嘿 | 采集",
+      "name": "AV | 采集",
       "type": 1,
-      "api": "https://api.heiapi.cc/api.php/provide/vod/",
+      "api": "https://api.souavzy.vip/api.php/provide/vod/at/json",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
       "ext": "",
       "group": "采集源",
       "orientation": "横屏",
-      "resolution": "1280x960"
+      "resolution": "1280x720"
     },
     {
       "key": "c015",
@@ -180,16 +178,16 @@
     },
     {
       "key": "c016",
-      "name": "AV | 采集",
+      "name": "嘿嘿 | 采集",
       "type": 1,
-      "api": "https://api.souavzy.vip/api.php/provide/vod/at/json",
+      "api": "https://api.heiapi.cc/api.php/provide/vod/",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
       "ext": "",
       "group": "采集源",
       "orientation": "横屏",
-      "resolution": "1280x720"
+      "resolution": "1280x960"
     },
     {
       "key": "c017",
@@ -274,30 +272,6 @@
     },
     {
       "key": "c024",
-      "name": "艾旦",
-      "type": 1,
-      "api": "https://lovedan.net/api.php/provide/vod",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "ext": "",
-      "group": "采集源"
-    },
-    {
-      "key": "c025",
-      "name": "豆豆 - NSFW",
-      "type": 1,
-      "api": "https://api.douapi.cc/api.php/provide/vod",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "ext": "",
-      "group": "采集源",
-      "orientation": "竖屏",
-      "resolution": "720x978"
-    },
-    {
-      "key": "c026",
       "name": "番号 | 采集",
       "type": 1,
       "api": "http://fhapi9.com/api.php/provide/vod/",
@@ -308,6 +282,30 @@
       "group": "采集源",
       "orientation": "横屏",
       "resolution": "1280x720"
+    },
+    {
+      "key": "c025",
+      "name": "艾旦",
+      "type": 1,
+      "api": "https://lovedan.net/api.php/provide/vod",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "ext": "",
+      "group": "采集源"
+    },
+    {
+      "key": "c026",
+      "name": "豆豆 - NSFW",
+      "type": 1,
+      "api": "https://api.douapi.cc/api.php/provide/vod",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "ext": "",
+      "group": "采集源",
+      "orientation": "竖屏",
+      "resolution": "720x978"
     },
     {
       "key": "c027",
@@ -325,17 +323,6 @@
       "name": "辣椒 | 采集",
       "type": 1,
       "api": "https://apilj.com/api.php/provide/vod/",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "ext": "",
-      "group": "采集源"
-    },
-    {
-      "key": "c029",
-      "name": "大地 - NSFW",
-      "type": 1,
-      "api": "https://dadiapi.com/feifei",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
