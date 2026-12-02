@@ -18,7 +18,7 @@ import urllib.parse
 import urllib.request
 from collections import Counter
 
-ROOT = r"E:\AI数据\DeepSeekHarnessWorkspace\tvbox-jk"
+ROOT = r"E:\AI数据\DeepSeekHarnessWorkspace\tvbox"
 MANIFEST = os.path.join(ROOT, "manifests", "sources.json")
 OUT = os.path.join(ROOT, "config", "spider-inventory.json")
 
