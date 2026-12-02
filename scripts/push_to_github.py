@@ -104,7 +104,7 @@ FILES = [
 # 只在本地保留、不推送的：data/seed.json、data/history/*（体积与隐私考虑）
 
 API = "https://api.github.com"
-UA = "dsh-tvbox-jk-tracker/1.0"
+UA = "dsh-tvbox-tracker/1.0"
 
 
 def read_token():
