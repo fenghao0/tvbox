@@ -2,7 +2,7 @@
 """把多个外部仓库的源配置聚合成一份跟踪清单。
 
 替代原来的 sync_upstream.py（那个只拉 fenghao0/tvbox 一个 cmstv.json）。
-现在 tvbox-jk 的职责是「深挖外部源」，所以从 manifests/sources.json
+现在 tvbox 的职责是「深挖外部源」，所以从 manifests/sources.json
 里读取全部来源，逐个拉取，抽取 type=1 直连源，去重后写出 cmstv.json。
 
 设计要点：
@@ -27,7 +27,7 @@ ROOT = os.path.dirname(HERE)
 MANIFEST = os.path.join(ROOT, "manifests", "sources.json")
 OUT = os.path.join(ROOT, "cmstv.json")
 
-UA = {"User-Agent": "tvbox-jk-aggregator/1.0"}
+UA = {"User-Agent": "tvbox-aggregator/1.0"}
 TIMEOUT = 25
 
 
@@ -263,7 +263,7 @@ def main():
     sites = sorted(collected.values(),
                    key=lambda s: (not s["adult"], -len(s["name"])))
     payload = {
-        "name": "tvbox-jk 聚合源",
+        "name": "tvbox 聚合源",
         "format": "cmstv/1",
         "updated": now_text(),
         "count": len(sites),
