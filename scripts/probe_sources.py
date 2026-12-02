@@ -1215,37 +1215,49 @@ CONTENT_ADULT = (
 
 
 def classify_by_content(api, timeout=None):
-    """抽样第一个分类的片名，按片名判定是否成人。
+    """按片名抽样判定是否成人。
 
     返回 True/False/None（None = 取不到，无法判断）。
+
+    2026-12-03 补强：很多 CMS 不返回 class 列表（实测「清水源」class=null），
+    但 ac=list 的首屏 list 里就有片名，足以判断内容性质。
+    原来 class 为空就直接放弃，导致这类成人源只能落进「未确定」档。
+    现在改为：
+      1. 有 class → 取第一个分类的 videolist 片名
+      2. 无 class → 直接用 ac=list 首屏的 list 片名
     """
-    try:
-        cats = fetch_categories(api, timeout=timeout)
-    except Exception:  # noqa: BLE001
-        return None
-    if not cats:
-        return None
     try:
         p = urllib.parse.urlsplit(api)
         q = [(k, v) for k, v in urllib.parse.parse_qsl(p.query)
              if k.lower() not in ("ac", "t", "pg")]
-        # 取第一个分类的 id
         url = make_probe_url(api, ac="list")
         req = urllib.request.Request(url, headers=UA, method="GET")
         with urllib.request.urlopen(req, timeout=timeout or TIMEOUT) as r:
             data = json.loads(r.read(3 * 1024 * 1024).decode("utf-8", "replace"))
-        classes = [x for x in (data.get("class") or []) if isinstance(x, dict)]
-        if not classes:
-            return None
+    except Exception:  # noqa: BLE001
+        return None
+    if not isinstance(data, dict):
+        return None
+
+    classes = [x for x in (data.get("class") or []) if isinstance(x, dict)]
+    d2 = None
+    if classes:
+        # 有分类：按第一个分类取片名（更聚焦）
         tid = classes[0].get("type_id")
         q += [("ac", "videolist"), ("t", str(tid)), ("pg", "1")]
         url2 = urllib.parse.urlunsplit((p.scheme, p.netloc, p.path,
                                         urllib.parse.urlencode(q), ""))
-        req2 = urllib.request.Request(url2, headers=UA, method="GET")
-        with urllib.request.urlopen(req2, timeout=timeout or TIMEOUT) as r2:
-            d2 = json.loads(r2.read(3 * 1024 * 1024).decode("utf-8", "replace"))
-    except Exception:  # noqa: BLE001
-        return None
+        try:
+            req2 = urllib.request.Request(url2, headers=UA, method="GET")
+            with urllib.request.urlopen(req2, timeout=timeout or TIMEOUT) as r2:
+                d2 = json.loads(r2.read(3 * 1024 * 1024).decode("utf-8", "replace"))
+        except Exception:  # noqa: BLE001
+            d2 = None
+
+    # 无分类，或按分类取失败：回退到 ac=list 首屏的 list
+    if not isinstance(d2, dict) or not (d2.get("list") or []):
+        d2 = data
+
     names = [str(x.get("vod_name") or "") for x in (d2.get("list") or [])][:10]
     if not names:
         return None
@@ -1303,6 +1315,10 @@ def refine_adult_by_category(status):
             if by_content is not None:
                 verdict = "adult" if by_content else "normal"
                 how = "内容"
+        # 关键字证据优先于「内容判普通」：片名抽样只有 10 条，可能恰好没命中；
+        # 而名字里写着 NSFW/黑料/麻豆 是明确无误的证据。
+        if verdict == "normal" and looks_adult_local(e.get("name"), e.get("api")):
+            verdict, how = "adult", "关键字"
         return e, cats, (verdict, m, a), how
 
     changed = []
@@ -1311,10 +1327,15 @@ def refine_adult_by_category(status):
         for e, cats, res, how in pool.map(one, targets):
             verdict, m, a = res
             before = bool(e.get("adult"))
-            # 关键修正：unknown 不能推翻已有的成人判定。
-            # 关键字已判成人的源（NSFW/黑料/麻豆…）若分类取不到，
-            # 仍应留在成人档 —— 严格口径下「宁可信其是」。
-            if verdict == "unknown" and before:
+            # 2026-12-03 修复：关键字是「底线证据」，不能被 unknown 推翻。
+            # 实测「白嫖 - NSFW」「黄AVZY - NSFW」「美少女 - NSFW」名字里
+            # 明确带 NSFW，但分类抓取失败（cats=[]）→ unknown → adult=False，
+            # 结果落进未确定档。这是错的：名字已构成明确证据。
+            # 现在：只要名称/域名命中成人关键字，未知一律按成人处理。
+            if verdict == "unknown" and looks_adult_local(e.get("name"), e.get("api")):
+                verdict = "adult"
+                how = "关键字"
+            elif verdict == "unknown" and before:
                 verdict = "adult"
                 how = how or "keyword"
             # 四档归属写在 adult_kind 上：adult / triple / normal / unknown
