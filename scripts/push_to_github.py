@@ -81,6 +81,9 @@ FILES = [
     "scripts/playback_via_spider.py",
     "scripts/misatv_spider_check.py",
     "scripts/sync_upstream.py",
+    # 播放抽样 + 分辨率检测（合并版，日常流程使用）
+    "scripts/playback_probe.py",
+    # 已合并进 playback_probe.py，保留作历史参考
     "scripts/playback_sample.py",
     "scripts/catchup.py",
     "scripts/source_quota.py",
