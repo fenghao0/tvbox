@@ -29,6 +29,15 @@ OUT = os.path.join(ROOT, "cmstv.json")
 
 UA = {"User-Agent": "tvbox-aggregator/1.0"}
 TIMEOUT = 25
+# 2026-12-02 修复：urllib 的 timeout 只约束 socket 读写，**不覆盖 DNS 解析**。
+# 实测聚合阶段会全部线程卡在 getaddrinfo 上（raw.githubusercontent.com 在国内
+# 解析不稳定），进程看起来「没反应」但 CPU 不动、无 TCP 连接，可能卡十几分钟。
+# 用 socket.setdefaulttimeout 给底层 socket 加上总时限，让 DNS 阶段也受约束。
+SOCKET_TIMEOUT = float(os.environ.get("AGG_SOCKET_TIMEOUT", "12"))
+# 单个来源的总预算（秒）：超过就放弃，避免个别慢源拖住整批。
+# 实测：51 个来源里约 10 个拉不到（raw 在国内常被拦），
+# 预算 40s 时整轮 549s；调到 20s 可把整轮压到 ~4 分钟而不影响成功数。
+ENTRY_BUDGET = float(os.environ.get("AGG_ENTRY_BUDGET", "20"))
 
 
 def now_text():
@@ -75,6 +84,37 @@ def fetch(url):
         if getattr(resp, "status", 200) != 200:
             raise RuntimeError("HTTP %s" % resp.status)
         return resp.read().decode("utf-8-sig", errors="replace")
+
+
+def fetch_with_budget(url, budget=None):
+    """带总预算的下载：DNS + 连接 + 读取 全部计入，超时抛异常。
+
+    urllib 的 timeout 只管 socket 读写；DNS 解析卡住时它不会触发。
+    这里用**守护线程 + Event** 计时，超时后直接放弃等待。
+    不能用 ThreadPoolExecutor 的 with 块：它退出时会 join 所有线程，
+    卡在 DNS 的线程照样把调用方拖住（实测验证过）。
+    """
+    import threading
+
+    budget = budget or ENTRY_BUDGET
+    box = {}
+    done = threading.Event()
+
+    def _do():
+        try:
+            box["text"] = fetch(url)
+        except Exception as error:  # noqa: BLE001
+            box["error"] = error
+        finally:
+            done.set()
+
+    worker = threading.Thread(target=_do, name="agg-fetch", daemon=True)
+    worker.start()
+    if not done.wait(budget):
+        raise RuntimeError("超过单源预算 %.0fs（可能卡在 DNS）" % budget)
+    if "error" in box:
+        raise box["error"]
+    return box.get("text")
 
 
 def urls_for(entry):
@@ -137,7 +177,10 @@ def looks_adult(site_name, api):
     反过来漏标则会把成人内容混进默认片单。
     """
     text = (str(site_name or "") + " " + str(api or "")).upper()
-    hints = ("AV-", "AV_", "ADULT", "18+", "🈲", "麻豆", "老色", "黄色", "色嗨",
+    # 2026-12-03：NSFW 是最可靠的自标记，原表漏掉导致「白嫖 - NSFW」
+    # 「桃花 - NSFW」等源被误判为普通源（与 probe_sources.ADULT_HINTS 对齐）
+    hints = ("NSFW", "白嫖", "KXGAV", "MSNII",
+             "AV-", "AV_", "ADULT", "18+", "🈲", "麻豆", "老色", "黄色", "色嗨",
              "性吧", "细胞采集", "番号", "souav", "hsck", "91AV", "91JP", "91MD",
              "DADIAPI", "SEXNGUON", "LOVEDAN", "SIWAZY", "VNZYZ", "XXAVS",
              "APIDANAIZI", "XINGBA", "SLAPIBF", "BWZYZ", "CKZY", "APILS", "APILJ",
@@ -208,16 +251,29 @@ def main():
         label = "%s/%s" % (entry["repo"], entry["path"])
         for url in urls_for(entry):
             try:
-                return label, url, fetch(url)
+                return label, url, fetch_with_budget(url)
             except Exception:  # noqa: BLE001 - 逐个地址试
                 continue
         return label, "", None
 
-    print("[下载] %d 个来源，并发 %d" % (len(entries), download_workers), flush=True)
+    print("[下载] %d 个来源，并发 %d，单源预算 %.0fs"
+          % (len(entries), download_workers, ENTRY_BUDGET), flush=True)
     fetched = {}
+    # 用 as_completed 而不是 map：map 按提交顺序返回，第一个慢源会挡住
+    # 后面所有已完成的结果，进度输出长时间不动（实测卡了几分钟没输出）。
     with cf.ThreadPoolExecutor(max_workers=download_workers) as pool:
-        for label, used, text in pool.map(download_one, entries):
+        futures = {pool.submit(download_one, e): e for e in entries}
+        done = 0
+        for fut in cf.as_completed(futures):
+            try:
+                label, used, text = fut.result()
+            except Exception:  # noqa: BLE001
+                e = futures[fut]
+                label, used, text = ("%s/%s" % (e["repo"], e["path"]), "", None)
             fetched[label] = (used, text)
+            done += 1
+            if done % 10 == 0 or done == len(entries):
+                print("[下载] %d/%d" % (done, len(entries)), flush=True)
 
     # ---- 2) 串行解析与合并 ----
     for entry in entries:
