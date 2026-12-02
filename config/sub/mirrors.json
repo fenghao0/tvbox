@@ -1,0 +1,23 @@
+{
+ "generated_at": "2026-12-02 16:01:37",
+ "note": "同一份配置的多个镜像地址，按可用性排序。国内 raw 常被拦，优先用前面的代理。",
+ "config": "tvbox-ok-normal.json",
+ "mirrors": [
+  {
+   "node": "ghproxy",
+   "url": "https://ghproxy.net/https://raw.githubusercontent.com/fenghao0/tvbox/main/config/tvbox-ok-normal.json"
+  },
+  {
+   "node": "gh-proxy",
+   "url": "https://gh-proxy.org/https://raw.githubusercontent.com/fenghao0/tvbox/main/config/tvbox-ok-normal.json"
+  },
+  {
+   "node": "ghfast",
+   "url": "https://ghfast.top/https://raw.githubusercontent.com/fenghao0/tvbox/main/config/tvbox-ok-normal.json"
+  },
+  {
+   "node": "raw",
+   "url": "https://raw.githubusercontent.com/fenghao0/tvbox/main/config/tvbox-ok-normal.json"
+  }
+ ]
+}
