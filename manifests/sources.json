@@ -8,7 +8,7 @@
       "path": "tvbox.json",
       "_note": "主源（原始仓库，替代 fenghao0 镜像）",
       "_last_commit": "2026-12-02",
-      "_age_days": 0
+      "_age_days": 1
     },
     {
       "repo": "Lightconer/tvbox-ysc-config",
@@ -16,7 +16,7 @@
       "path": "output/单仓聚合.json",
       "_note": "549 站/39 直连",
       "_last_commit": "2026-11-27",
-      "_age_days": 5
+      "_age_days": 6
     },
     {
       "repo": "cluntop/tvbox",
@@ -24,14 +24,14 @@
       "path": "box.json",
       "_note": "101 站/20 直连",
       "_last_commit": "2026-11-11",
-      "_age_days": 20
+      "_age_days": 21
     },
     {
       "repo": "niubihu1/tvbox",
       "branch": "main",
       "path": "1.json",
       "_note": "195 站/22 直连",
-      "_last_commit": "2026-12-02",
+      "_last_commit": "2026-12-03",
       "_age_days": 0
     },
     {
@@ -40,14 +40,14 @@
       "path": "output/laoliubei.json",
       "_note": "老刘备 234 站/15 直连",
       "_last_commit": "2026-10-16",
-      "_age_days": 47
+      "_age_days": 48
     },
     {
       "repo": "qist/tvbox",
       "branch": "master",
       "path": "jsm.json",
       "_note": "161 站/14 直连",
-      "_last_commit": "2026-12-02",
+      "_last_commit": "2026-12-03",
       "_age_days": 0
     },
     {
@@ -55,7 +55,7 @@
       "branch": "master",
       "path": "dianshi.json",
       "_note": "162 站/14 直连",
-      "_last_commit": "2026-12-02",
+      "_last_commit": "2026-12-03",
       "_age_days": 0
     },
     {
@@ -64,7 +64,7 @@
       "path": "fun.json",
       "_note": "87 站/28 直连",
       "_last_commit": "2026-11-09",
-      "_age_days": 22
+      "_age_days": 23
     },
     {
       "repo": "Lightconer/tvbox-ysc-config",
@@ -72,7 +72,7 @@
       "path": "output/xiaoma.json",
       "_note": "62 站/15 直连",
       "_last_commit": "2026-10-16",
-      "_age_days": 47
+      "_age_days": 48
     },
     {
       "repo": "Lightconer/tvbox-ysc-config",
@@ -80,7 +80,7 @@
       "path": "output/4k.json",
       "_note": "53 站/9 直连，4K 专用",
       "_last_commit": "2026-08-28",
-      "_age_days": 96
+      "_age_days": 97
     },
     {
       "repo": "qist/tvbox",
@@ -88,7 +88,7 @@
       "path": "99188.json",
       "_note": "64 站/23 直连",
       "_last_commit": "2026-09-07",
-      "_age_days": 86
+      "_age_days": 87
     },
     {
       "repo": "cluntop/tvbox",
@@ -96,7 +96,7 @@
       "path": "jsm.json",
       "_note": "79 站/6 直连",
       "_last_commit": "2026-11-18",
-      "_age_days": 14
+      "_age_days": 15
     },
     {
       "repo": "niubihu1/tvbox",
@@ -104,14 +104,14 @@
       "path": "自用仓库.txt",
       "_note": "多仓 22 个",
       "_last_commit": "2026-11-26",
-      "_age_days": 5
+      "_age_days": 6
     },
     {
       "repo": "niubihu1/tvbox",
       "branch": "main",
       "path": "tv8.json",
       "_note": "多仓 16 个",
-      "_last_commit": "2026-12-02",
+      "_last_commit": "2026-12-03",
       "_age_days": 0
     },
     {
@@ -120,7 +120,7 @@
       "path": "tvboxmuti.json",
       "_note": "多仓 15 个",
       "_last_commit": "2026-11-25",
-      "_age_days": 7
+      "_age_days": 8
     },
     {
       "repo": "Lightconer/tvbox-ysc-config",
@@ -128,7 +128,7 @@
       "path": "output/tinghao.json",
       "_note": "多仓 32 个",
       "_last_commit": "2026-10-16",
-      "_age_days": 47
+      "_age_days": 48
     },
     {
       "repo": "Lightconer/tvbox-ysc-config",
@@ -136,7 +136,7 @@
       "path": "output/shiguang.json",
       "_note": "多仓 54 个",
       "_last_commit": "2026-10-16",
-      "_age_days": 47
+      "_age_days": 48
     },
     {
       "repo": "mcp2016/TVBox",
@@ -144,7 +144,7 @@
       "path": "urls.json",
       "_note": "多仓 4 个",
       "_last_commit": "2026-10-09",
-      "_age_days": 54
+      "_age_days": 55
     },
     {
       "repo": "Lightconer/tvbox-ysc-config",
@@ -152,7 +152,7 @@
       "path": "output/多仓订阅.json",
       "_note": "auto-discovered 2026-10-16",
       "_last_commit": "2026-10-16",
-      "_age_days": 46
+      "_age_days": 47
     },
     {
       "repo": "qist/tvbox",
@@ -160,7 +160,7 @@
       "path": "tools/dianshi.json",
       "_note": "auto-discovered 2026-11-30",
       "_last_commit": "2026-12-01",
-      "_age_days": 1
+      "_age_days": 2
     },
     {
       "repo": "qist/tvbox",
@@ -168,7 +168,7 @@
       "path": "tools/jsm.json",
       "_note": "auto-discovered 2026-11-30",
       "_last_commit": "2026-12-01",
-      "_age_days": 1
+      "_age_days": 2
     },
     {
       "repo": "俊佬",
@@ -185,7 +185,7 @@
       "path": "XYQTVBox.json",
       "_note": "expand: 香雅情（zknjjjx repos.py）",
       "_last_commit": "2026-11-26",
-      "_age_days": 5
+      "_age_days": 6
     },
     {
       "repo": "老刘备",
@@ -219,7 +219,7 @@
       "branch": "main",
       "path": "output/tvbox.json",
       "_note": "discover: 50 个直连源（2026-12-01）",
-      "_last_commit": "2026-12-02",
+      "_last_commit": "2026-12-03",
       "_age_days": 0
     },
     {
@@ -228,7 +228,7 @@
       "path": "sites.json",
       "_note": "discover: 9 个直连源（2026-12-01）",
       "_last_commit": "2026-11-08",
-      "_age_days": 24
+      "_age_days": 25
     },
     {
       "repo": "danqilin710/tvbox-config",
@@ -236,14 +236,14 @@
       "path": "qilin.json",
       "_note": "discover: 10 个直连源（2026-12-01）",
       "_last_commit": "2026-11-26",
-      "_age_days": 6
+      "_age_days": 7
     },
     {
       "repo": "Daiwangyang/tvbox-probe",
       "branch": "main",
       "path": "my.json",
       "_note": "discover: 8 个直连源（2026-12-01）",
-      "_last_commit": "2026-12-02",
+      "_last_commit": "2026-12-03",
       "_age_days": 0
     },
     {
@@ -251,15 +251,15 @@
       "branch": "main",
       "path": "merged.json",
       "_note": "discover: 10 个直连源（2026-12-01）",
-      "_last_commit": "2026-12-01",
-      "_age_days": 1
+      "_last_commit": "2026-12-02",
+      "_age_days": 0
     },
     {
       "repo": "islikai/tvbox-aggregator",
       "branch": "main",
       "path": "dist/config.json",
       "_note": "discover: 68 个直连源（2026-12-01）",
-      "_last_commit": "2026-12-02",
+      "_last_commit": "2026-12-03",
       "_age_days": 0
     },
     {
@@ -268,15 +268,15 @@
       "path": "tvbox.json",
       "_note": "discover: 11 个直连源（2026-12-01）",
       "_last_commit": "2026-12-02",
-      "_age_days": 0
+      "_age_days": 1
     },
     {
       "repo": "wwen1333/tvbox-source-harvester",
       "branch": "main",
       "path": "output/tvbox.json",
       "_note": "discover: 3 个直连源（2026-12-01）",
-      "_last_commit": "2026-12-01",
-      "_age_days": 1
+      "_last_commit": "2026-12-02",
+      "_age_days": 0
     },
     {
       "repo": "TANGZHUCC/tvbox-config",
@@ -284,7 +284,7 @@
       "path": "sources.json",
       "_note": "discover: 3 个直连源（2026-12-01）",
       "_last_commit": "2026-10-06",
-      "_age_days": 57
+      "_age_days": 58
     },
     {
       "repo": "YiMing918/ym-tvbox",
@@ -300,7 +300,7 @@
       "path": "zijian.json",
       "_note": "discover: 80 个直连源（2026-12-01）",
       "_last_commit": "2026-11-20",
-      "_age_days": 12
+      "_age_days": 13
     },
     {
       "repo": "looomix/TVbox-Configs",
@@ -308,7 +308,7 @@
       "path": "api/tvbox.json",
       "_note": "discover: 77 个直连源（2026-12-01）",
       "_last_commit": "2026-12-01",
-      "_age_days": 1
+      "_age_days": 2
     },
     {
       "repo": "jiahua151526-maker/tvbox",
@@ -316,7 +316,7 @@
       "path": "ysc_cms.json",
       "_note": "auto-discovered 2026-12-01",
       "_last_commit": "2026-12-01",
-      "_age_days": 1
+      "_age_days": 2
     },
     {
       "repo": "jiahua151526-maker/tvbox",
@@ -324,7 +324,7 @@
       "path": "ysc_config.json",
       "_note": "auto-discovered 2026-12-01",
       "_last_commit": "2026-12-01",
-      "_age_days": 1
+      "_age_days": 2
     },
     {
       "repo": "danqilin710/tvbox-config",
@@ -332,7 +332,7 @@
       "path": "qilin_plus_final_test.json",
       "_note": "auto-discovered 2026-12-01",
       "_last_commit": "2026-12-01",
-      "_age_days": 1
+      "_age_days": 2
     },
     {
       "repo": "danqilin710/tvbox-config",
@@ -340,7 +340,7 @@
       "path": "qilin_plus_test.json",
       "_note": "auto-discovered 2026-11-30",
       "_last_commit": "2026-11-30",
-      "_age_days": 2
+      "_age_days": 3
     }
   ],
   "retired": [
