@@ -93,7 +93,8 @@
       "tier": "slow",
       "stability": "steady",
       "adult_kind": "adult",
-      "adult_source": "keyword"
+      "adult_source": "keyword",
+      "mirror_of": "🔞玉兔"
     },
     {
       "name": "美少女 - NSFW",
@@ -151,7 +152,8 @@
       "tier": "normal",
       "stability": "steady",
       "adult_kind": "adult",
-      "adult_source": "keyword"
+      "adult_source": "keyword",
+      "mirror_of": "鸡坤 | 采集"
     },
     {
       "name": "白嫖 - NSFW",
@@ -238,7 +240,8 @@
       "tier": "slow",
       "stability": "steady",
       "adult_kind": "adult",
-      "adult_source": "keyword"
+      "adult_source": "keyword",
+      "mirror_of": "森林 | 采集"
     },
     {
       "name": "豆豆 - NSFW",
@@ -466,7 +469,8 @@
       "tier": "slow",
       "stability": "steady",
       "adult_kind": "adult",
-      "adult_source": "keyword"
+      "adult_source": "keyword",
+      "mirror_of": "🔞奥斯卡"
     },
     {
       "name": "💕老色逼(直连)",
@@ -495,7 +499,8 @@
       "tier": "slow",
       "stability": "steady",
       "adult_kind": "adult",
-      "adult_source": "keyword"
+      "adult_source": "keyword",
+      "mirror_of": "🔞玉兔"
     },
     {
       "name": "★精品下(直连)",
@@ -524,7 +529,8 @@
       "tier": "slow",
       "stability": "steady",
       "adult_kind": "adult",
-      "adult_source": "keyword"
+      "adult_source": "keyword",
+      "mirror_count": 2
     },
     {
       "name": "· *麻豆视频2",
@@ -553,7 +559,8 @@
       "tier": "slow",
       "stability": "flaky",
       "adult_kind": "adult",
-      "adult_source": "keyword"
+      "adult_source": "keyword",
+      "mirror_of": "★魔法(直连)"
     },
     {
       "name": "艾旦 | 采集",
@@ -582,7 +589,8 @@
       "tier": "slow",
       "stability": "steady",
       "adult_kind": "adult",
-      "adult_source": "keyword"
+      "adult_source": "keyword",
+      "mirror_of": "艾旦"
     },
     {
       "name": "精品 | 采集",
@@ -611,7 +619,8 @@
       "tier": "fast",
       "stability": "flaky",
       "adult_kind": "adult",
-      "adult_source": "keyword"
+      "adult_source": "keyword",
+      "mirror_of": "★精品下(直连)"
     },
     {
       "name": "沙鱼 | 采集",
@@ -669,7 +678,8 @@
       "tier": "fast",
       "stability": "flaky",
       "adult_kind": "adult",
-      "adult_source": "keyword"
+      "adult_source": "keyword",
+      "mirror_of": "91麻豆"
     },
     {
       "name": "番号 | 采集",
@@ -698,7 +708,8 @@
       "tier": "slow",
       "stability": "steady",
       "adult_kind": "adult",
-      "adult_source": "keyword"
+      "adult_source": "keyword",
+      "mirror_count": 2
     },
     {
       "name": "辣椒 | 采集",
@@ -727,7 +738,8 @@
       "tier": "slow",
       "stability": "steady",
       "adult_kind": "adult",
-      "adult_source": "keyword"
+      "adult_source": "keyword",
+      "mirror_count": 4
     },
     {
       "name": "奶香 | 采集",
@@ -785,7 +797,8 @@
       "tier": "slow",
       "stability": "steady",
       "adult_kind": "adult",
-      "adult_source": "keyword"
+      "adult_source": "keyword",
+      "mirror_count": 2
     },
     {
       "name": "玉兔 | 采集",
@@ -814,7 +827,8 @@
       "tier": "slow",
       "stability": "steady",
       "adult_kind": "adult",
-      "adult_source": "keyword"
+      "adult_source": "keyword",
+      "mirror_of": "🔞玉兔"
     },
     {
       "name": "森林 | 采集",
@@ -843,7 +857,8 @@
       "tier": "slow",
       "stability": "steady",
       "adult_kind": "adult",
-      "adult_source": "keyword"
+      "adult_source": "keyword",
+      "mirror_count": 3
     },
     {
       "name": "♥森林(直连)",
@@ -872,7 +887,8 @@
       "tier": "slow",
       "stability": "steady",
       "adult_kind": "adult",
-      "adult_source": "keyword"
+      "adult_source": "keyword",
+      "mirror_of": "森林 | 采集"
     },
     {
       "name": "💕越南(直连)",
@@ -901,7 +917,8 @@
       "tier": "slow",
       "stability": "steady",
       "adult_kind": "adult",
-      "adult_source": "keyword"
+      "adult_source": "keyword",
+      "mirror_of": "越南"
     },
     {
       "name": "· *辣椒资源",
@@ -930,7 +947,8 @@
       "tier": "slow",
       "stability": "steady",
       "adult_kind": "adult",
-      "adult_source": "keyword"
+      "adult_source": "keyword",
+      "mirror_of": "辣椒 | 采集"
     },
     {
       "name": "辣椒(FQ)",
@@ -959,7 +977,8 @@
       "tier": "slow",
       "stability": "steady",
       "adult_kind": "adult",
-      "adult_source": "keyword"
+      "adult_source": "keyword",
+      "mirror_of": "辣椒 | 采集"
     },
     {
       "name": "· 91md",
@@ -1044,7 +1063,8 @@
       "tier": "slow",
       "stability": "steady",
       "adult_kind": "adult",
-      "adult_source": "keyword"
+      "adult_source": "keyword",
+      "mirror_of": "辣椒 | 采集"
     },
     {
       "name": "91麻豆",
@@ -1073,7 +1093,8 @@
       "tier": "fast",
       "stability": "flaky",
       "adult_kind": "adult",
-      "adult_source": "keyword"
+      "adult_source": "keyword",
+      "mirror_count": 2
     },
     {
       "name": "成人23",
@@ -1156,7 +1177,8 @@
       "tier": "slow",
       "stability": "steady",
       "adult_kind": "adult",
-      "adult_source": "keyword"
+      "adult_source": "keyword",
+      "mirror_count": 2
     },
     {
       "name": "🔞奥斯卡",
@@ -1185,7 +1207,8 @@
       "tier": "normal",
       "stability": "steady",
       "adult_kind": "adult",
-      "adult_source": "keyword"
+      "adult_source": "keyword",
+      "mirror_count": 2
     },
     {
       "name": "CK资源",
@@ -1243,7 +1266,8 @@
       "tier": "slow",
       "stability": "steady",
       "adult_kind": "adult",
-      "adult_source": "keyword"
+      "adult_source": "keyword",
+      "mirror_of": "X色仓库"
     },
     {
       "name": "🔞玉兔",
@@ -1272,7 +1296,8 @@
       "tier": "slow",
       "stability": "steady",
       "adult_kind": "adult",
-      "adult_source": "keyword"
+      "adult_source": "keyword",
+      "mirror_count": 4
     },
     {
       "name": "越南",
@@ -1301,7 +1326,8 @@
       "tier": "slow",
       "stability": "steady",
       "adult_kind": "adult",
-      "adult_source": "keyword"
+      "adult_source": "keyword",
+      "mirror_count": 2
     },
     {
       "name": "艾旦",
@@ -1330,7 +1356,8 @@
       "tier": "slow",
       "stability": "steady",
       "adult_kind": "adult",
-      "adult_source": "keyword"
+      "adult_source": "keyword",
+      "mirror_count": 2
     },
     {
       "name": "大地",
@@ -1385,7 +1412,8 @@
       "kb_s": 0.0,
       "tier": "fast",
       "stability": "flaky",
-      "adult_kind": "normal"
+      "adult_kind": "normal",
+      "mirror_of": "如意资源"
     },
     {
       "name": "[650ms|直播] 👖裤佬丨采集 「tvyuan」 [1.0s]",
@@ -1443,7 +1471,8 @@
       "tier": "slow",
       "stability": "steady",
       "adult_kind": "normal",
-      "adult_source": "分类"
+      "adult_source": "分类",
+      "mirror_of": "鸭鸭"
     },
     {
       "name": "[474ms|123] 电影天堂 「tvyuan」 [0.0s]",
@@ -1471,7 +1500,8 @@
       "kb_s": 0.0,
       "tier": "slow",
       "stability": "flaky",
-      "adult_kind": "normal"
+      "adult_kind": "normal",
+      "mirror_of": "🍀┃天堂┃资源 440ms"
     },
     {
       "name": "[650ms|直播] 🐝量子资源 「tvyuan」 [0.2s]",
@@ -1499,7 +1529,8 @@
       "kb_s": 0.0,
       "tier": "slow",
       "stability": "flaky",
-      "adult_kind": "normal"
+      "adult_kind": "normal",
+      "mirror_of": "🥑┃量子┃资源"
     },
     {
       "name": "[650ms|直播] 🐝非凡资源 「tvyuan」 [1.4s]",
@@ -1528,7 +1559,8 @@
       "tier": "slow",
       "stability": "flaky",
       "adult_kind": "normal",
-      "adult_source": "分类"
+      "adult_source": "分类",
+      "mirror_of": "非凡"
     },
     {
       "name": "快车 (caiji.kuaichezy.org 2)",
@@ -1556,7 +1588,8 @@
       "kb_s": 0.0,
       "tier": "slow",
       "stability": "steady",
-      "adult_kind": "normal"
+      "adult_kind": "normal",
+      "mirror_of": "鸭鸭"
     },
     {
       "name": "zy.jinchancaiji.com┃采集",
@@ -1611,7 +1644,8 @@
       "kb_s": 0.0,
       "tier": "slow",
       "stability": "steady",
-      "adult_kind": "normal"
+      "adult_kind": "normal",
+      "mirror_of": "鸭鸭"
     },
     {
       "name": "最大 (api.zuidapi.com 2)",
@@ -1640,7 +1674,8 @@
       "tier": "slow",
       "stability": "steady",
       "adult_kind": "normal",
-      "adult_source": "分类"
+      "adult_source": "分类",
+      "mirror_of": "鸭鸭"
     },
     {
       "name": "速播 (suboziyuan.net 2)",
@@ -1669,7 +1704,8 @@
       "tier": "slow",
       "stability": "steady",
       "adult_kind": "normal",
-      "adult_source": "分类"
+      "adult_source": "分类",
+      "mirror_of": "subocj.com┃采集"
     },
     {
       "name": "api.1080zyku.com┃采集",
@@ -1726,7 +1762,8 @@
       "tier": "slow",
       "stability": "steady",
       "adult_kind": "normal",
-      "adult_source": "分类"
+      "adult_source": "分类",
+      "mirror_of": "红牛"
     },
     {
       "name": "红牛资源·hongniuzy3┃采集",
@@ -1755,7 +1792,8 @@
       "tier": "normal",
       "stability": "steady",
       "adult_kind": "normal",
-      "adult_source": "分类"
+      "adult_source": "分类",
+      "mirror_of": "红牛"
     },
     {
       "name": "caiji.dbzy5.com┃采集",
@@ -1945,7 +1983,8 @@
       "kb_s": 0.0,
       "tier": "fast",
       "stability": "steady",
-      "adult_kind": "normal"
+      "adult_kind": "normal",
+      "mirror_of": "🥑┃量子┃资源"
     },
     {
       "name": "to.to-long.com┃采集",
@@ -2082,7 +2121,8 @@
       "tier": "slow",
       "stability": "steady",
       "adult_kind": "normal",
-      "adult_source": "分类"
+      "adult_source": "分类",
+      "mirror_of": "360资源"
     },
     {
       "name": "🍀┃巨量┃资源·1号VIP源",
@@ -2167,7 +2207,8 @@
       "tier": "slow",
       "stability": "steady",
       "adult_kind": "normal",
-      "adult_source": "分类"
+      "adult_source": "分类",
+      "mirror_count": 4
     },
     {
       "name": "zy.sh0o.cn┃采集",
@@ -2249,7 +2290,8 @@
       "kb_s": 51.8,
       "tier": "slow",
       "stability": "steady",
-      "adult_kind": "normal"
+      "adult_kind": "normal",
+      "mirror_count": 4
     },
     {
       "name": "豆瓣资源·dbzy┃采集",
@@ -2332,7 +2374,8 @@
       "tier": "normal",
       "stability": "steady",
       "adult_kind": "normal",
-      "adult_source": "分类"
+      "adult_source": "分类",
+      "mirror_of": "非凡"
     },
     {
       "name": "fqzy4.me┃采集",
@@ -2388,7 +2431,8 @@
       "tier": "normal",
       "stability": "steady",
       "adult_kind": "normal",
-      "adult_source": "分类"
+      "adult_source": "分类",
+      "mirror_of": "非凡"
     },
     {
       "name": "影视 | 极速[直连]",
@@ -2417,7 +2461,8 @@
       "tier": "normal",
       "stability": "steady",
       "adult_kind": "normal",
-      "adult_source": "分类"
+      "adult_source": "分类",
+      "mirror_of": "豪华"
     },
     {
       "name": "影视 | 暴風[直连]",
@@ -2445,7 +2490,8 @@
       "kb_s": 0.0,
       "tier": "slow",
       "stability": "flaky",
-      "adult_kind": "normal"
+      "adult_kind": "normal",
+      "mirror_of": "★暴风资源"
     },
     {
       "name": "影视 • 尤酷[直连]",
@@ -2474,7 +2520,8 @@
       "tier": "slow",
       "stability": "flaky",
       "adult_kind": "adult",
-      "adult_source": "伦理内容"
+      "adult_source": "伦理内容",
+      "mirror_of": "樱花资源"
     },
     {
       "name": "非凡资源·cj┃采集",
@@ -2503,7 +2550,8 @@
       "tier": "slow",
       "stability": "flaky",
       "adult_kind": "normal",
-      "adult_source": "分类"
+      "adult_source": "分类",
+      "mirror_of": "非凡"
     },
     {
       "name": "souav | 采集",
@@ -2532,7 +2580,8 @@
       "tier": "slow",
       "stability": "steady",
       "adult_kind": "adult",
-      "adult_source": "keyword"
+      "adult_source": "keyword",
+      "mirror_of": "AV | 采集"
     },
     {
       "name": "wujinapi无尽",
@@ -2561,7 +2610,8 @@
       "tier": "slow",
       "stability": "steady",
       "adult_kind": "adult",
-      "adult_source": "分类"
+      "adult_source": "分类",
+      "mirror_of": "无尽"
     },
     {
       "name": "优质库1080zyk",
@@ -2589,7 +2639,8 @@
       "kb_s": 6.0,
       "tier": "slow",
       "stability": "steady",
-      "adult_kind": "normal"
+      "adult_kind": "normal",
+      "mirror_of": "优质 | 采集"
     },
     {
       "name": "· iQIYI｜采集",
@@ -2618,7 +2669,8 @@
       "tier": "slow",
       "stability": "steady",
       "adult_kind": "normal",
-      "adult_source": "分类"
+      "adult_source": "分类",
+      "mirror_of": "爱奇艺┃采集"
     },
     {
       "name": "iKun资源┃采集",
@@ -2647,7 +2699,8 @@
       "tier": "fast",
       "stability": "steady",
       "adult_kind": "normal",
-      "adult_source": "分类"
+      "adult_source": "分类",
+      "mirror_of": "IK"
     },
     {
       "name": "U酷资源88┃采集",
@@ -2676,7 +2729,8 @@
       "tier": "slow",
       "stability": "steady",
       "adult_kind": "adult",
-      "adult_source": "伦理内容"
+      "adult_source": "伦理内容",
+      "mirror_of": "樱花资源"
     },
     {
       "name": "快播资源网站┃采集",
@@ -2731,7 +2785,8 @@
       "kb_s": 0.0,
       "tier": "slow",
       "stability": "steady",
-      "adult_kind": "normal"
+      "adult_kind": "normal",
+      "mirror_of": "🍀┃天堂┃资源 440ms"
     },
     {
       "name": "· ⚽┃酷克┃体育",
@@ -2789,7 +2844,8 @@
       "tier": "slow",
       "stability": "steady",
       "adult_kind": "normal",
-      "adult_source": "分类"
+      "adult_source": "分类",
+      "mirror_of": "360资源"
     },
     {
       "name": "华为吧资源┃采集",
@@ -2953,7 +3009,8 @@
       "tier": "slow",
       "stability": "steady",
       "adult_kind": "adult",
-      "adult_source": "分类"
+      "adult_source": "分类",
+      "mirror_of": "无尽"
     },
     {
       "name": "色猫2 | 采集",
@@ -3036,7 +3093,8 @@
       "tier": "slow",
       "stability": "steady",
       "adult_kind": "adult",
-      "adult_source": "keyword"
+      "adult_source": "keyword",
+      "mirror_count": 2
     },
     {
       "name": "523 | 采集",
@@ -3092,7 +3150,8 @@
       "tier": "normal",
       "stability": "steady",
       "adult_kind": "adult",
-      "adult_source": "keyword"
+      "adult_source": "keyword",
+      "mirror_of": "155 | 采集"
     },
     {
       "name": "★360m3u8",
@@ -3149,7 +3208,8 @@
       "tier": "slow",
       "stability": "steady",
       "adult_kind": "normal",
-      "adult_source": "分类"
+      "adult_source": "分类",
+      "mirror_of": "360资源"
     },
     {
       "name": "暴风资源┃采集",
@@ -3177,7 +3237,8 @@
       "kb_s": 0.0,
       "tier": "slow",
       "stability": "steady",
-      "adult_kind": "normal"
+      "adult_kind": "normal",
+      "mirror_of": "★暴风资源"
     },
     {
       "name": "量子资源┃采集",
@@ -3205,7 +3266,8 @@
       "kb_s": 0.0,
       "tier": "slow",
       "stability": "steady",
-      "adult_kind": "normal"
+      "adult_kind": "normal",
+      "mirror_of": "🥑┃量子┃资源"
     },
     {
       "name": "樱花资源┃采集",
@@ -3290,7 +3352,8 @@
       "tier": "slow",
       "stability": "steady",
       "adult_kind": "normal",
-      "adult_source": "分类"
+      "adult_source": "分类",
+      "mirror_of": "魔都资源"
     },
     {
       "name": "光速资源┃采集",
@@ -3319,7 +3382,8 @@
       "tier": "normal",
       "stability": "steady",
       "adult_kind": "normal",
-      "adult_source": "分类"
+      "adult_source": "分类",
+      "mirror_of": "❤光速资源"
     },
     {
       "name": "旺旺短剧┃采集",
@@ -3375,7 +3439,8 @@
       "tier": "normal",
       "stability": "steady",
       "adult_kind": "normal",
-      "adult_source": "分类"
+      "adult_source": "分类",
+      "mirror_of": "豪华"
     },
     {
       "name": "茅台资源┃采集",
@@ -3403,7 +3468,8 @@
       "kb_s": 22.7,
       "tier": "slow",
       "stability": "steady",
-      "adult_kind": "normal"
+      "adult_kind": "normal",
+      "mirror_of": "茅台"
     },
     {
       "name": "虎牙资源┃采集",
@@ -3432,7 +3498,8 @@
       "tier": "slow",
       "stability": "steady",
       "adult_kind": "normal",
-      "adult_source": "分类"
+      "adult_source": "分类",
+      "mirror_of": "虎牙"
     },
     {
       "name": "豪华资源┃采集",
@@ -3461,7 +3528,8 @@
       "tier": "slow",
       "stability": "steady",
       "adult_kind": "normal",
-      "adult_source": "分类"
+      "adult_source": "分类",
+      "mirror_of": "豪华"
     },
     {
       "name": "速博资源┃采集",
@@ -3490,7 +3558,8 @@
       "tier": "slow",
       "stability": "steady",
       "adult_kind": "normal",
-      "adult_source": "分类"
+      "adult_source": "分类",
+      "mirror_of": "subocj.com┃采集"
     },
     {
       "name": "U酷资源┃采集",
@@ -3519,7 +3588,8 @@
       "tier": "slow",
       "stability": "flaky",
       "adult_kind": "adult",
-      "adult_source": "伦理内容"
+      "adult_source": "伦理内容",
+      "mirror_of": "樱花资源"
     },
     {
       "name": "卧龙点播┃采集",
@@ -3574,7 +3644,8 @@
       "kb_s": 0.0,
       "tier": "fast",
       "stability": "steady",
-      "adult_kind": "normal"
+      "adult_kind": "normal",
+      "mirror_of": "如意资源"
     },
     {
       "name": "猫眼资源┃采集",
@@ -3602,7 +3673,8 @@
       "kb_s": 113.6,
       "tier": "fast",
       "stability": "steady",
-      "adult_kind": "normal"
+      "adult_kind": "normal",
+      "mirror_of": "💝分享猫眼"
     },
     {
       "name": "金鹰点播┃采集",
@@ -3631,7 +3703,8 @@
       "tier": "normal",
       "stability": "steady",
       "adult_kind": "normal",
-      "adult_source": "分类"
+      "adult_source": "分类",
+      "mirror_of": "虎牙"
     },
     {
       "name": "金鹰资源┃采集",
@@ -3660,7 +3733,8 @@
       "tier": "normal",
       "stability": "steady",
       "adult_kind": "normal",
-      "adult_source": "分类"
+      "adult_source": "分类",
+      "mirror_of": "虎牙"
     },
     {
       "name": "魔爪资源┃采集",
@@ -3770,7 +3844,8 @@
       "tier": "slow",
       "stability": "steady",
       "adult_kind": "normal",
-      "adult_source": "分类"
+      "adult_source": "分类",
+      "mirror_of": "天涯资源"
     },
     {
       "name": "天涯资源┃采集",
@@ -3799,7 +3874,8 @@
       "tier": "slow",
       "stability": "steady",
       "adult_kind": "normal",
-      "adult_source": "分类"
+      "adult_source": "分类",
+      "mirror_of": "天涯资源"
     },
     {
       "name": "蜂巢片库┃采集",
@@ -4124,7 +4200,8 @@
       "kb_s": 0.0,
       "tier": "slow",
       "stability": "flaky",
-      "adult_kind": "normal"
+      "adult_kind": "normal",
+      "mirror_of": "索尼"
     },
     {
       "name": "🕹️淘片┃采集",
@@ -4181,7 +4258,8 @@
       "tier": "slow",
       "stability": "flaky",
       "adult_kind": "normal",
-      "adult_source": "分类"
+      "adult_source": "分类",
+      "mirror_of": "非凡"
     },
     {
       "name": "🥑┃量子┃资源",
@@ -4209,7 +4287,8 @@
       "kb_s": 84.4,
       "tier": "slow",
       "stability": "steady",
-      "adult_kind": "normal"
+      "adult_kind": "normal",
+      "mirror_count": 6
     },
     {
       "name": "🦁┃四九┃资源",
@@ -4319,7 +4398,8 @@
       "tier": "slow",
       "stability": "steady",
       "adult_kind": "normal",
-      "adult_source": "分类"
+      "adult_source": "分类",
+      "mirror_of": "天涯资源"
     },
     {
       "name": "影视 | 建安",
@@ -4375,7 +4455,8 @@
       "kb_s": 0.0,
       "tier": "slow",
       "stability": "flaky",
-      "adult_kind": "normal"
+      "adult_kind": "normal",
+      "mirror_of": "🥑┃量子┃资源"
     },
     {
       "name": "闪电资源(切)",
@@ -4404,7 +4485,8 @@
       "tier": "slow",
       "stability": "steady",
       "adult_kind": "normal",
-      "adult_source": "分类"
+      "adult_source": "分类",
+      "mirror_of": "鸭鸭"
     },
     {
       "name": "新浪资源(切)",
@@ -4433,7 +4515,8 @@
       "tier": "slow",
       "stability": "flaky",
       "adult_kind": "normal",
-      "adult_source": "分类"
+      "adult_source": "分类",
+      "mirror_of": "❤新浪资源"
     },
     {
       "name": "🔥┃小胡┃4K",
@@ -4516,7 +4599,8 @@
       "tier": "slow",
       "stability": "steady",
       "adult_kind": "normal",
-      "adult_source": "分类"
+      "adult_source": "分类",
+      "mirror_of": "豪华"
     },
     {
       "name": "🎥┃索尼┃资源",
@@ -4544,7 +4628,8 @@
       "kb_s": 0.0,
       "tier": "slow",
       "stability": "steady",
-      "adult_kind": "normal"
+      "adult_kind": "normal",
+      "mirror_of": "索尼"
     },
     {
       "name": "创享 | 采集",
@@ -4600,7 +4685,8 @@
       "tier": "slow",
       "stability": "steady",
       "adult_kind": "adult",
-      "adult_source": "分类"
+      "adult_source": "分类",
+      "mirror_of": "无尽"
     },
     {
       "name": "新浪 | 采集",
@@ -4629,7 +4715,8 @@
       "tier": "slow",
       "stability": "flaky",
       "adult_kind": "normal",
-      "adult_source": "分类"
+      "adult_source": "分类",
+      "mirror_of": "❤新浪资源"
     },
     {
       "name": "优质 | 采集",
@@ -4657,7 +4744,8 @@
       "kb_s": 68.0,
       "tier": "slow",
       "stability": "steady",
-      "adult_kind": "normal"
+      "adult_kind": "normal",
+      "mirror_count": 2
     },
     {
       "name": "四圈 | 采集",
@@ -4740,7 +4828,8 @@
       "tier": "fast",
       "stability": "flaky",
       "adult_kind": "normal",
-      "adult_source": "分类"
+      "adult_source": "分类",
+      "mirror_of": "IK"
     },
     {
       "name": "金鹰资源(切)",
@@ -4769,7 +4858,8 @@
       "tier": "slow",
       "stability": "steady",
       "adult_kind": "normal",
-      "adult_source": "分类"
+      "adult_source": "分类",
+      "mirror_of": "虎牙"
     },
     {
       "name": "AV | 采集",
@@ -4798,7 +4888,8 @@
       "tier": "normal",
       "stability": "steady",
       "adult_kind": "adult",
-      "adult_source": "keyword"
+      "adult_source": "keyword",
+      "mirror_count": 2
     },
     {
       "name": "色猫 | 采集",
@@ -4884,7 +4975,8 @@
       "tier": "slow",
       "stability": "flaky",
       "adult_kind": "adult",
-      "adult_source": "keyword"
+      "adult_source": "keyword",
+      "mirror_count": 2
     },
     {
       "name": "滴滴 | 采集",
@@ -4913,7 +5005,8 @@
       "tier": "slow",
       "stability": "steady",
       "adult_kind": "adult",
-      "adult_source": "keyword"
+      "adult_source": "keyword",
+      "mirror_count": 2
     },
     {
       "name": "探探 | 采集",
@@ -5054,7 +5147,8 @@
       "tier": "slow",
       "stability": "flaky",
       "adult_kind": "adult",
-      "adult_source": "keyword"
+      "adult_source": "keyword",
+      "mirror_of": "乐播 | 采集"
     },
     {
       "name": "♥滴滴(直连)",
@@ -5083,7 +5177,8 @@
       "tier": "slow",
       "stability": "steady",
       "adult_kind": "adult",
-      "adult_source": "keyword"
+      "adult_source": "keyword",
+      "mirror_of": "滴滴 | 采集"
     },
     {
       "name": "★废柴(直连)",
@@ -5112,7 +5207,8 @@
       "tier": "slow",
       "stability": "steady",
       "adult_kind": "adult",
-      "adult_source": "keyword"
+      "adult_source": "keyword",
+      "mirror_of": "番号 | 采集"
     },
     {
       "name": "★魔法(直连)",
@@ -5141,7 +5237,8 @@
       "tier": "slow",
       "stability": "steady",
       "adult_kind": "adult",
-      "adult_source": "keyword"
+      "adult_source": "keyword",
+      "mirror_count": 2
     },
     {
       "name": "🍀┃非凡┃资源",
@@ -5170,7 +5267,8 @@
       "tier": "normal",
       "stability": "steady",
       "adult_kind": "normal",
-      "adult_source": "分类"
+      "adult_source": "分类",
+      "mirror_of": "非凡"
     },
     {
       "name": "★爱奇艺www",
@@ -5283,7 +5381,8 @@
       "tier": "slow",
       "stability": "steady",
       "adult_kind": "normal",
-      "adult_source": "分类"
+      "adult_source": "分类",
+      "mirror_of": "豪华"
     },
     {
       "name": "· 如意｜采集",
@@ -5366,7 +5465,8 @@
       "tier": "slow",
       "stability": "steady",
       "adult_kind": "normal",
-      "adult_source": "分类"
+      "adult_source": "分类",
+      "mirror_of": "鸭鸭"
     },
     {
       "name": "· 丫丫｜采集",
@@ -5395,7 +5495,8 @@
       "tier": "slow",
       "stability": "steady",
       "adult_kind": "normal",
-      "adult_source": "分类"
+      "adult_source": "分类",
+      "mirror_of": "鸭鸭"
     },
     {
       "name": "爱奇艺┃采集",
@@ -5424,7 +5525,8 @@
       "tier": "slow",
       "stability": "steady",
       "adult_kind": "normal",
-      "adult_source": "分类"
+      "adult_source": "分类",
+      "mirror_count": 2
     },
     {
       "name": "黑木耳┃采集",
@@ -5506,7 +5608,8 @@
       "kb_s": 0.0,
       "tier": "slow",
       "stability": "flaky",
-      "adult_kind": "normal"
+      "adult_kind": "normal",
+      "mirror_of": "★暴风资源"
     },
     {
       "name": "🎏百度┃采集",
@@ -5535,7 +5638,8 @@
       "tier": "slow",
       "stability": "steady",
       "adult_kind": "adult",
-      "adult_source": "分类"
+      "adult_source": "分类",
+      "mirror_of": "百度云"
     },
     {
       "name": "🎶明星┃MV",
@@ -5590,7 +5694,8 @@
       "kb_s": 0.0,
       "tier": "slow",
       "stability": "flaky",
-      "adult_kind": "normal"
+      "adult_kind": "normal",
+      "mirror_of": "🍀┃天堂┃资源 440ms"
     },
     {
       "name": "★非凡www",
@@ -5702,7 +5807,8 @@
       "tier": "slow",
       "stability": "flaky",
       "adult_kind": "normal",
-      "adult_source": "分类"
+      "adult_source": "分类",
+      "mirror_of": "非凡"
     },
     {
       "name": "🐯虎牙采集",
@@ -5731,7 +5837,8 @@
       "tier": "normal",
       "stability": "steady",
       "adult_kind": "normal",
-      "adult_source": "分类"
+      "adult_source": "分类",
+      "mirror_of": "虎牙"
     },
     {
       "name": "❤新浪资源",
@@ -5760,7 +5867,8 @@
       "tier": "slow",
       "stability": "flaky",
       "adult_kind": "normal",
-      "adult_source": "分类"
+      "adult_source": "分类",
+      "mirror_count": 3
     },
     {
       "name": "❤优质资源",
@@ -5816,7 +5924,8 @@
       "kb_s": 0.0,
       "tier": "slow",
       "stability": "flaky",
-      "adult_kind": "normal"
+      "adult_kind": "normal",
+      "mirror_of": "索尼"
     },
     {
       "name": "❤光速资源",
@@ -5845,7 +5954,8 @@
       "tier": "slow",
       "stability": "steady",
       "adult_kind": "normal",
-      "adult_source": "分类"
+      "adult_source": "分类",
+      "mirror_count": 2
     },
     {
       "name": "❤闪电资源",
@@ -5874,7 +5984,8 @@
       "tier": "slow",
       "stability": "steady",
       "adult_kind": "normal",
-      "adult_source": "分类"
+      "adult_source": "分类",
+      "mirror_of": "鸭鸭"
     },
     {
       "name": "🎬黄果短剧",
@@ -5931,7 +6042,8 @@
       "tier": "slow",
       "stability": "steady",
       "adult_kind": "normal",
-      "adult_source": "分类"
+      "adult_source": "分类",
+      "mirror_count": 4
     },
     {
       "name": "★暴风资源",
@@ -5959,7 +6071,8 @@
       "kb_s": 47.8,
       "tier": "slow",
       "stability": "steady",
-      "adult_kind": "normal"
+      "adult_kind": "normal",
+      "mirror_count": 4
     },
     {
       "name": "★电影天堂",
@@ -6071,7 +6184,8 @@
       "kb_s": 98.1,
       "tier": "fast",
       "stability": "steady",
-      "adult_kind": "normal"
+      "adult_kind": "normal",
+      "mirror_count": 2
     },
     {
       "name": "💝分享亢龙",
@@ -6126,7 +6240,8 @@
       "kb_s": 0.0,
       "tier": "fast",
       "stability": "flaky",
-      "adult_kind": "normal"
+      "adult_kind": "normal",
+      "mirror_count": 3
     },
     {
       "name": "魔都资源",
@@ -6155,7 +6270,8 @@
       "tier": "slow",
       "stability": "steady",
       "adult_kind": "normal",
-      "adult_source": "分类"
+      "adult_source": "分类",
+      "mirror_count": 3
     },
     {
       "name": "速博资源",
@@ -6184,7 +6300,8 @@
       "tier": "slow",
       "stability": "flaky",
       "adult_kind": "normal",
-      "adult_source": "分类"
+      "adult_source": "分类",
+      "mirror_of": "subocj.com┃采集"
     },
     {
       "name": "西瓜资源",
@@ -6270,7 +6387,8 @@
       "tier": "normal",
       "stability": "steady",
       "adult_kind": "normal",
-      "adult_source": "分类"
+      "adult_source": "分类",
+      "mirror_of": "鸭鸭"
     },
     {
       "name": "魔都动漫",
@@ -6299,7 +6417,8 @@
       "tier": "normal",
       "stability": "steady",
       "adult_kind": "normal",
-      "adult_source": "分类"
+      "adult_source": "分类",
+      "mirror_of": "魔都资源"
     },
     {
       "name": "采集影视",
@@ -6383,7 +6502,8 @@
       "tier": "slow",
       "stability": "steady",
       "adult_kind": "normal",
-      "adult_source": "分类"
+      "adult_source": "分类",
+      "mirror_count": 4
     },
     {
       "name": "非凡影视",
@@ -6412,7 +6532,8 @@
       "tier": "normal",
       "stability": "steady",
       "adult_kind": "normal",
-      "adult_source": "分类"
+      "adult_source": "分类",
+      "mirror_of": "非凡"
     },
     {
       "name": "茅台资源",
@@ -6440,7 +6561,8 @@
       "kb_s": 20.0,
       "tier": "slow",
       "stability": "steady",
-      "adult_kind": "normal"
+      "adult_kind": "normal",
+      "mirror_of": "茅台"
     },
     {
       "name": "豆瓣资源",
@@ -6496,7 +6618,8 @@
       "tier": "slow",
       "stability": "steady",
       "adult_kind": "adult",
-      "adult_source": "伦理内容"
+      "adult_source": "伦理内容",
+      "mirror_count": 4
     },
     {
       "name": "虎牙资源",
@@ -6525,7 +6648,8 @@
       "tier": "slow",
       "stability": "steady",
       "adult_kind": "normal",
-      "adult_source": "分类"
+      "adult_source": "分类",
+      "mirror_of": "虎牙"
     },
     {
       "name": "量子资源",
@@ -6553,7 +6677,8 @@
       "kb_s": 0.0,
       "tier": "slow",
       "stability": "flaky",
-      "adult_kind": "normal"
+      "adult_kind": "normal",
+      "mirror_of": "🥑┃量子┃资源"
     },
     {
       "name": "无尽资源",
@@ -6582,7 +6707,8 @@
       "tier": "slow",
       "stability": "steady",
       "adult_kind": "adult",
-      "adult_source": "分类"
+      "adult_source": "分类",
+      "mirror_of": "无尽"
     },
     {
       "name": "索尼资源",
@@ -6611,7 +6737,8 @@
       "tier": "slow",
       "stability": "steady",
       "adult_kind": "normal",
-      "adult_source": "分类"
+      "adult_source": "分类",
+      "mirror_of": "红牛"
     },
     {
       "name": "闪电资源",
@@ -6640,7 +6767,8 @@
       "tier": "slow",
       "stability": "steady",
       "adult_kind": "normal",
-      "adult_source": "分类"
+      "adult_source": "分类",
+      "mirror_of": "鸭鸭"
     },
     {
       "name": "丫丫资源",
@@ -6669,7 +6797,8 @@
       "tier": "slow",
       "stability": "steady",
       "adult_kind": "normal",
-      "adult_source": "分类"
+      "adult_source": "分类",
+      "mirror_of": "鸭鸭"
     },
     {
       "name": "非凡2",
@@ -6698,7 +6827,8 @@
       "tier": "normal",
       "stability": "steady",
       "adult_kind": "normal",
-      "adult_source": "分类"
+      "adult_source": "分类",
+      "mirror_of": "非凡"
     },
     {
       "name": "清水源",
@@ -6785,7 +6915,8 @@
       "tier": "slow",
       "stability": "steady",
       "adult_kind": "adult",
-      "adult_source": "分类"
+      "adult_source": "分类",
+      "mirror_count": 2
     },
     {
       "name": "新极品",
@@ -6871,7 +7002,8 @@
       "tier": "fast",
       "stability": "flaky",
       "adult_kind": "normal",
-      "adult_source": "分类"
+      "adult_source": "分类",
+      "mirror_count": 3
     },
     {
       "name": "无尽",
@@ -6900,7 +7032,8 @@
       "tier": "slow",
       "stability": "steady",
       "adult_kind": "adult",
-      "adult_source": "分类"
+      "adult_source": "分类",
+      "mirror_count": 5
     },
     {
       "name": "索尼",
@@ -6928,7 +7061,8 @@
       "kb_s": 0.0,
       "tier": "slow",
       "stability": "flaky",
-      "adult_kind": "normal"
+      "adult_kind": "normal",
+      "mirror_count": 4
     },
     {
       "name": "鸭鸭",
@@ -6957,7 +7091,8 @@
       "tier": "slow",
       "stability": "steady",
       "adult_kind": "normal",
-      "adult_source": "分类"
+      "adult_source": "分类",
+      "mirror_count": 14
     },
     {
       "name": "最大",
@@ -6986,7 +7121,8 @@
       "tier": "slow",
       "stability": "steady",
       "adult_kind": "normal",
-      "adult_source": "分类"
+      "adult_source": "分类",
+      "mirror_of": "鸭鸭"
     },
     {
       "name": "红牛",
@@ -7015,7 +7151,8 @@
       "tier": "slow",
       "stability": "steady",
       "adult_kind": "normal",
-      "adult_source": "分类"
+      "adult_source": "分类",
+      "mirror_count": 4
     },
     {
       "name": "牛牛",
@@ -7044,7 +7181,8 @@
       "tier": "slow",
       "stability": "steady",
       "adult_kind": "normal",
-      "adult_source": "分类"
+      "adult_source": "分类",
+      "mirror_of": "鸭鸭"
     },
     {
       "name": "虎牙",
@@ -7073,7 +7211,8 @@
       "tier": "normal",
       "stability": "steady",
       "adult_kind": "normal",
-      "adult_source": "分类"
+      "adult_source": "分类",
+      "mirror_count": 8
     },
     {
       "name": "豪华",
@@ -7102,7 +7241,8 @@
       "tier": "slow",
       "stability": "steady",
       "adult_kind": "normal",
-      "adult_source": "分类"
+      "adult_source": "分类",
+      "mirror_count": 6
     },
     {
       "name": "百花",
@@ -7160,7 +7300,8 @@
       "tier": "slow",
       "stability": "steady",
       "adult_kind": "normal",
-      "adult_source": "分类"
+      "adult_source": "分类",
+      "mirror_count": 10
     },
     {
       "name": "茅台",
@@ -7188,7 +7329,8 @@
       "kb_s": 14.3,
       "tier": "slow",
       "stability": "steady",
-      "adult_kind": "normal"
+      "adult_kind": "normal",
+      "mirror_count": 3
     },
     {
       "name": "番茄",
@@ -7246,7 +7388,8 @@
       "tier": "normal",
       "stability": "steady",
       "adult_kind": "normal",
-      "adult_source": "分类"
+      "adult_source": "分类",
+      "mirror_of": "虎牙"
     }
   ]
 }
