@@ -1,0 +1,683 @@
+{
+ "at": "2026-12-03 12:27:18",
+ "sources_scanned": 32,
+ "sources_ok": 31,
+ "mirrors_excluded": 103,
+ "unique_titles": 402,
+ "hot_min_sources": 3,
+ "hot_titles": 142,
+ "elapsed_sec": 39.0,
+ "top_titles": [
+  {
+   "title": "东大高武学院",
+   "year": "2026",
+   "sources": 18,
+   "coverage": 0.581
+  },
+  {
+   "title": "太古神尊",
+   "year": "2026",
+   "sources": 16,
+   "coverage": 0.516
+  },
+  {
+   "title": "盛唐无邪",
+   "year": "2026",
+   "sources": 16,
+   "coverage": 0.516
+  },
+  {
+   "title": "鬼甲钟馗",
+   "year": "2026",
+   "sources": 16,
+   "coverage": 0.516
+  },
+  {
+   "title": "雪王来了！",
+   "year": "2026",
+   "sources": 15,
+   "coverage": 0.484
+  },
+  {
+   "title": "她似巫山",
+   "year": "2026",
+   "sources": 15,
+   "coverage": 0.484
+  },
+  {
+   "title": "黑境",
+   "year": "2026",
+   "sources": 15,
+   "coverage": 0.484
+  },
+  {
+   "title": "不夜港",
+   "year": "2026",
+   "sources": 14,
+   "coverage": 0.452
+  },
+  {
+   "title": "傲风",
+   "year": "2026",
+   "sources": 14,
+   "coverage": 0.452
+  },
+  {
+   "title": "不为人知的故事",
+   "year": "2026",
+   "sources": 14,
+   "coverage": 0.452
+  },
+  {
+   "title": "反诈对决",
+   "year": "2026",
+   "sources": 14,
+   "coverage": 0.452
+  },
+  {
+   "title": "逆天邪神年番",
+   "year": "2026",
+   "sources": 14,
+   "coverage": 0.452
+  },
+  {
+   "title": "大夏守墓人",
+   "year": "2026",
+   "sources": 13,
+   "coverage": 0.419
+  },
+  {
+   "title": "穹顶之上",
+   "year": "2026",
+   "sources": 13,
+   "coverage": 0.419
+  },
+  {
+   "title": "第五名发家",
+   "year": "2026",
+   "sources": 13,
+   "coverage": 0.419
+  },
+  {
+   "title": "笑探太平镇",
+   "year": "2026",
+   "sources": 13,
+   "coverage": 0.419
+  },
+  {
+   "title": "怒火觉醒",
+   "year": "2026",
+   "sources": 13,
+   "coverage": 0.419
+  },
+  {
+   "title": "风生水起",
+   "year": "2026",
+   "sources": 12,
+   "coverage": 0.387
+  },
+  {
+   "title": "谜局鉴宝",
+   "year": "2026",
+   "sources": 12,
+   "coverage": 0.387
+  },
+  {
+   "title": "新网球王子 U-17世界杯 决赛成员决定战",
+   "year": "2026",
+   "sources": 11,
+   "coverage": 0.355
+  },
+  {
+   "title": "苍绝剑尊",
+   "year": "2026",
+   "sources": 11,
+   "coverage": 0.355
+  },
+  {
+   "title": "欲望的陷阱",
+   "year": "2026",
+   "sources": 10,
+   "coverage": 0.323
+  },
+  {
+   "title": "归还者的魔法要特别第二季",
+   "year": "2026",
+   "sources": 10,
+   "coverage": 0.323
+  },
+  {
+   "title": "老板的露骨取向",
+   "year": "2026",
+   "sources": 10,
+   "coverage": 0.323
+  },
+  {
+   "title": "娜就聊姐姐",
+   "year": "2026",
+   "sources": 10,
+   "coverage": 0.323
+  },
+  {
+   "title": "雅姝的小镇生活",
+   "year": "2025",
+   "sources": 10,
+   "coverage": 0.323
+  },
+  {
+   "title": "只是营业而已",
+   "year": "2026",
+   "sources": 9,
+   "coverage": 0.29
+  },
+  {
+   "title": "妈妈发疯了",
+   "year": "2026",
+   "sources": 9,
+   "coverage": 0.29
+  },
+  {
+   "title": "兽王武神丹帝拜恩",
+   "year": "2026",
+   "sources": 9,
+   "coverage": 0.29
+  },
+  {
+   "title": "声生不息·天涯共此时",
+   "year": "2026",
+   "sources": 9,
+   "coverage": 0.29
+  },
+  {
+   "title": "从邪恶中拯救我",
+   "year": "2026",
+   "sources": 9,
+   "coverage": 0.29
+  },
+  {
+   "title": "仙武帝尊",
+   "year": "2021",
+   "sources": 9,
+   "coverage": 0.29
+  },
+  {
+   "title": "转生成为魔剑了第二季",
+   "year": "2026",
+   "sources": 9,
+   "coverage": 0.29
+  },
+  {
+   "title": "朝九晚六",
+   "year": "2026",
+   "sources": 9,
+   "coverage": 0.29
+  },
+  {
+   "title": "筑爱于心",
+   "year": "2026",
+   "sources": 8,
+   "coverage": 0.258
+  },
+  {
+   "title": "爱的修学旅行第二季",
+   "year": "2026",
+   "sources": 8,
+   "coverage": 0.258
+  },
+  {
+   "title": "失忆医生第三季",
+   "year": "2026",
+   "sources": 8,
+   "coverage": 0.258
+  },
+  {
+   "title": "毒医帝妃指南录",
+   "year": "2026",
+   "sources": 8,
+   "coverage": 0.258
+  },
+  {
+   "title": "魔道重生的女武神",
+   "year": "2026",
+   "sources": 8,
+   "coverage": 0.258
+  },
+  {
+   "title": "爱上草莓的季节",
+   "year": "2026",
+   "sources": 8,
+   "coverage": 0.258
+  },
+  {
+   "title": "速度女王",
+   "year": "2026",
+   "sources": 7,
+   "coverage": 0.226
+  },
+  {
+   "title": "黄金渔场",
+   "year": "2007",
+   "sources": 7,
+   "coverage": 0.226
+  },
+  {
+   "title": "趁热打铁",
+   "year": "2026",
+   "sources": 7,
+   "coverage": 0.226
+  },
+  {
+   "title": "从邪恶中拯救我2026",
+   "year": "2026",
+   "sources": 7,
+   "coverage": 0.226
+  },
+  {
+   "title": "大逃脱：都市怪谈",
+   "year": "2026",
+   "sources": 7,
+   "coverage": 0.226
+  },
+  {
+   "title": "日落时分说爱你2",
+   "year": "2026",
+   "sources": 7,
+   "coverage": 0.226
+  },
+  {
+   "title": "我的秘密男友",
+   "year": "2026",
+   "sources": 7,
+   "coverage": 0.226
+  },
+  {
+   "title": "田园恋曲",
+   "year": "2026",
+   "sources": 7,
+   "coverage": 0.226
+  },
+  {
+   "title": "繁华落尽第二季",
+   "year": "2026",
+   "sources": 7,
+   "coverage": 0.226
+  },
+  {
+   "title": "诸天万界：宗门为我打工",
+   "year": "2026",
+   "sources": 7,
+   "coverage": 0.226
+  }
+ ],
+ "source_size_rank": [
+  {
+   "name": "🍀┃巨量┃资源·1号VIP源",
+   "api": "https://api.juliang.live/api/provide/vod",
+   "total": 356986
+  },
+  {
+   "name": "★暴风资源",
+   "api": "https://apibfzy.com/api.php/provide/vod/ac/detail",
+   "total": 174062
+  },
+  {
+   "name": "🥑┃量子┃资源",
+   "api": "https://lzizy1.com/api.php/provide/vod/",
+   "total": 166675
+  },
+  {
+   "name": "茅台",
+   "api": "https://mtzy5.com/api.php/provide/vod",
+   "total": 154012
+  },
+  {
+   "name": "采集影视",
+   "api": "https://dy.7772888.xyz/api.php/tvbox",
+   "total": 144519
+  },
+  {
+   "name": "[650ms|直播] 👖裤佬丨采集 「tvyuan」 [1.0s]",
+   "api": "https://api.wsyzy.net/api.php/provide/vod",
+   "total": 128633
+  },
+  {
+   "name": "鸭鸭",
+   "api": "https://cj.yayazy.net/api.php/provide/vod",
+   "total": 124687
+  },
+  {
+   "name": "subocj.com┃采集",
+   "api": "https://subocj.com/api.php/provide/vod/",
+   "total": 119818
+  },
+  {
+   "name": "★红牛m3u8",
+   "api": "https://www.hongniuzy2.com/api.php/provide/vod/ac/detail",
+   "total": 119302
+  },
+  {
+   "name": "红牛",
+   "api": "http://hongniuzy2.com/api.php/provide/vod",
+   "total": 119302
+  },
+  {
+   "name": "豪华",
+   "api": "https://haohuazy.com/api.php/provide/vod",
+   "total": 118985
+  },
+  {
+   "name": "虎牙",
+   "api": "https://huyazy.net/api.php/provide/vod",
+   "total": 118818
+  },
+  {
+   "name": "优质 | 采集",
+   "api": "https://api.yyzy-tv.vip/inc/apijson.php",
+   "total": 111097
+  },
+  {
+   "name": "★非凡www",
+   "api": "https://www.ffzy.tv/api.php/provide/vod/ac/detail",
+   "total": 99407
+  },
+  {
+   "name": "非凡",
+   "api": "https://ffzy5.tv/api.php/provide/vod",
+   "total": 99407
+  },
+  {
+   "name": "魔都资源",
+   "api": "https://www.mdzyapi.com/api.php/provide/vod/?ac=list",
+   "total": 92805
+  },
+  {
+   "name": "★魔都m3u8",
+   "api": "https://www.mdzyapi.com/api.php/provide/vod/from/modum3u8/ac/detail",
+   "total": 92799
+  },
+  {
+   "name": "西瓜资源",
+   "api": "https://xiguazy.tv/api.php/provide/vod/",
+   "total": 90713
+  },
+  {
+   "name": "🍀┃天堂┃资源 440ms",
+   "api": "https://api.dyttcj.com/api.php/provide/vod",
+   "total": 85404
+  },
+  {
+   "name": "★电影天堂",
+   "api": "https://api.dyttcj.com/api.php/provide/vod/at/json/ac/detail",
+   "total": 85404
+  },
+  {
+   "name": "大众影视",
+   "api": "https://cdn.dzzyapi.com/api.php/provide/vod/",
+   "total": 83517
+  },
+  {
+   "name": "天涯资源",
+   "api": "https://tyyszy.com/api.php/provide/vod/?ac=list",
+   "total": 77949
+  },
+  {
+   "name": "★360m3u8",
+   "api": "https://360zy.com/api.php/provide/vod/from/360zy/ac/detail",
+   "total": 76286
+  },
+  {
+   "name": "360资源",
+   "api": "https://360zy.com/api.php/provide/vod/?ac=list",
+   "total": 76285
+  },
+  {
+   "name": "爱奇艺┃采集",
+   "api": "https://iqiyizyapi.com/api.php/provide/vod/",
+   "total": 71788
+  },
+  {
+   "name": "★爱奇艺www",
+   "api": "https://www.iqiyizyapi.com/api.php/provide/vod/ac/detail",
+   "total": 71788
+  },
+  {
+   "name": "影视 | 建安",
+   "api": "http://154.219.117.232:9981/jacloudapi.php/provide/vod",
+   "total": 65737
+  },
+  {
+   "name": "★百度资源",
+   "api": "https://api.apibdzy.com/api.php/provide/vod/ac/detail",
+   "total": 49906
+  },
+  {
+   "name": "★则奇资源",
+   "api": "https://api.zeqaht.com/api.php/provide/vod/ac/detail",
+   "total": 45957
+  },
+  {
+   "name": "💝分享猫眼",
+   "api": "https://api.maoyanapi.top/api.php/provide/vod/at/json",
+   "total": 34762
+  }
+ ],
+ "source_timeliness_rank": [
+  {
+   "name": "★红牛m3u8",
+   "api": "https://www.hongniuzy2.com/api.php/provide/vod/ac/detail",
+   "total": 119302,
+   "hot_hit": 40,
+   "hot_rate": 0.282
+  },
+  {
+   "name": "红牛",
+   "api": "http://hongniuzy2.com/api.php/provide/vod",
+   "total": 119302,
+   "hot_hit": 40,
+   "hot_rate": 0.282
+  },
+  {
+   "name": "豪华",
+   "api": "https://haohuazy.com/api.php/provide/vod",
+   "total": 118985,
+   "hot_hit": 40,
+   "hot_rate": 0.282
+  },
+  {
+   "name": "💝分享猫眼",
+   "api": "https://api.maoyanapi.top/api.php/provide/vod/at/json",
+   "total": 34762,
+   "hot_hit": 40,
+   "hot_rate": 0.282
+  },
+  {
+   "name": "★360m3u8",
+   "api": "https://360zy.com/api.php/provide/vod/from/360zy/ac/detail",
+   "total": 76286,
+   "hot_hit": 39,
+   "hot_rate": 0.275
+  },
+  {
+   "name": "🥑┃量子┃资源",
+   "api": "https://lzizy1.com/api.php/provide/vod/",
+   "total": 166675,
+   "hot_hit": 38,
+   "hot_rate": 0.268
+  },
+  {
+   "name": "🍀┃天堂┃资源 440ms",
+   "api": "https://api.dyttcj.com/api.php/provide/vod",
+   "total": 85404,
+   "hot_hit": 38,
+   "hot_rate": 0.268
+  },
+  {
+   "name": "★电影天堂",
+   "api": "https://api.dyttcj.com/api.php/provide/vod/at/json/ac/detail",
+   "total": 85404,
+   "hot_hit": 38,
+   "hot_rate": 0.268
+  },
+  {
+   "name": "360资源",
+   "api": "https://360zy.com/api.php/provide/vod/?ac=list",
+   "total": 76285,
+   "hot_hit": 37,
+   "hot_rate": 0.261
+  },
+  {
+   "name": "subocj.com┃采集",
+   "api": "https://subocj.com/api.php/provide/vod/",
+   "total": 119818,
+   "hot_hit": 36,
+   "hot_rate": 0.254
+  },
+  {
+   "name": "优质 | 采集",
+   "api": "https://api.yyzy-tv.vip/inc/apijson.php",
+   "total": 111097,
+   "hot_hit": 35,
+   "hot_rate": 0.246
+  },
+  {
+   "name": "★暴风资源",
+   "api": "https://apibfzy.com/api.php/provide/vod/ac/detail",
+   "total": 174062,
+   "hot_hit": 34,
+   "hot_rate": 0.239
+  },
+  {
+   "name": "爱奇艺┃采集",
+   "api": "https://iqiyizyapi.com/api.php/provide/vod/",
+   "total": 71788,
+   "hot_hit": 34,
+   "hot_rate": 0.239
+  },
+  {
+   "name": "★爱奇艺www",
+   "api": "https://www.iqiyizyapi.com/api.php/provide/vod/ac/detail",
+   "total": 71788,
+   "hot_hit": 34,
+   "hot_rate": 0.239
+  },
+  {
+   "name": "★百度资源",
+   "api": "https://api.apibdzy.com/api.php/provide/vod/ac/detail",
+   "total": 49906,
+   "hot_hit": 34,
+   "hot_rate": 0.239
+  },
+  {
+   "name": "鸭鸭",
+   "api": "https://cj.yayazy.net/api.php/provide/vod",
+   "total": 124687,
+   "hot_hit": 33,
+   "hot_rate": 0.232
+  },
+  {
+   "name": "采集影视",
+   "api": "https://dy.7772888.xyz/api.php/tvbox",
+   "total": 144519,
+   "hot_hit": 32,
+   "hot_rate": 0.225
+  },
+  {
+   "name": "[650ms|直播] 👖裤佬丨采集 「tvyuan」 [1.0s]",
+   "api": "https://api.wsyzy.net/api.php/provide/vod",
+   "total": 128633,
+   "hot_hit": 32,
+   "hot_rate": 0.225
+  },
+  {
+   "name": "虎牙",
+   "api": "https://huyazy.net/api.php/provide/vod",
+   "total": 118818,
+   "hot_hit": 31,
+   "hot_rate": 0.218
+  },
+  {
+   "name": "天涯资源",
+   "api": "https://tyyszy.com/api.php/provide/vod/?ac=list",
+   "total": 77949,
+   "hot_hit": 31,
+   "hot_rate": 0.218
+  },
+  {
+   "name": "🍀┃巨量┃资源·1号VIP源",
+   "api": "https://api.juliang.live/api/provide/vod",
+   "total": 356986,
+   "hot_hit": 29,
+   "hot_rate": 0.204
+  },
+  {
+   "name": "★非凡www",
+   "api": "https://www.ffzy.tv/api.php/provide/vod/ac/detail",
+   "total": 99407,
+   "hot_hit": 29,
+   "hot_rate": 0.204
+  },
+  {
+   "name": "非凡",
+   "api": "https://ffzy5.tv/api.php/provide/vod",
+   "total": 99407,
+   "hot_hit": 29,
+   "hot_rate": 0.204
+  },
+  {
+   "name": "西瓜资源",
+   "api": "https://xiguazy.tv/api.php/provide/vod/",
+   "total": 90713,
+   "hot_hit": 27,
+   "hot_rate": 0.19
+  },
+  {
+   "name": "魔都资源",
+   "api": "https://www.mdzyapi.com/api.php/provide/vod/?ac=list",
+   "total": 92805,
+   "hot_hit": 26,
+   "hot_rate": 0.183
+  },
+  {
+   "name": "★魔都m3u8",
+   "api": "https://www.mdzyapi.com/api.php/provide/vod/from/modum3u8/ac/detail",
+   "total": 92799,
+   "hot_hit": 26,
+   "hot_rate": 0.183
+  },
+  {
+   "name": "茅台",
+   "api": "https://mtzy5.com/api.php/provide/vod",
+   "total": 154012,
+   "hot_hit": 24,
+   "hot_rate": 0.169
+  },
+  {
+   "name": "★则奇资源",
+   "api": "https://api.zeqaht.com/api.php/provide/vod/ac/detail",
+   "total": 45957,
+   "hot_hit": 23,
+   "hot_rate": 0.162
+  },
+  {
+   "name": "影视 | 建安",
+   "api": "http://154.219.117.232:9981/jacloudapi.php/provide/vod",
+   "total": 65737,
+   "hot_hit": 17,
+   "hot_rate": 0.12
+  },
+  {
+   "name": "🕹️淘片┃采集",
+   "api": "https://taopianapi.com/cjapi/mc/vod/json.html",
+   "total": 0,
+   "hot_hit": 2,
+   "hot_rate": 0.014
+  },
+  {
+   "name": "大众影视",
+   "api": "https://cdn.dzzyapi.com/api.php/provide/vod/",
+   "total": 83517,
+   "hot_hit": 0,
+   "hot_rate": 0.0
+  }
+ ]
+}
