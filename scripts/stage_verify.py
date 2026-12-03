@@ -212,20 +212,37 @@ def main():
     #   verify_duplicates 才更新真值 → 新分组要等下一轮才生效
     # 实测因此残留 9 条同库源（金鹰/虎牙/光速/极速系）没被合并。
     # 现在提前：先算真值，probe_sources 分档时就能用上。
+    #
+    # 2026-12-04 实测事故：全量模式下 147 个源产生 303 对候选，
+    # 阶段3 每对约 12 秒 → 需约 60 分钟，但这里只给了 2000s（33 分钟），
+    # 被强制中断 → 报「同库校验失败」→ 沿用旧真值 → 去重没更新。
+    # 现在按源数动态估算，并留足余量。
     if os.environ.get("STAGE_LIB_VERIFY", "1") not in ("0", "false", "False"):
         remain_s = deadline - time.monotonic()
-        need_s = 2000 if full_mode else 400
-        if remain_s >= need_s + 1200:
-            print("[段一] 同库校验（%s，验活前）…"
-                  % ("全量" if full_mode else "增量"), flush=True)
-            args = ["--all"] + ([] if full_mode else ["--only-new"])
-            rc = run("verify_duplicates.py", *args,
-                     limit=min(need_s, int(remain_s - 1200)))
-            if rc != 0:
-                print("[警告] 同库校验失败，沿用现有 library-truth")
+        if full_mode:
+            # 全量：源数 × 约 25 秒/源（阶段1 拉取 + 阶段3 抽样摊销）
+            n_ok = sum(1 for e in (load(STATUS, {}) or {}).get("sites") or []
+                       if e.get("ok") and e.get("items"))
+            need_s = max(2400, int(n_ok * 25))
         else:
-            print("[段一] 跳过同库校验：剩余 %.0f 分钟不足"
-                  % (remain_s / 60), flush=True)
+            need_s = 600          # 增量只比新源 vs 旧库代表
+        # 至少给验活留 30 分钟、给播放留 40 分钟
+        reserve_s = 30 * 60 + 40 * 60 if full_mode else 20 * 60
+        if remain_s >= need_s + reserve_s * 0.5:
+            budget = min(need_s, int(remain_s - reserve_s * 0.5))
+            print("[段一] 同库校验（%s，验活前）预算 %d 分钟…"
+                  % ("全量" if full_mode else "增量", budget // 60), flush=True)
+            args = ["--all"] + ([] if full_mode else ["--only-new"])
+            rc = run("verify_duplicates.py", *args, limit=budget)
+            if rc != 0:
+                # 2026-12-04：超时不再当作"失败"清空真值 ——
+                # 脚本内部是原子写，超时被杀时旧的 library-truth 完好无损，
+                # 沿用旧真值比用半截结果安全。
+                print("[警告] 同库校验未跑完（rc=%d），沿用现有 library-truth"
+                      % rc)
+        else:
+            print("[段一] 跳过同库校验：剩余 %.0f 分钟不足（需 %d 分钟）"
+                  % (remain_s / 60, need_s // 60), flush=True)
 
     # 验活模式（2026-12-03 用户要求）：
     #   日常（默认）  → 增量：只验活新源，已验活过的沿用旧结论；
