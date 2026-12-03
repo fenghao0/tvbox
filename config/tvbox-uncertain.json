@@ -28,10 +28,23 @@
       "ext": ""
     },
     {
+      "name": "★360m3u8",
+      "api": "https://360zy.com/api.php/provide/vod/from/360zy/ac/detail",
+      "group": "采集源",
+      "key": "c003",
+      "type": 1,
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "ext": "",
+      "orientation": "竖屏",
+      "resolution": "1080x1920"
+    },
+    {
       "name": "★非凡www",
       "api": "https://www.ffzy.tv/api.php/provide/vod/ac/detail",
       "group": "采集源",
-      "key": "c003",
+      "key": "c004",
       "type": 1,
       "searchable": 1,
       "quickSearch": 1,
@@ -44,7 +57,7 @@
       "name": "★魔都m3u8",
       "api": "https://www.mdzyapi.com/api.php/provide/vod/from/modum3u8/ac/detail",
       "group": "采集源",
-      "key": "c004",
+      "key": "c005",
       "type": 1,
       "searchable": 1,
       "quickSearch": 1,
@@ -56,17 +69,6 @@
     {
       "name": "★爱奇艺www",
       "api": "https://www.iqiyizyapi.com/api.php/provide/vod/ac/detail",
-      "group": "采集源",
-      "key": "c005",
-      "type": 1,
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "ext": ""
-    },
-    {
-      "name": "★360m3u8",
-      "api": "https://360zy.com/api.php/provide/vod/from/360zy/ac/detail",
       "group": "采集源",
       "key": "c006",
       "type": 1,
