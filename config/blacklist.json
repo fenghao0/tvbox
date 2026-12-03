@@ -1,0 +1,19 @@
+{
+ "note": "源黑名单：命中的源不进入任何档位、不参与验活与测速。按库分组拉黑时，组内所有成员一起进。",
+ "updated": "2026-12-03",
+ "entries": [
+  {
+   "key": "maoyan",
+   "reason": "播放内容与元数据不符：分类与剧名正常，但实际播放的是 22 秒假片段，且被所有剧集复用（用户实测「每部剧都播同一个成人内容」）。m3u8 端点按请求随机轮询返回真假两版，实测 8 次里 2 次给假片。",
+   "added": "2026-12-03",
+   "members": [
+    "猫眼资源┃采集",
+    "💝分享猫眼"
+   ],
+   "apis": [
+    "https://api.maoyanapi.top/api.php/provide/vod/",
+    "https://api.maoyanapi.top/api.php/provide/vod/at/json"
+   ]
+  }
+ ]
+}
