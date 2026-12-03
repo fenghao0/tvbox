@@ -1,10 +1,10 @@
 {
- "at": "2026-12-03 02:00:25",
- "total": 106,
+ "at": "2026-12-03 08:51:52",
+ "total": 128,
  "by_source": {
   "境外(仅参考)": 27,
   "豆包": 84,
-  "本机": 51
+  "本机": 110
  },
  "note": "播放判定合并：本机 > 豆包 > 境外(仅参考)。「境外通」只表示境外能取到分片，不参与排序与分档；rank 越小越靠前。",
  "offshore_only": [
@@ -56,29 +56,83 @@
    "rank": 0
   },
   {
-   "api": "http://jinyingzy.com/provide/vod",
+   "api": "http://ffzy.tv/api.php/provide/vod",
    "verdict": "流畅",
    "source": "本机",
-   "kbps": 2394,
-   "min_kbps": 2394,
+   "kbps": 4814,
+   "min_kbps": 2780,
+   "stalls": 1,
+   "rank": 0
+  },
+  {
+   "api": "http://fhapi9.com/api.php/provide/vod",
+   "verdict": "流畅",
+   "source": "本机",
+   "kbps": 4597,
+   "min_kbps": 2930,
    "stalls": 0,
    "rank": 0
   },
   {
-   "api": "http://madouse.la/api.php/provide/vod",
+   "api": "http://fhapi9.com/api.php/provide/vod?ac=list",
    "verdict": "流畅",
    "source": "本机",
-   "kbps": 7856,
-   "min_kbps": 3478,
-   "stalls": 4,
+   "kbps": 3287,
+   "min_kbps": 1947,
+   "stalls": 0,
+   "rank": 0
+  },
+  {
+   "api": "http://hongniuzy2.com/api.php/provide/vod",
+   "verdict": "流畅",
+   "source": "本机",
+   "kbps": 2951,
+   "min_kbps": 941,
+   "stalls": 3,
+   "rank": 0
+  },
+  {
+   "api": "http://jinyingzy.com/provide/vod",
+   "verdict": "流畅",
+   "source": "本机",
+   "kbps": 3156,
+   "min_kbps": 1755,
+   "stalls": 1,
+   "rank": 0
+  },
+  {
+   "api": "http://tyyszy.com/api.php/provide/vod",
+   "verdict": "流畅",
+   "source": "本机",
+   "kbps": 2132,
+   "min_kbps": 959,
+   "stalls": 2,
+   "rank": 0
+  },
+  {
+   "api": "http://www.jingpinx.com/api.php/provide/vod?ac=list",
+   "verdict": "流畅",
+   "source": "本机",
+   "kbps": 1799,
+   "min_kbps": 1377,
+   "stalls": 0,
    "rank": 0
   },
   {
    "api": "https://155api.com/api.php/provide/vod",
    "verdict": "流畅",
-   "source": "豆包",
-   "kbps": 3081,
-   "min_kbps": 2638,
+   "source": "本机",
+   "kbps": 3113,
+   "min_kbps": 2789,
+   "stalls": 0,
+   "rank": 0
+  },
+  {
+   "api": "https://155api.com/api.php/provide/vod?ac=list",
+   "verdict": "流畅",
+   "source": "本机",
+   "kbps": 3450,
+   "min_kbps": 3178,
    "stalls": 0,
    "rank": 0
   },
@@ -101,30 +155,48 @@
    "rank": 0
   },
   {
+   "api": "https://api.dyttcj.com/api.php/provide/vod",
+   "verdict": "流畅",
+   "source": "本机",
+   "kbps": 4564,
+   "min_kbps": 2597,
+   "stalls": 0,
+   "rank": 0
+  },
+  {
+   "api": "https://api.dyttcj.com/api.php/provide/vod/at/json/ac/detail",
+   "verdict": "流畅",
+   "source": "本机",
+   "kbps": 4427,
+   "min_kbps": 3250,
+   "stalls": 0,
+   "rank": 0
+  },
+  {
    "api": "https://api.ffzyapi.com/api.php/provide/vod",
    "verdict": "流畅",
-   "source": "豆包",
-   "kbps": 3742,
-   "min_kbps": 3210,
-   "stalls": 0,
+   "source": "本机",
+   "kbps": 4923,
+   "min_kbps": 2777,
+   "stalls": 1,
    "rank": 0
   },
   {
    "api": "https://api.guangsuapi.com/api.php/provide/vod",
    "verdict": "流畅",
    "source": "本机",
-   "kbps": 1896,
-   "min_kbps": 1290,
-   "stalls": 0,
+   "kbps": 3515,
+   "min_kbps": 1901,
+   "stalls": 1,
    "rank": 0
   },
   {
    "api": "https://api.guangsuapi.com/api.php/provide/vod/from/gsm3u8",
    "verdict": "流畅",
-   "source": "豆包",
-   "kbps": 1685,
-   "min_kbps": 1316,
-   "stalls": 0,
+   "source": "本机",
+   "kbps": 3330,
+   "min_kbps": 1528,
+   "stalls": 2,
    "rank": 0
   },
   {
@@ -158,45 +230,63 @@
    "api": "https://apibfzy.com/api.php/provide/vod/ac/detail",
    "verdict": "流畅",
    "source": "本机",
-   "kbps": 1534,
-   "min_kbps": 1140,
+   "kbps": 11555,
+   "min_kbps": 1669,
    "stalls": 0,
    "rank": 0
   },
   {
    "api": "https://apidanaizi.com/api.php/provide/vod",
    "verdict": "流畅",
-   "source": "豆包",
-   "kbps": 3060,
-   "min_kbps": 1585,
-   "stalls": 2,
+   "source": "本机",
+   "kbps": 4366,
+   "min_kbps": 3701,
+   "stalls": 0,
+   "rank": 0
+  },
+  {
+   "api": "https://apilj.com/api.php/provide/vod",
+   "verdict": "流畅",
+   "source": "本机",
+   "kbps": 3941,
+   "min_kbps": 3096,
+   "stalls": 0,
+   "rank": 0
+  },
+  {
+   "api": "https://apilsbzy1.com/api.php/provide/vod",
+   "verdict": "流畅",
+   "source": "本机",
+   "kbps": 1737,
+   "min_kbps": 1105,
+   "stalls": 0,
    "rank": 0
   },
   {
    "api": "https://apilsbzy1.com/api.php/provide/vod?ac=list",
    "verdict": "流畅",
-   "source": "豆包",
-   "kbps": 1711,
-   "min_kbps": 637,
-   "stalls": 2,
+   "source": "本机",
+   "kbps": 2452,
+   "min_kbps": 1895,
+   "stalls": 0,
+   "rank": 0
+  },
+  {
+   "api": "https://apiyutu.com/api.php/provide/vod",
+   "verdict": "流畅",
+   "source": "本机",
+   "kbps": 2264,
+   "min_kbps": 1361,
+   "stalls": 0,
    "rank": 0
   },
   {
    "api": "https://apiyutu.com/api.php/provide/vod?ac=list",
    "verdict": "流畅",
-   "source": "豆包",
-   "kbps": 1617,
-   "min_kbps": 684,
+   "source": "本机",
+   "kbps": 2225,
+   "min_kbps": 1264,
    "stalls": 1,
-   "rank": 0
-  },
-  {
-   "api": "https://beiyong.slapibf.com/api.php/provide/vod",
-   "verdict": "流畅",
-   "source": "豆包",
-   "kbps": 3263,
-   "min_kbps": 2590,
-   "stalls": 0,
    "rank": 0
   },
   {
@@ -209,128 +299,209 @@
    "rank": 0
   },
   {
-   "api": "https://caiji.moduapi.cc/api.php/provide/vod",
-   "verdict": "流畅",
-   "source": "豆包",
-   "kbps": 2086,
-   "min_kbps": 1789,
-   "stalls": 0,
-   "rank": 0
-  },
-  {
    "api": "https://dy.7772888.xyz/api.php/tvbox",
    "verdict": "流畅",
    "source": "本机",
-   "kbps": 8431,
-   "min_kbps": 1102,
-   "stalls": 2,
-   "rank": 0
-  },
-  {
-   "api": "https://ffzy.tv/api.php/provide/vod",
-   "verdict": "流畅",
-   "source": "豆包",
-   "kbps": 2682,
-   "min_kbps": 1573,
-   "stalls": 1,
+   "kbps": 15030,
+   "min_kbps": 6954,
+   "stalls": 3,
    "rank": 0
   },
   {
    "api": "https://haohuazy.com/api.php/provide/vod",
    "verdict": "流畅",
    "source": "本机",
-   "kbps": 2771,
-   "min_kbps": 2123,
-   "stalls": 0,
+   "kbps": 3035,
+   "min_kbps": 1462,
+   "stalls": 1,
    "rank": 0
   },
   {
    "api": "https://hhzyapi.com/api.php/provide/vod",
    "verdict": "流畅",
-   "source": "豆包",
-   "kbps": 1846,
-   "min_kbps": 1491,
-   "stalls": 0,
+   "source": "本机",
+   "kbps": 3530,
+   "min_kbps": 1548,
+   "stalls": 1,
+   "rank": 0
+  },
+  {
+   "api": "https://hhzyapi.com/api.php/provide/vod?ac=list",
+   "verdict": "流畅",
+   "source": "本机",
+   "kbps": 3679,
+   "min_kbps": 1756,
+   "stalls": 2,
    "rank": 0
   },
   {
    "api": "https://huyazy.net/api.php/provide/vod",
    "verdict": "流畅",
-   "source": "豆包",
-   "kbps": 3034,
-   "min_kbps": 2080,
+   "source": "本机",
+   "kbps": 3663,
+   "min_kbps": 1896,
    "stalls": 0,
+   "rank": 0
+  },
+  {
+   "api": "https://jinyingzy.com/api.php/provide/vod",
+   "verdict": "流畅",
+   "source": "本机",
+   "kbps": 3442,
+   "min_kbps": 1899,
+   "stalls": 1,
    "rank": 0
   },
   {
    "api": "https://jkunzyapi.com/api.php/provide/vod",
    "verdict": "流畅",
-   "source": "豆包",
-   "kbps": 3550,
-   "min_kbps": 2480,
+   "source": "本机",
+   "kbps": 5166,
+   "min_kbps": 3145,
+   "stalls": 0,
+   "rank": 0
+  },
+  {
+   "api": "https://jkunzyapi.com/api.php/provide/vod?ac=list",
+   "verdict": "流畅",
+   "source": "本机",
+   "kbps": 4165,
+   "min_kbps": 3062,
    "stalls": 0,
    "rank": 0
   },
   {
    "api": "https://jszyapi.com/api.php/provide/vod",
    "verdict": "流畅",
-   "source": "豆包",
-   "kbps": 3469,
-   "min_kbps": 2832,
-   "stalls": 0,
+   "source": "本机",
+   "kbps": 3110,
+   "min_kbps": 1805,
+   "stalls": 1,
    "rank": 0
   },
   {
    "api": "https://jszyapi.com/api.php/provide/vod/at/json",
    "verdict": "流畅",
-   "source": "豆包",
-   "kbps": 3273,
-   "min_kbps": 2202,
+   "source": "本机",
+   "kbps": 11837,
+   "min_kbps": 3682,
+   "stalls": 5,
+   "rank": 0
+  },
+  {
+   "api": "https://jszyapi.com/api.php/provide/vod?ac=list",
+   "verdict": "流畅",
+   "source": "本机",
+   "kbps": 4206,
+   "min_kbps": 1499,
+   "stalls": 2,
+   "rank": 0
+  },
+  {
+   "api": "https://jyzyapi.com/api.php/provide/vod",
+   "verdict": "流畅",
+   "source": "本机",
+   "kbps": 3822,
+   "min_kbps": 2168,
+   "stalls": 1,
+   "rank": 0
+  },
+  {
+   "api": "https://jyzyapi.com/provide/vod",
+   "verdict": "流畅",
+   "source": "本机",
+   "kbps": 3285,
+   "min_kbps": 1830,
    "stalls": 0,
    "rank": 0
   },
   {
-   "api": "https://slapibf.com/api.php/provide/vod",
+   "api": "https://lovedan.net/api.php/provide/vod",
    "verdict": "流畅",
-   "source": "豆包",
-   "kbps": 3196,
-   "min_kbps": 2735,
+   "source": "本机",
+   "kbps": 2071,
+   "min_kbps": 1723,
+   "stalls": 0,
+   "rank": 0
+  },
+  {
+   "api": "https://lzizy1.com/api.php/provide/vod",
+   "verdict": "流畅",
+   "source": "本机",
+   "kbps": 13813,
+   "min_kbps": 6345,
+   "stalls": 1,
+   "rank": 0
+  },
+  {
+   "api": "https://slapibf.com/api.php/provide/vod?ac=list",
+   "verdict": "流畅",
+   "source": "本机",
+   "kbps": 3174,
+   "min_kbps": 2571,
    "stalls": 0,
    "rank": 0
   },
   {
    "api": "https://subocj.com/api.php/provide/vod",
    "verdict": "流畅",
-   "source": "豆包",
-   "kbps": 1470,
-   "min_kbps": 842,
+   "source": "本机",
+   "kbps": 3617,
+   "min_kbps": 1843,
    "stalls": 1,
+   "rank": 0
+  },
+  {
+   "api": "https://taopianapi.com/cjapi/mc/vod/json.html",
+   "verdict": "流畅",
+   "source": "本机",
+   "kbps": 1872,
+   "min_kbps": 1592,
+   "stalls": 0,
    "rank": 0
   },
   {
    "api": "https://thzy1.me/api.php/provide/vod",
    "verdict": "流畅",
-   "source": "豆包",
-   "kbps": 3086,
-   "min_kbps": 1550,
-   "stalls": 1,
+   "source": "本机",
+   "kbps": 2053,
+   "min_kbps": 1282,
+   "stalls": 0,
+   "rank": 0
+  },
+  {
+   "api": "https://tyyszy.com/api.php/provide/vod",
+   "verdict": "流畅",
+   "source": "本机",
+   "kbps": 2046,
+   "min_kbps": 996,
+   "stalls": 2,
+   "rank": 0
+  },
+  {
+   "api": "https://tyyszy.com/api.php/provide/vod?ac=list",
+   "verdict": "流畅",
+   "source": "本机",
+   "kbps": 1875,
+   "min_kbps": 1040,
+   "stalls": 0,
    "rank": 0
   },
   {
    "api": "https://tyyszyapi.com/api.php/provide/vod",
    "verdict": "流畅",
-   "source": "豆包",
-   "kbps": 1742,
-   "min_kbps": 847,
-   "stalls": 2,
+   "source": "本机",
+   "kbps": 2104,
+   "min_kbps": 1180,
+   "stalls": 1,
    "rank": 0
   },
   {
    "api": "https://www.gdlsp.com/api/json.php",
    "verdict": "流畅",
    "source": "本机",
-   "kbps": 2077,
-   "min_kbps": 1899,
+   "kbps": 1957,
+   "min_kbps": 1329,
    "stalls": 0,
    "rank": 0
   },
@@ -338,9 +509,18 @@
    "api": "https://www.hongniuzy2.com/api.php/provide/vod",
    "verdict": "流畅",
    "source": "本机",
-   "kbps": 1763,
-   "min_kbps": 1763,
-   "stalls": 0,
+   "kbps": 3504,
+   "min_kbps": 2070,
+   "stalls": 1,
+   "rank": 0
+  },
+  {
+   "api": "https://www.hongniuzy2.com/api.php/provide/vod/ac/detail",
+   "verdict": "流畅",
+   "source": "本机",
+   "kbps": 3331,
+   "min_kbps": 1536,
+   "stalls": 2,
    "rank": 0
   },
   {
@@ -353,30 +533,48 @@
    "rank": 0
   },
   {
+   "api": "https://www.hongniuzy2.com/api.php/provide/vod?ac=list",
+   "verdict": "流畅",
+   "source": "本机",
+   "kbps": 3018,
+   "min_kbps": 1617,
+   "stalls": 1,
+   "rank": 0
+  },
+  {
    "api": "https://www.hongniuzy3.com/api.php/provide/vod",
    "verdict": "流畅",
-   "source": "豆包",
-   "kbps": 3593,
-   "min_kbps": 2281,
-   "stalls": 0,
+   "source": "本机",
+   "kbps": 3631,
+   "min_kbps": 1152,
+   "stalls": 1,
+   "rank": 0
+  },
+  {
+   "api": "https://www.huyaapi.com/api.php/provide/vod",
+   "verdict": "流畅",
+   "source": "本机",
+   "kbps": 3088,
+   "min_kbps": 1879,
+   "stalls": 1,
    "rank": 0
   },
   {
    "api": "https://www.huyaapi.com/api.php/provide/vod/from/hym3u8",
    "verdict": "流畅",
-   "source": "豆包",
-   "kbps": 3251,
-   "min_kbps": 1988,
-   "stalls": 0,
+   "source": "本机",
+   "kbps": 3368,
+   "min_kbps": 1983,
+   "stalls": 1,
    "rank": 0
   },
   {
    "api": "https://www.huyaapi.com/api.php/provide/vod?ac=list",
    "verdict": "流畅",
-   "source": "豆包",
-   "kbps": 4067,
-   "min_kbps": 2127,
-   "stalls": 1,
+   "source": "本机",
+   "kbps": 3832,
+   "min_kbps": 2226,
+   "stalls": 0,
    "rank": 0
   },
   {
@@ -392,62 +590,62 @@
    "api": "https://www.kxgav.com/api/json.php",
    "verdict": "流畅",
    "source": "本机",
-   "kbps": 1749,
-   "min_kbps": 1319,
+   "kbps": 2942,
+   "min_kbps": 2378,
    "stalls": 0,
    "rank": 0
   },
   {
    "api": "https://www.lovedan.net/api.php/provide/vod",
    "verdict": "流畅",
-   "source": "豆包",
-   "kbps": 12420,
-   "min_kbps": 4906,
-   "stalls": 2,
-   "rank": 0
-  },
-  {
-   "api": "https://www.mdzyapi.com/api.php/provide/vod/from/modum3u8/ac/detail",
-   "verdict": "流畅",
-   "source": "豆包",
-   "kbps": 1946,
-   "min_kbps": 1471,
+   "source": "本机",
+   "kbps": 2461,
+   "min_kbps": 1998,
    "stalls": 0,
    "rank": 0
   },
   {
-   "api": "https://www.mdzyapi.com/api.php/provide/vod?ac=list",
+   "api": "https://www.msnii.com/api/json.php",
    "verdict": "流畅",
-   "source": "豆包",
-   "kbps": 2096,
-   "min_kbps": 1436,
+   "source": "本机",
+   "kbps": 1986,
+   "min_kbps": 1222,
+   "stalls": 0,
+   "rank": 0
+  },
+  {
+   "api": "https://www.pgxdy.com/api/json.php",
+   "verdict": "流畅",
+   "source": "本机",
+   "kbps": 1999,
+   "min_kbps": 1320,
    "stalls": 0,
    "rank": 0
   },
   {
    "api": "https://www.suboziyuan.net/api.php/provide/vod",
    "verdict": "流畅",
-   "source": "豆包",
-   "kbps": 1914,
-   "min_kbps": 1424,
-   "stalls": 0,
+   "source": "本机",
+   "kbps": 3721,
+   "min_kbps": 1843,
+   "stalls": 1,
    "rank": 0
   },
   {
    "api": "https://www.xrbsp.com/api/json.php",
    "verdict": "流畅",
    "source": "本机",
-   "kbps": 862,
-   "min_kbps": 862,
+   "kbps": 1826,
+   "min_kbps": 1467,
    "stalls": 0,
    "rank": 0
   },
   {
    "api": "https://xingba222.com/api.php/provide/vod",
    "verdict": "流畅",
-   "source": "豆包",
-   "kbps": 3166,
-   "min_kbps": 2284,
+   "source": "本机",
+   "kbps": 4811,
+   "min_kbps": 3238,
    "stalls": 0,
    "rank": 0
   },
@@ -461,11 +659,29 @@
    "rank": 0
   },
   {
-   "api": "http://hongniuzy2.com/api.php/provide/vod",
+   "api": "http://ffzy5.tv/api.php/provide/vod",
    "verdict": "偶卡",
    "source": "本机",
-   "kbps": 1897,
-   "min_kbps": 1348,
+   "kbps": 5023,
+   "min_kbps": 2191,
+   "stalls": 1,
+   "rank": 2
+  },
+  {
+   "api": "http://ffzy5.tv/api.php/provide/vod?ac=list",
+   "verdict": "偶卡",
+   "source": "本机",
+   "kbps": 3976,
+   "min_kbps": 1844,
+   "stalls": 0,
+   "rank": 2
+  },
+  {
+   "api": "http://zuidazy.me/api.php/provide/vod",
+   "verdict": "偶卡",
+   "source": "本机",
+   "kbps": 2475,
+   "min_kbps": 1689,
    "stalls": 0,
    "rank": 2
   },
@@ -488,12 +704,39 @@
    "rank": 2
   },
   {
-   "api": "https://aosikazy.com/api.php/provide/vod?ac=list",
+   "api": "https://api.niuniuzy.me/api.php/provide/vod",
    "verdict": "偶卡",
-   "source": "豆包",
-   "kbps": 1842,
-   "min_kbps": 934,
-   "stalls": 1,
+   "source": "本机",
+   "kbps": 2527,
+   "min_kbps": 1648,
+   "stalls": 0,
+   "rank": 2
+  },
+  {
+   "api": "https://api.souavzy.vip/api.php/provide/vod/at/json",
+   "verdict": "偶卡",
+   "source": "本机",
+   "kbps": 2208,
+   "min_kbps": 1646,
+   "stalls": 0,
+   "rank": 2
+  },
+  {
+   "api": "https://api.souavzy.vip/api.php/provide/vod?ac=list",
+   "verdict": "偶卡",
+   "source": "本机",
+   "kbps": 2202,
+   "min_kbps": 1943,
+   "stalls": 0,
+   "rank": 2
+  },
+  {
+   "api": "https://api.ukuapi88.com/api.php/provide/vod",
+   "verdict": "偶卡",
+   "source": "本机",
+   "kbps": 1716,
+   "min_kbps": 956,
+   "stalls": 0,
    "rank": 2
   },
   {
@@ -515,11 +758,47 @@
    "rank": 2
   },
   {
+   "api": "https://api.yyzy-tv.vip/inc/api_mac10.php",
+   "verdict": "偶卡",
+   "source": "本机",
+   "kbps": 4808,
+   "min_kbps": 2073,
+   "stalls": 1,
+   "rank": 2
+  },
+  {
+   "api": "https://api.yyzy-tv.vip/inc/apijson.php",
+   "verdict": "偶卡",
+   "source": "本机",
+   "kbps": 5007,
+   "min_kbps": 2494,
+   "stalls": 0,
+   "rank": 2
+  },
+  {
+   "api": "https://api.zuidapi.com/api.php/provide/vod",
+   "verdict": "偶卡",
+   "source": "本机",
+   "kbps": 2577,
+   "min_kbps": 1550,
+   "stalls": 0,
+   "rank": 2
+  },
+  {
    "api": "https://api.zuidapi.com/api.php/provide/vod?ac=list",
    "verdict": "偶卡",
-   "source": "豆包",
-   "kbps": 2586,
-   "min_kbps": 2052,
+   "source": "本机",
+   "kbps": 2858,
+   "min_kbps": 2139,
+   "stalls": 0,
+   "rank": 2
+  },
+  {
+   "api": "https://beiyong.slapibf.com/api.php/provide/vod",
+   "verdict": "偶卡",
+   "source": "本机",
+   "kbps": 3259,
+   "min_kbps": 2406,
    "stalls": 0,
    "rank": 2
   },
@@ -533,83 +812,92 @@
    "rank": 2
   },
   {
-   "api": "https://fqzy.me/api.php/provide/vod",
+   "api": "https://cj.yayazy.net/api.php/provide/vod",
    "verdict": "偶卡",
-   "source": "豆包",
-   "kbps": 1426,
-   "min_kbps": 537,
-   "stalls": 1,
+   "source": "本机",
+   "kbps": 2208,
+   "min_kbps": 1765,
+   "stalls": 0,
    "rank": 2
   },
   {
-   "api": "https://jszyapi.com/api.php/provide/vod?ac=list",
+   "api": "https://cj.yayazy.net/api.php/provide/vod?ac=list",
    "verdict": "偶卡",
    "source": "本机",
-   "kbps": 5033,
-   "min_kbps": 683,
-   "stalls": 2,
+   "kbps": 2912,
+   "min_kbps": 2459,
+   "stalls": 0,
    "rank": 2
   },
   {
-   "api": "https://jyzyapi.com/api.php/provide/vod",
+   "api": "https://ckzy.me/api.php/provide/vod",
    "verdict": "偶卡",
    "source": "本机",
-   "kbps": 2806,
-   "min_kbps": 530,
+   "kbps": 1522,
+   "min_kbps": 545,
    "stalls": 3,
    "rank": 2
   },
   {
-   "api": "https://tyyszy.com/api.php/provide/vod?ac=list",
+   "api": "https://ffzy.tv/api.php/provide/vod",
    "verdict": "偶卡",
-   "source": "豆包",
-   "kbps": 1522,
-   "min_kbps": 731,
+   "source": "本机",
+   "kbps": 3325,
+   "min_kbps": 1826,
+   "stalls": 0,
+   "rank": 2
+  },
+  {
+   "api": "https://ffzy5.tv/api.php/provide/vod",
+   "verdict": "偶卡",
+   "source": "本机",
+   "kbps": 3430,
+   "min_kbps": 1686,
+   "stalls": 0,
+   "rank": 2
+  },
+  {
+   "api": "https://fqzy.me/api.php/provide/vod",
+   "verdict": "偶卡",
+   "source": "本机",
+   "kbps": 1391,
+   "min_kbps": 558,
+   "stalls": 1,
+   "rank": 2
+  },
+  {
+   "api": "https://slapibf.com/api.php/provide/vod",
+   "verdict": "偶卡",
+   "source": "本机",
+   "kbps": 2864,
+   "min_kbps": 1760,
+   "stalls": 0,
+   "rank": 2
+  },
+  {
+   "api": "https://www.ffzy.tv/api.php/provide/vod/ac/detail",
+   "verdict": "偶卡",
+   "source": "本机",
+   "kbps": 4680,
+   "min_kbps": 2168,
    "stalls": 2,
-   "rank": 2
-  },
-  {
-   "api": "https://www.hongniuzy2.com/api.php/provide/vod?ac=list",
-   "verdict": "偶卡",
-   "source": "本机",
-   "kbps": 1232,
-   "min_kbps": 1232,
-   "stalls": 0,
-   "rank": 2
-  },
-  {
-   "api": "https://www.pgxdy.com/api/json.php",
-   "verdict": "偶卡",
-   "source": "本机",
-   "kbps": 1091,
-   "min_kbps": 655,
-   "stalls": 0,
-   "rank": 2
-  },
-  {
-   "api": "https://xiguazy.tv/api.php/provide/vod",
-   "verdict": "偶卡",
-   "source": "本机",
-   "kbps": 1766,
-   "min_kbps": 1685,
-   "stalls": 0,
    "rank": 2
   },
   {
    "api": "https://yayazy2.com/api.php/provide/vod",
    "verdict": "偶卡",
-   "source": "豆包",
-   "kbps": 2408,
-   "min_kbps": 1762,
+   "source": "本机",
+   "kbps": 3052,
+   "min_kbps": 2304,
    "stalls": 0,
    "rank": 2
   },
   {
    "api": "https://zuida.xyz/api.php/provide/vod",
    "verdict": "偶卡",
-   "source": "豆包",
-   "kbps": 2178,
-   "min_kbps": 1632,
+   "source": "本机",
+   "kbps": 2547,
+   "min_kbps": 1892,
    "stalls": 0,
    "rank": 2
   },
@@ -659,29 +947,29 @@
    "rank": 3
   },
   {
-   "api": "http://ffzy5.tv/api.php/provide/vod?ac=list",
-   "verdict": "卡",
-   "source": "本机",
-   "kbps": 72,
-   "min_kbps": 60,
-   "stalls": 0,
-   "rank": 3
-  },
-  {
-   "api": "http://zuidazy.me/api.php/provide/vod",
-   "verdict": "卡顿",
-   "source": "本机",
-   "kbps": 548,
-   "min_kbps": 394,
-   "stalls": 0,
-   "rank": 3
-  },
-  {
    "api": "https://360zy.com/api.php/provide/vod/from/360zy/ac/detail",
    "verdict": "卡",
    "source": "豆包",
    "kbps": 1068,
    "min_kbps": 289,
+   "stalls": 2,
+   "rank": 3
+  },
+  {
+   "api": "https://aosikazy.com/api.php/provide/vod",
+   "verdict": "卡顿",
+   "source": "本机",
+   "kbps": 1994,
+   "min_kbps": 601,
+   "stalls": 2,
+   "rank": 3
+  },
+  {
+   "api": "https://aosikazy.com/api.php/provide/vod?ac=list",
+   "verdict": "卡顿",
+   "source": "本机",
+   "kbps": 1769,
+   "min_kbps": 333,
    "stalls": 2,
    "rank": 3
   },
@@ -695,30 +983,30 @@
    "rank": 3
   },
   {
-   "api": "https://api.dyttcj.com/api.php/provide/vod",
+   "api": "https://api.ddapi.cc/api.php/provide/vod",
    "verdict": "卡顿",
    "source": "本机",
-   "kbps": 284,
-   "min_kbps": 25,
+   "kbps": 526,
+   "min_kbps": 446,
    "stalls": 0,
    "rank": 3
   },
   {
-   "api": "https://api.dyttcj.com/api.php/provide/vod/at/json/ac/detail",
+   "api": "https://api.ddapi.cc/api.php/provide/vod?ac=list",
    "verdict": "卡顿",
    "source": "本机",
-   "kbps": 356,
-   "min_kbps": 28,
-   "stalls": 1,
+   "kbps": 386,
+   "min_kbps": 260,
+   "stalls": 0,
    "rank": 3
   },
   {
    "api": "https://api.heiapi.cc/api.php/provide/vod",
-   "verdict": "卡",
-   "source": "豆包",
-   "kbps": 436,
-   "min_kbps": 326,
-   "stalls": 0,
+   "verdict": "卡顿",
+   "source": "本机",
+   "kbps": 605,
+   "min_kbps": 287,
+   "stalls": 1,
    "rank": 3
   },
   {
@@ -731,38 +1019,11 @@
    "rank": 3
   },
   {
-   "api": "https://api.niuniuzy.me/api.php/provide/vod",
-   "verdict": "卡",
-   "source": "本机",
-   "kbps": 2469,
-   "min_kbps": 2267,
-   "stalls": 0,
-   "rank": 3
-  },
-  {
-   "api": "https://api.souavzy.vip/api.php/provide/vod/at/json",
+   "api": "https://api.ukuapi88.com/api.php/provide/vod?ac=list",
    "verdict": "卡顿",
    "source": "本机",
-   "kbps": 620,
-   "min_kbps": 605,
-   "stalls": 0,
-   "rank": 3
-  },
-  {
-   "api": "https://api.souavzy.vip/api.php/provide/vod?ac=list",
-   "verdict": "卡",
-   "source": "豆包",
-   "kbps": 1604,
-   "min_kbps": 631,
-   "stalls": 1,
-   "rank": 3
-  },
-  {
-   "api": "https://api.ukuapi88.com/api.php/provide/vod?ac=list",
-   "verdict": "卡",
-   "source": "豆包",
-   "kbps": 2421,
-   "min_kbps": 273,
+   "kbps": 1518,
+   "min_kbps": 647,
    "stalls": 2,
    "rank": 3
   },
@@ -770,9 +1031,9 @@
    "api": "https://api.wsyzy.net/api.php/provide/vod",
    "verdict": "卡顿",
    "source": "本机",
-   "kbps": 633,
-   "min_kbps": 512,
-   "stalls": 0,
+   "kbps": 656,
+   "min_kbps": 0,
+   "stalls": 2,
    "rank": 3
   },
   {
@@ -785,30 +1046,12 @@
    "rank": 3
   },
   {
-   "api": "https://api.yyzy-tv.vip/inc/api_mac10.php",
+   "api": "https://caiji.moduapi.cc/api.php/provide/vod",
    "verdict": "卡顿",
    "source": "本机",
-   "kbps": 309,
-   "min_kbps": 142,
+   "kbps": 1590,
+   "min_kbps": 558,
    "stalls": 2,
-   "rank": 3
-  },
-  {
-   "api": "https://api.yyzy-tv.vip/inc/apijson.php",
-   "verdict": "卡顿",
-   "source": "本机",
-   "kbps": 275,
-   "min_kbps": 95,
-   "stalls": 1,
-   "rank": 3
-  },
-  {
-   "api": "https://api.zuidapi.com/api.php/provide/vod",
-   "verdict": "卡",
-   "source": "本机",
-   "kbps": 218,
-   "min_kbps": 187,
-   "stalls": 0,
    "rank": 3
   },
   {
@@ -848,47 +1091,29 @@
    "rank": 3
   },
   {
-   "api": "https://cj.yayazy.net/api.php/provide/vod",
+   "api": "https://ckzy.me/api.php/provide/vod?ac=list",
    "verdict": "卡顿",
    "source": "本机",
-   "kbps": 133,
-   "min_kbps": 88,
-   "stalls": 0,
-   "rank": 3
-  },
-  {
-   "api": "https://ckzy.me/api.php/provide/vod",
-   "verdict": "卡",
-   "source": "豆包",
-   "kbps": 1504,
-   "min_kbps": 331,
-   "stalls": 1,
-   "rank": 3
-  },
-  {
-   "api": "https://ffzy5.tv/api.php/provide/vod",
-   "verdict": "卡",
-   "source": "本机",
-   "kbps": 101,
-   "min_kbps": 82,
-   "stalls": 0,
+   "kbps": 1418,
+   "min_kbps": 424,
+   "stalls": 3,
    "rank": 3
   },
   {
    "api": "https://hsckzy.xyz/api.php/provide/vod",
    "verdict": "卡顿",
    "source": "本机",
-   "kbps": 62,
-   "min_kbps": 55,
+   "kbps": 1429,
+   "min_kbps": 1162,
    "stalls": 0,
    "rank": 3
   },
   {
    "api": "https://hsckzy888.com/api.php/provide/vod",
-   "verdict": "卡",
+   "verdict": "卡顿",
    "source": "本机",
-   "kbps": 68,
-   "min_kbps": 58,
+   "kbps": 1514,
+   "min_kbps": 1075,
    "stalls": 0,
    "rank": 3
   },
@@ -902,39 +1127,12 @@
    "rank": 3
   },
   {
-   "api": "https://jinyingzy.com/api.php/provide/vod",
-   "verdict": "卡顿",
-   "source": "本机",
-   "kbps": 468,
-   "min_kbps": 468,
-   "stalls": 0,
-   "rank": 3
-  },
-  {
    "api": "https://jipinvip1.com/api.php/provide/vod",
-   "verdict": "卡",
-   "source": "豆包",
-   "kbps": 451,
-   "min_kbps": 244,
-   "stalls": 1,
-   "rank": 3
-  },
-  {
-   "api": "https://jyzyapi.com/provide/vod",
    "verdict": "卡顿",
    "source": "本机",
-   "kbps": 249,
-   "min_kbps": 249,
+   "kbps": 487,
+   "min_kbps": 346,
    "stalls": 0,
-   "rank": 3
-  },
-  {
-   "api": "https://lzizy1.com/api.php/provide/vod",
-   "verdict": "卡顿",
-   "source": "本机",
-   "kbps": 426,
-   "min_kbps": 12,
-   "stalls": 9,
    "rank": 3
   },
   {
@@ -956,39 +1154,39 @@
    "rank": 3
   },
   {
-   "api": "https://taopianapi.com/cjapi/mc/vod/json.html",
+   "api": "https://www.mdzyapi.com/api.php/provide/vod",
    "verdict": "卡顿",
    "source": "本机",
-   "kbps": 666,
-   "min_kbps": 477,
-   "stalls": 0,
-   "rank": 3
-  },
-  {
-   "api": "https://www.ffzy.tv/api.php/provide/vod/ac/detail",
-   "verdict": "卡顿",
-   "source": "本机",
-   "kbps": 249,
-   "min_kbps": 95,
-   "stalls": 1,
-   "rank": 3
-  },
-  {
-   "api": "https://www.hongniuzy2.com/api.php/provide/vod/ac/detail",
-   "verdict": "卡顿",
-   "source": "本机",
-   "kbps": 2110,
-   "min_kbps": 385,
+   "kbps": 1968,
+   "min_kbps": 703,
    "stalls": 2,
    "rank": 3
   },
   {
-   "api": "https://www.msnii.com/api/json.php",
+   "api": "https://www.mdzyapi.com/api.php/provide/vod/from/modum3u8/ac/detail",
    "verdict": "卡顿",
    "source": "本机",
-   "kbps": 119,
-   "min_kbps": 119,
-   "stalls": 0,
+   "kbps": 1839,
+   "min_kbps": 702,
+   "stalls": 2,
+   "rank": 3
+  },
+  {
+   "api": "https://www.mdzyapi.com/api.php/provide/vod?ac=list",
+   "verdict": "卡顿",
+   "source": "本机",
+   "kbps": 1908,
+   "min_kbps": 308,
+   "stalls": 2,
+   "rank": 3
+  },
+  {
+   "api": "https://xiguazy.tv/api.php/provide/vod",
+   "verdict": "卡顿",
+   "source": "本机",
+   "kbps": 2572,
+   "min_kbps": 864,
+   "stalls": 1,
    "rank": 3
   }
  ]
