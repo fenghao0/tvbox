@@ -2054,7 +2054,8 @@ def regroup_only(run_category=False):
 
     save_json(OK_OUT, build(ok_deduped, "CineNest 验活版", items_by_api))
     adult_keys = {normalize_api(e["api"]) for e in all_sites_status if e.get("adult")}
-    tiers = write_tiers(ok_deduped, adult_keys, items_by_api)
+    tiers = write_tiers(ok_deduped, adult_keys, items_by_api,
+                        all_sites=all_sites_status)
     save_links(status, results, previously_ok)
     print("[重分档] 完成（无网络请求）：普通 %d / 降级 %d / 成人 %d / 三级 %d / 未确定 %d"
           % (tiers["normal"], tiers["degraded"], tiers["adult"],
@@ -2081,8 +2082,11 @@ def main():
           % (len(hosts), HOST_DELAY, HOST_CONCURRENCY, TIMEOUT, RETRIES))
     print("=" * 60)
 
-    # 2026-12-03：全量版改为「仅含验活通过的源」，所以必须等验活完成后再写，
-    # 见下方 write_tiers 之前。这里不再提前生成。
+    # 2026-12-03 恢复：tvbox-all.json 存放全量源（255 个，含未验活）。
+    # 与 tvbox-ok.json（仅验活通过）区分：all 是聚合全集，ok 是实测可用集。
+    save_json(ALL_OUT, build(sites, "CineNest 全量采集源",
+                             {normalize_api(s["api"]): s for s in sites}))
+    print("[完成] %s（全量 %d 个源）" % (ALL_OUT, len(sites)))
 
     started = time.monotonic()
 
@@ -2218,7 +2222,7 @@ def main():
                       if e.get("adult")}
 
     # 普通源 / 成人源分开出档（含播放判定分档，见 write_tiers）
-    write_tiers(ok_deduped, adult_keys, items_by_api)
+    write_tiers(ok_deduped, adult_keys, items_by_api, all_sites=sites)
 
     save_json(STATUS_OUT, status)
     save_links(status, results, previously_ok)
@@ -2273,7 +2277,7 @@ def write_uncertain(sites, items_by_api, reason_map):
     return out
 
 
-def write_tiers(ok_deduped, adult_keys, items_by_api):
+def write_tiers(ok_deduped, adult_keys, items_by_api, all_sites=None):
     """按播放判定把可用源分成 普通/降级/成人 三档并写出。"""
     # 播放判定（P4）：普通档只保留「流畅」的源，卡顿的另出降级档。
     # 依据：实测 26 个卡顿/卡的源混在配置里，用户点开才发现卡。
@@ -2347,6 +2351,19 @@ def write_tiers(ok_deduped, adult_keys, items_by_api):
     # 只保留 tvbox-ok.json（壳端默认文件名，被 check_endpoints/weekly_probe 等依赖）。
     save_json(OK_OUT, build(ok_deduped, "CineNest 全量验活源", items_by_api))
     print("[完成] %s（%d 个验活通过的源）" % (OK_OUT, len(ok_deduped)))
+
+    # 全量档：优先用调用方传入的完整站点清单（含未验活）；
+    # 没传则退化为 ok_deduped（此时只含验活通过的源）。
+    all_pool = all_sites or ok_deduped
+    all_sites_clean = []
+    seen_all = set()
+    for e in all_pool:
+        k = normalize_api(e.get("api", ""))
+        if k and k not in seen_all:
+            seen_all.add(k)
+            all_sites_clean.append(e)
+    save_json(ALL_OUT, build(all_sites_clean, "CineNest 全量采集源", items_by_api))
+    print("[完成] %s（全量 %d 个源）" % (ALL_OUT, len(all_sites_clean)))
 
     save_json(OK_NORMAL_OUT, build(normal_smooth, "CineNest 验活版·普通源", items_by_api))
     save_json(OK_ADULT_OUT, build(adult_sites, "CineNest 验活版·成人源", items_by_api))
