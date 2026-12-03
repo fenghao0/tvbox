@@ -1138,6 +1138,20 @@ def dedupe_by_library(sites):
                 print("[库去重] ⚠ library-truth 已 %d 天未更新（阈值 %d 天），"
                       "建议重跑 verify_duplicates.py"
                       % (age_days, truth_max_days))
+        # 2026-12-03 核验（问题 D）：更长期的强制全量复核。
+        # --only-new 只比「新源 vs 旧库代表」，发现不了「两个旧源内容趋同」
+        # （比如被同一上游收购、或同一模板换了片源）。
+        # last_full_at 超过 PROBE_FULL_VERIFY_DAYS（默认 90 天）就告警，
+        # 提示该跑一次不带 --only-new 的全量比对。
+        full_txt = str(truth.get("last_full_at") or "")
+        if full_txt:
+            from datetime import datetime as _dt2
+            full_age = (_dt2.now() - _dt2.fromisoformat(full_txt)).days
+            full_max = int(os.environ.get("PROBE_FULL_VERIFY_DAYS", "90"))
+            if full_age > full_max:
+                print("[库去重] ⚠ 距上次全量同库比对已 %d 天（阈值 %d 天），"
+                      "建议跑 verify_duplicates.py --all（不带 --only-new）"
+                      % (full_age, full_max))
     except (ValueError, TypeError):
         pass
 
@@ -1331,13 +1345,20 @@ def dedupe_by_fingerprint(status_sites):
 
 
 def apply_mirror_marks(status):
-    """按内容指纹标记镜像源，并把判定结果同步给代表源（就地修改 status）。
+    """按**同库真值**标记镜像源，并把判定结果同步给同库成员（就地修改 status）。
 
-    2026-12-03 v2：实测 61 个指纹组里 40 组有重复，最大组 14 个
-    （闪电/最大/丫丫/快车同库不同前端）。
+    ## 2026-12-03 核验（问题 32）：分组依据必须和 dedupe_by_library 一致
 
-    只标记 mirror_of，不删源 —— 这些是不同线路，用户需要。
-    但判定必须同步，否则同一后端会出现「一个判普通、一个判成人」的矛盾。
+    初版用 `dedupe_by_fingerprint`（分类名列表 md5）分组，
+    但 `dedupe_by_library` 用 library-truth.json（三层判据实测真值）。
+    两套分组实测只有 2/26 组一致 —— **92% 的库组在分类指纹里被拆散**。
+
+    后果：同一库的 A、B 两个源，在分类指纹里不同组 →
+    这里的 adult_kind 同步不会作用于它们 → A 判 normal、B 判 adult →
+    dedupe_by_library 在各自档位子集里选代表时互不可见 → **可能丢源**。
+
+    现在统一到 library-truth.json：与配置分档用同一份真值，
+    同库成员必定共享 adult_kind，跨档丢源的风险从根上消除。
 
     ⚠ 必须在 save_json(STATUS_OUT) 之前调用，否则 mirror_of 不会落盘。
     """
@@ -1345,17 +1366,52 @@ def apply_mirror_marks(status):
     if not sites:
         return 0
     by_api = {normalize_api(e.get("api", "")): e for e in sites}
-    _, mirror_map, merged = dedupe_by_fingerprint(sites)
-    for m, rep in mirror_map.items():
-        src = by_api.get(rep) or {}
-        dst = by_api.get(m)
-        if not dst:
+    by_name = {str(e.get("name") or ""): e for e in sites}
+
+    # 读 library-truth 分组（与 dedupe_by_library 同源）
+    merged = 0
+    try:
+        lt_path = os.path.join(OUT_DIR, "library-truth.json")
+        with open(lt_path, encoding="utf-8-sig") as f:
+            truth = json.load(f)
+    except (OSError, ValueError):
+        truth = {}
+
+    groups = [g for g in (truth.get("groups") or [])
+              if len(g.get("members") or []) > 1]
+    if not groups:
+        # 没有真值时退化为分类指纹（保持旧行为）
+        _, mirror_map, merged = dedupe_by_fingerprint(sites)
+        for m, rep in mirror_map.items():
+            src = by_api.get(rep) or {}
+            dst = by_api.get(m)
+            if dst and src.get("adult_kind"):
+                dst["mirror_of"] = src.get("name") or ""
+                dst["adult_kind"] = src["adult_kind"]
+                dst["adult"] = bool(src.get("adult"))
+        return merged
+
+    def _quality(e):
+        """组内选「代表」的质量键（越小越好）：可用 > 条目多 > 名字短。"""
+        return (not e.get("ok"), -(e.get("items") or 0),
+                len(str(e.get("name") or "")))
+
+    for g in groups:
+        members = [str(m) for m in g.get("members") or []]
+        ents = [by_name[m] for m in members if m in by_name]
+        if len(ents) < 2:
             continue
-        dst["mirror_of"] = src.get("name") or ""
-        # 判定同步：代表源是成人/三级，镜像也必须一致
-        if src.get("adult_kind"):
-            dst["adult_kind"] = src["adult_kind"]
-            dst["adult"] = bool(src.get("adult"))
+        rep = sorted(ents, key=_quality)[0]
+        rep_kind = rep.get("adult_kind")
+        for e in ents:
+            if e is rep:
+                continue
+            e["mirror_of"] = rep.get("name") or ""
+            merged += 1
+            # 判定同步：整组统一到代表源的结论
+            if rep_kind:
+                e["adult_kind"] = rep_kind
+                e["adult"] = bool(rep.get("adult"))
     return merged
 
 
@@ -2522,6 +2578,25 @@ def regroup_only(run_category=False):
     return 0
 
 
+# 2026-12-03 核验（问题 18）：轮换名单的写入提升为公共步骤。
+# 之前写入嵌在「增量模式」分支里，全量模式跑完后名单不会被清空，
+# 次日增量会重测前一天的源。现在 main() 在任意模式下都会调用
+# _write_rotate_picked()，保证名单每天都是当轮的。
+_ROTATE_PICKED_CACHE = {"apis": []}
+
+
+def _write_rotate_picked(apis):
+    """把本轮轮换复检的源写入 config/rotate-picked.json（供段一读）。"""
+    try:
+        rot_path = os.path.join(OUT_DIR, "rotate-picked.json")
+        with open(rot_path, "w", encoding="utf-8", newline="\n") as f:
+            json.dump({"at": time.strftime("%Y-%m-%d %H:%M:%S"),
+                       "apis": list(apis or [])},
+                      f, ensure_ascii=False, indent=1)
+    except OSError:
+        pass
+
+
 def main():
     if os.environ.get("PROBE_REGROUP_ONLY") in ("1", "true", "True"):
         # PROBE_CATEGORY_ONLY=1 时顺带补做分类复核（会发网络请求）
@@ -2562,20 +2637,57 @@ def main():
     #
     # 但失败源每天重测会让请求量回升，所以再加 fail_streak 上限：
     #   连续失败 ≥PROBE_INCR_MAX_FAIL 轮的源不再重测（等每周全量兜底）。
-    SUCCESS_STATUS = {"OK", "JSON", "XML", "RSS", "TXT"}
+    #
+    # 2026-12-03 核验（问题 A）：成功态改从 effective 字段派生。
+    # 之前硬编码 SUCCESS_STATUS={"OK","JSON","XML","RSS","TXT"}，
+    # 但实测 status.json 里 135 个成功源**全部**是 "JSON"，
+    # 其余四个值从未出现 —— 判据是推测的，不是从数据归纳的，
+    # 若探测层将来返回新成功态会被误判为失败。
+    # effective 是脚本自己算的语义字段（available=实测通过），比 status 稳。
+    SUCCESS_STATUS = {"OK", "JSON", "XML", "RSS", "TXT"}   # 保留作兜底
     incr_max_fail = int(os.environ.get("PROBE_INCR_MAX_FAIL", "3"))
+    # 2026-12-03 核验修复（问题 17）：兜底保留源的独立重试周期。
+    # 实测 51 个 grace_kept 源里 47 个 fail_streak ≥3（多数是 10）——
+    # 它们被「连续失败跳过」永久排除，只有周日全量才重测。
+    # 但 grace_kept 的定义是「网络失败但历史可用率高，保留观察」，
+    # 典型场景是本机网络对该源不通（被墙 / 线路问题），换网络就能复活。
+    # 永久跳过等于「永远发现不了它恢复」，违背「网络失败不等于源死亡」。
+    # 现在：grace_kept 源不受 fail_streak 限制，按 PROBE_GRACE_RETRY_DAYS
+    # （默认 7 天）低频重试一次。
+    grace_retry_days = float(os.environ.get("PROBE_GRACE_RETRY_DAYS", "7"))
     incremental = os.environ.get("PROBE_INCREMENTAL", "0") in ("1", "true", "True")
     if incremental and rotate not in ("A", "B"):
         fresh, known, given_up = [], [], []
+        now_ts = __import__("datetime").datetime.now()
         for s in sites:
             key = normalize_api(s["api"])
             old = previous.get(key)
             st_old = str((old or {}).get("status") or "").upper()
-            if old and st_old in SUCCESS_STATUS:
+            eff_old = str((old or {}).get("effective") or "")
+            # 成功判据（2026-12-03 问题 A）：effective==available 是权威信号，
+            # status ∈ SUCCESS_STATUS 作为兜底（兼容旧数据没有 effective 的情况）。
+            is_ok = (eff_old == "available") or (st_old in SUCCESS_STATUS)
+            if old and is_ok:
                 # 上轮成功 → 沿用结论（等下面轮换抽样可能挑中它）
                 known.append(s)
+            elif old and eff_old == "grace_kept":
+                # 兜底保留源：不看 fail_streak，只看距上次检查多久
+                last_txt = str(old.get("last_checked") or "")
+                try:
+                    from datetime import datetime as _dt
+                    last = _dt.fromisoformat(last_txt) if last_txt else None
+                    if last is not None and last.tzinfo is not None:
+                        last = last.replace(tzinfo=None)
+                except (ValueError, TypeError):
+                    last = None
+                aged = (last is None or
+                        (now_ts - last).total_seconds() >= grace_retry_days * 86400)
+                if aged:
+                    fresh.append(s)      # 超过重试周期 → 再试一次
+                else:
+                    known.append(s)      # 近期试过 → 沿用
             elif old and int(old.get("fail_streak") or 0) >= incr_max_fail:
-                # 连续失败太多次 → 本轮跳过（每周全量会重测兜底）
+                # 真死源（非 grace）：连续失败太多次 → 本轮跳过（每周全量兜底）
                 given_up.append(s)
             else:
                 # 新源，或上轮失败但还没到放弃阈值 → 重测
@@ -2587,16 +2699,18 @@ def main():
         # 只靠每周全量兜底会让死源在配置里挂一整周。
         # 现在每天额外抽 N 个老源复检，让「慢死」在一周内被发现。
         #
-        # 数量：PROBE_ROTATE_N 默认 20。
-        #   133 个 ok 源 ÷ 20 ≈ 7 天轮完一遍，与「每周全量」节奏对齐；
-        #   每天额外开销 20 × 约 0.5s ≈ 10 秒，可以忽略。
+        # 数量：PROBE_ROTATE_N 默认 27（2026-12-03 核验后从 20 调整）。
+        #   可轮换池实测 186 个（available 145 + grace_kept 41 里未到期的），
+        #   186 ÷ 27 ≈ 7 天，与「每周全量」节奏对齐；
+        #   每天额外开销 27 × 约 0.5s ≈ 14 秒，可以忽略。
+        #   原值 20 会让周期拉长到 9.3 天，与周度全量错开太多。
         #
         # 挑选优先级（最需要复查的排前面）：
         #   1. 上次检查时间最早的（last_checked 升序）—— 最久没看过的先看
         #   2. fail_streak > 0 的 —— 曾经失败过的优先
         #   3. 历史 ok_rate 低的 —— 本来就摇摇欲坠的
         # 轮换选中的源从 known 移到 targets，本轮会真的发请求。
-        rotate_n = int(os.environ.get("PROBE_ROTATE_N", "20"))
+        rotate_n = int(os.environ.get("PROBE_ROTATE_N", "27"))
         rotate_picked = []
         if rotate_n > 0 and known:
             def recheck_rank(s):
@@ -2617,28 +2731,48 @@ def main():
                 return (last, -fs, rate)
 
             candidates = sorted(known, key=recheck_rank)
-            rotate_picked = candidates[:rotate_n]
+
+            # 2026-12-03 核验（问题 B）：轮换池里 grace_kept 要占固定比例。
+            # 背景：grace_kept 源按 7 天周期到期，若全在"整整 7 天后"同时到期，
+            # 那天会突然多出 47 个待测源，把 30-40 分钟推到爆炸。
+            # 做法：每天从 grace_kept 里固定抽 GRACE_QUOTA 个先复检，
+            # 让它们自然错峰摊到 7 天（51 / 7 ≈ 7 个/天）。
+            #
+            # 2026-12-03 核验（问题 21）：grace 配额不能超过 rotate_n 本身 ——
+            # 实测 PROBE_ROTATE_N=3 时仍抽了 7 个 grace，逻辑上超配。
+            grace_quota = min(
+                int(os.environ.get("PROBE_GRACE_QUOTA", "7")), rotate_n)
+            grace_pool = [s for s in candidates
+                          if (previous.get(normalize_api(s["api"])) or {}
+                              ).get("effective") == "grace_kept"]
+            other_pool = [s for s in candidates
+                          if s not in grace_pool]
+            grace_pick = grace_pool[:grace_quota]
+            rotate_picked = grace_pick + other_pool[:max(0, rotate_n - len(grace_pick))]
+            if grace_pick:
+                print("[轮换] 其中 grace_kept %d 个（错峰复检，"
+                      "日均 %d 个覆盖全部 %d 个）"
+                      % (len(grace_pick), grace_quota, len(grace_pool)))
             picked_keys = {normalize_api(s["api"]) for s in rotate_picked}
             known = [s for s in known
                      if normalize_api(s["api"]) not in picked_keys]
             fresh.extend(rotate_picked)
-            print("[轮换] 每日复检抽取 %d 个老源（最久未检查优先，"
-                  "%.0f 天可轮完全部）"
-                  % (len(rotate_picked),
-                     (len(rotate_picked) and len(sites) / rotate_n) or 0))
+            # 2026-12-03 核验（问题 20）：轮完天数要按「可轮换池」算，
+            # 不是全量源数。实测写 255/3=85 天，而实际可轮换池只有 179 个，
+            # 且 rotate_n 是测试值 3，正确算式应为 可轮换池 / rotate_n。
+            if rotate_n > 0:
+                cycle_days = len(candidates) / rotate_n
+                print("[轮换] 每日复检抽取 %d 个老源（最久未检查优先，"
+                      "约 %.0f 天轮完 %d 个可轮换源）"
+                      % (len(rotate_picked), cycle_days, len(candidates)))
 
-        # 落盘轮换名单，供段一判断「这些源本轮也要重测播放」
-        # 2026-12-03 核验（问题 13）：**每次运行都重写**，即使名单为空。
-        # 否则今天的名单会残留到明天，段一会把昨天的源再测一遍。
-        # 放在 if 外面，保证「今天没轮换」时也会把旧名单清空。
-        try:
-            rot_path = os.path.join(OUT_DIR, "rotate-picked.json")
-            with open(rot_path, "w", encoding="utf-8", newline="\n") as f:
-                json.dump({"at": time.strftime("%Y-%m-%d %H:%M:%S"),
-                           "apis": [s["api"] for s in rotate_picked]},
-                          f, ensure_ascii=False, indent=1)
-        except OSError:
-            pass
+        # 落盘轮换名单，供段一判断「这些源本轮也要重测播放」。
+        # 2026-12-03 核验（问题 13）：每次运行都重写，即使名单为空。
+        # 2026-12-03 核验（问题 18）：但上面的写入只在「增量模式」内执行 ——
+        # 全量模式跑完后名单不会被清空，次日增量会重测前一天的源。
+        # 因此把写入提升为「所有模式都会执行」的公共步骤（见下方
+        # _write_rotate_picked() 调用，位于模式分支之外）。
+        _ROTATE_PICKED_CACHE["apis"] = [s["api"] for s in rotate_picked]
 
         if fresh:
             targets = fresh
@@ -2666,6 +2800,10 @@ def main():
         targets = sites
         skipped_group = []
         print("[全量] 本轮测全部 %d 个源" % len(sites))
+
+    # 2026-12-03 核验（问题 18）：无论哪种模式都写一次轮换名单。
+    # 全量模式没有轮换 → 写成空列表，把前一天的残留清掉。
+    _write_rotate_picked(_ROTATE_PICKED_CACHE.get("apis") or [])
 
     results = probe_all(targets) if targets else []
     print("[验证] 本组完成，用时 %.1fs" % (time.monotonic() - started))
