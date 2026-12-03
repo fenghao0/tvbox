@@ -1,6 +1,6 @@
 {
  "at": "2026-12-04 01:50:45",
- "published_at": "2026-12-04 01:51:51",
+ "published_at": "2026-12-04 03:00:26",
  "ok": 183,
  "total": 252,
  "rate": 72.6,
@@ -22,7 +22,7 @@
   "full": 252
  },
  "playback_sample": "抽样 64，可播 47，流畅 3",
- "endpoint": "4/5 个节点与本地不一致（CDN 缓存滞后，用户可能拿到旧配置）",
+ "endpoint": "1/5 个节点与本地不一致（CDN 缓存滞后，用户可能拿到旧配置）",
  "endpoint_ok": false,
  "mode": "两段式（段一检测 + 段二出版）",
  "raw_url": "https://raw.githubusercontent.com/fenghao0/tvbox/main/config/tvbox-ok-normal.json"
