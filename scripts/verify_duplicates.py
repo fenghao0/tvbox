@@ -108,19 +108,42 @@ def load_sources(include_all=False):
     return pool
 
 
-def stage1(entry):
-    """拉一次 ac=list，拿 total 与分类表（含 type_id/type_name）。"""
-    d = fetch_json(build(entry["api"], ac="list"))
-    time.sleep(GAP)
-    if not isinstance(d, dict):
-        return None
-    cats = {}
-    for c in d.get("class") or []:
-        if not isinstance(c, dict):
-            continue
-        nm = str(c.get("type_name") or "").strip()
-        if nm:
-            cats[nm] = c.get("type_id")
+def stage1(entry, retries=None):
+    """拉 ac=list 拿 total 与分类表（含 type_id/type_name）。
+
+    2026-12-03 核验（问题 23/24）：加重试 + 有效性校验。
+    实测阶段1 成功率只有 123/133 —— 10 个源因限流拿不到数据，
+    它们不进 infos 列表 → 不参与任何 pair 比对 → 不会被合并到任何组
+    → dedupe_by_library 认为它们"独立" → 配置里保留重复的同库源
+    （实测金鹰/虎牙/光速/极速共 9 条同库源因此漏合并）。
+
+    旧版只靠 fetch_json 内部的 retries=2，但它只在**抛异常**时重试；
+    若返回 HTML 或空 dict（限流页 / 403 页），会直接 return None 不重试。
+    现在：有效性校验（必须有 total 或 class 才算成功）+ 额外重试。
+    """
+    tries = retries if retries is not None else int(
+        os.environ.get("VD_STAGE1_RETRIES", "3"))
+    for i in range(tries):
+        d = fetch_json(build(entry["api"], ac="list"))
+        time.sleep(GAP)
+        if isinstance(d, dict):
+            total = d.get("total")
+            cls = d.get("class")
+            # 有效性：必须至少拿到 total 或分类表之一
+            if (total is not None) or (isinstance(cls, list) and cls):
+                cats = {}
+                for c in cls or []:
+                    if not isinstance(c, dict):
+                        continue
+                    nm = str(c.get("type_name") or "").strip()
+                    if nm:
+                        cats[nm] = c.get("type_id")
+                return {"api": entry["api"], "name": entry.get("name"),
+                        "total": int(total or 0), "cats": cats}
+        if i + 1 < tries:
+            # 退避：3s / 6s，避开限流窗口
+            time.sleep(3 + i * 3)
+    return None
     return {"api": entry["api"], "name": entry.get("name"),
             "total": int(d.get("total") or 0), "cats": cats}
 
@@ -317,19 +340,55 @@ def main():
 
     print("\n[真值] %d 个源 → %d 个唯一库" % (len(infos), len(groups)))
 
+    # 2026-12-03 核验（问题 25）：groups 要含**所有**库（含单成员）。
+    # 之前只输出 len(v)>1 的组，导致 66 个唯一库里只有 26 个组可见，
+    # 剩下 40 个单成员库无从审计 —— 排查「某源为什么没被合并」时
+    # 看不出它到底是「独立库」还是「该合没合」。
+    all_groups = [{"members": v, "size": len(v)} for v in groups.values()]
+    multi = [g for g in all_groups if g["size"] > 1]
+
+    # 2026-12-03 核验（问题 D）：记录「上次全量比对」的时间。
+    # --only-new 模式只比「新源 vs 旧库代表」，永远发现不了
+    # 「两个旧源某天内容趋同」这种情况（比如被同一上游收购）。
+    # 消费方（dedupe_by_library）据此判断是否该强制重跑全量。
+    if args.only_new:
+        last_full = ""
+        try:
+            if os.path.exists(OUT):
+                with open(OUT, encoding="utf-8-sig") as _f:
+                    last_full = str(json.load(_f).get("last_full_at") or "")
+        except (OSError, ValueError):
+            last_full = ""
+    else:
+        last_full = time.strftime("%Y-%m-%d %H:%M:%S")
+
     payload = {
         "at": time.strftime("%Y-%m-%d %H:%M:%S"),
+        "last_full_at": last_full,
+        "mode": "only-new" if args.only_new else "full",
         "scope": "全部 ok 源" if args.all else "播放池（普通+未确定）",
         "sources": len(infos),
+        "sources_failed": len(pool) - len(infos),   # 阶段1 取不到数据的源数
         "unique_libs": len(groups),
         "candidate_pairs": len(cands),
         "same_pairs": len(same_groups),
-        "groups": [{"members": v} for v in groups.values() if len(v) > 1],
+        # groups 含全部库（含单成员），便于审计「该合没合」
+        "groups": all_groups,
         "pairs": same_groups,
     }
-    with open(OUT, "w", encoding="utf-8") as f:
+    # 原子写，避免段二并发读到半截
+    _tmp = OUT + ".tmp"
+    with open(_tmp, "w", encoding="utf-8", newline="\n") as f:
         json.dump(payload, f, ensure_ascii=False, indent=1)
-    print("[输出] %s" % OUT)
+        f.write("\n")
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(_tmp, OUT)
+    if len(pool) > len(infos):
+        print("[警告] %d 个源阶段1取不到数据（限流？），未参与比对："
+              % (len(pool) - len(infos)))
+    print("[输出] %s（%d 组，其中多成员 %d 组）"
+          % (OUT, len(all_groups), len(multi)))
     print("[耗时] %.0fs" % (time.monotonic() - t0))
     return 0
 
