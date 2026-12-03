@@ -106,13 +106,16 @@ def write_snapshot(extra=None):
     status = load(STATUS, {}) or {}
     playback = load(PLAYBACK, {}) or {}
     resolution = load(RESOLUTION, {}) or {}
+    # 2026-12-03：热播统计也进快照，段二可零网络重放
+    hot = load(os.path.join(CONFIG, "hot-rank.json"), {}) or {}
     payload = {
         "at": now_text(),
         "mode": "full",
-        "note": "段一快照：验活(全量) + 播放探测(A 方案全量)。段二只读此文件，零网络。",
+        "note": "段一快照：验活(全量) + 播放探测(A 方案全量) + 热播统计。段二只读此文件，零网络。",
         "status": status,
         "playback": playback,
         "resolution": resolution,
+        "hot_rank": hot,
         "stages": STAGES,
     }
     if extra:
@@ -249,6 +252,21 @@ def main():
         else:
             skipped.append("掺假检测（剩余时间不足）")
             print("[段一] 跳过掺假检测：剩余 %.0f 分钟" % (remain_s / 60), flush=True)
+
+    # 2026-12-03：热播源统计接入段一。
+    # 采集各源片库规模 + 前 2 页片名，算出「跨源收录热度」和「源更新及时度」。
+    # 用途：找出更新滞后的大源（如大众影视：8万片库但收 0 部热门片）。
+    # 约 40 秒（32 个独立后端 × 2 页，镜像已去重）。
+    if os.environ.get("STAGE_HOT_RANK", "1") not in ("0", "false", "False"):
+        remain_s = deadline - time.monotonic()
+        if remain_s >= 120:
+            print("[段一] 热播源统计…", flush=True)
+            rc = run("build_hot_rank.py", limit=max(90, int(remain_s)))
+            if rc != 0:
+                skipped.append("热播统计（rc=%d）" % rc)
+        else:
+            skipped.append("热播统计（剩余时间不足）")
+            print("[段一] 跳过热播统计：剩余 %.0f 分钟" % (remain_s / 60), flush=True)
 
     target = write_snapshot(extra={"skipped": skipped, "budget_min": budget_min})
     removed = cleanup_old_snapshots()
