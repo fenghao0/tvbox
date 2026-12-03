@@ -4,26 +4,26 @@
   "wallpaper": "",
   "sites": [
     {
-      "key": "c001",
       "name": "CK资源",
-      "type": 1,
       "api": "https://ckzy.me/api.php/provide/vod",
+      "group": "采集源",
+      "key": "c001",
+      "type": 1,
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
-      "ext": "",
-      "group": "采集源"
+      "ext": ""
     },
     {
-      "key": "c002",
       "name": "火速 | 采集",
-      "type": 1,
       "api": "https://api.huosuapi.cc/api.php/provide/vod/",
+      "group": "采集源",
+      "key": "c002",
+      "type": 1,
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
       "ext": "",
-      "group": "采集源",
       "orientation": "横屏",
       "resolution": "1280x696"
     }
