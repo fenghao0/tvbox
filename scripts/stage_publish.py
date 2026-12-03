@@ -104,7 +104,7 @@ def find_snapshot():
 
 
 def restore(snapshot):
-    """把快照里的验活/播放/分辨率写回 config/，供后续脚本读取。"""
+    """把快照里的验活/播放/分辨率/热播写回 config/，供后续脚本读取。"""
     n = 0
     if snapshot.get("status"):
         save(STATUS, snapshot["status"])
@@ -114,6 +114,10 @@ def restore(snapshot):
         n += 1
     if snapshot.get("resolution"):
         save(RESOLUTION, snapshot["resolution"])
+        n += 1
+    # 2026-12-03：热播统计（段一产出，段二零网络重放）
+    if snapshot.get("hot_rank"):
+        save(os.path.join(CONFIG, "hot-rank.json"), snapshot["hot_rank"])
         n += 1
     return n
 
@@ -192,9 +196,9 @@ def main():
     total = time.monotonic() - started
     print("\n" + "=" * 60)
     print("段二完成　用时 %.1f 秒" % total)
-    print("  普通 %d / 降级 %d / 成人 %d / 三级 %d / 未确定 %d / 全量 %d"
-          % (count("tvbox-ok-normal.json"), count("tvbox-ok-degraded.json"),
-             count("tvbox-ok-adult.json"), count("tvbox-ok-triple.json"),
+    print("  普通 %d / 成人 %d / 三级 %d / 未确定 %d / 全量 %d"
+          % (count("tvbox-ok-normal.json"), count("tvbox-ok-adult.json"),
+             count("tvbox-ok-triple.json"),
              count("tvbox-uncertain.json"), count("tvbox-ok.json")))
     print("=" * 60)
     return 0
@@ -215,11 +219,11 @@ def write_summary(snapshot):
     ep = load(os.path.join(CONFIG, "endpoint-health.json")) or {}
     tiers = {
         "normal": count("tvbox-ok-normal.json"),
-        "degraded": count("tvbox-ok-degraded.json"),
         "adult": count("tvbox-ok-adult.json"),
         "triple": count("tvbox-ok-triple.json"),
         "uncertain": count("tvbox-uncertain.json"),
         "all": count("tvbox-ok.json"),
+        "full": count("tvbox-all.json"),
     }
     summary = {
         "at": snapshot.get("at") or status.get("generated_at_text"),
