@@ -1,16 +1,16 @@
 {
- "at": "2026-12-03 17:25:10",
- "sampled": 85,
- "pool": 85,
- "playable": 58,
- "sustained_tested": 58,
- "smooth": 15,
- "occasional": 15,
- "stalled": 28,
+ "at": "2026-12-03 19:37:42",
+ "sampled": 1,
+ "pool": 47,
+ "playable": 0,
+ "sustained_tested": 0,
+ "smooth": 0,
+ "occasional": 0,
+ "stalled": 0,
  "unplayable": 0,
  "plays_per_source": 3,
- "elapsed_sec": 3039.6,
- "cumulative": 169,
+ "elapsed_sec": 13.3,
+ "cumulative": 166,
  "note": "抽样检测：只验证三关全通与内容格式，不等于能解码播放；每个源测 3 条片源取最差判定（多线路保守口径）；判定四档对齐豆包严谨档：流畅(min≥门槛且卡顿≤3) / 偶卡(min≥门槛×0.6且卡顿≤5) / 卡顿(其余)/不能播，门槛按分辨率短边（≥1000=2500/≥700=1200/≥400=600/其他800）",
  "results": [
   {
@@ -59,137 +59,116 @@
    "worst_verdict": ""
   },
   {
-   "name": "★红牛m3u8",
-   "api": "https://www.hongniuzy2.com/api.php/provide/vod/from/hnm3u8/",
-   "ok": true,
-   "stage": "ok",
-   "kind": "ts-encrypted",
-   "m3u8": "https://hn.bfvvs.com/play/dG6MZ0Jb/index.m3u8",
-   "note": "三关全通（ts-encrypted，395 分片）",
-   "segments": 5,
-   "start_ms": 3422,
-   "bytes": 2097152,
-   "orientation": "",
-   "resolution": "",
-   "declared_kbps": 0,
-   "avg_kbps": 5920,
-   "min_kbps": 3785,
-   "stalls": 0,
-   "mb": 7.43,
-   "thr_kbps": 1200,
-   "verdict": "流畅"
-  },
-  {
-   "name": "红牛",
+   "name": "豪华",
    "api": "http://jinyingzy.com/provide/vod",
    "ok": true,
    "stage": "ok",
    "kind": "ts-encrypted",
-   "m3u8": "https://hn.bfvvs.com/play/dwpn1n8e/index.m3u8",
+   "m3u8": "https://play.hhuus.com/play/bo2OgKBa/index.m3u8",
    "note": "多片源 3/3 三关全通",
-   "segments": 1,
-   "start_ms": 2110,
-   "bytes": 568528,
+   "segments": 2,
+   "start_ms": 1655,
+   "bytes": 873264,
    "orientation": "",
    "resolution": "",
    "declared_kbps": 0,
-   "ttfb_ms": 2110,
-   "ttfb_grade": "ok",
-   "seg_dl_ms": 2313,
+   "ttfb_ms": 2891,
+   "ttfb_grade": "slow",
+   "seg_dl_ms": 2625,
    "aes_key": {
     "status": "ok",
-    "url": "https://hn.bfvvs.com/play/dwpn1n8e/enc.key",
+    "url": "https://play.hhuus.com/play/bo2OgKBa/enc.key",
     "note": ""
    },
    "decode_ok": null,
    "decode_note": "",
    "plays_tested": 3,
    "plays_ok": 3,
-   "worst_verdict": "偶卡",
-   "verdict": "偶卡",
-   "avg_kbps": 2273,
-   "min_kbps": 1590,
+   "worst_verdict": "卡顿",
+   "verdict": "卡顿",
+   "avg_kbps": 1575,
+   "min_kbps": 353,
    "stalls": 2,
-   "mb": 7.84,
+   "mb": 7.45,
    "plays_measured": 3,
    "reads": [
-    2486,
-    1590,
-    2281
+    1500,
+    1373,
+    353
    ],
    "kbps_range": [
-    1590,
-    2486
+    353,
+    1500
    ],
-   "stability": "steady",
-   "stability_ratio": 1.56,
+   "stability": "jittery",
+   "stability_ratio": 4.25,
    "thr_kbps": 800,
-   "mirror_of": "http://hongniuzy2.com/api.php/provide/vod"
+   "mirror_of": "https://haohuazy.com/api.php/provide/vod"
   },
   {
-   "name": "红牛",
+   "name": "豪华",
    "api": "https://jinyingzy.com/api.php/provide/vod/",
    "ok": true,
    "stage": "ok",
    "kind": "ts-encrypted",
-   "m3u8": "https://hn.bfvvs.com/play/dwpn1n8e/index.m3u8",
+   "m3u8": "https://play.hhuus.com/play/bo2OgKBa/index.m3u8",
    "note": "多片源 3/3 三关全通",
-   "segments": 1,
-   "start_ms": 2110,
-   "bytes": 568528,
+   "segments": 2,
+   "start_ms": 1655,
+   "bytes": 873264,
    "orientation": "",
    "resolution": "",
    "declared_kbps": 0,
-   "ttfb_ms": 2110,
-   "ttfb_grade": "ok",
-   "seg_dl_ms": 2313,
+   "ttfb_ms": 2891,
+   "ttfb_grade": "slow",
+   "seg_dl_ms": 2625,
    "aes_key": {
     "status": "ok",
-    "url": "https://hn.bfvvs.com/play/dwpn1n8e/enc.key",
+    "url": "https://play.hhuus.com/play/bo2OgKBa/enc.key",
     "note": ""
    },
    "decode_ok": null,
    "decode_note": "",
    "plays_tested": 3,
    "plays_ok": 3,
-   "worst_verdict": "偶卡",
-   "verdict": "偶卡",
-   "avg_kbps": 2273,
-   "min_kbps": 1590,
+   "worst_verdict": "卡顿",
+   "verdict": "卡顿",
+   "avg_kbps": 1575,
+   "min_kbps": 353,
    "stalls": 2,
-   "mb": 7.84,
+   "mb": 7.45,
    "plays_measured": 3,
    "reads": [
-    2486,
-    1590,
-    2281
+    1500,
+    1373,
+    353
    ],
    "kbps_range": [
-    1590,
-    2486
+    353,
+    1500
    ],
-   "stability": "steady",
-   "stability_ratio": 1.56,
+   "stability": "jittery",
+   "stability_ratio": 4.25,
    "thr_kbps": 800,
-   "mirror_of": "http://hongniuzy2.com/api.php/provide/vod"
+   "mirror_of": "https://haohuazy.com/api.php/provide/vod"
   },
   {
-   "name": "非凡资源·api┃采集",
+   "name": "非凡",
    "api": "https://api.ffzyapi.com/api.php/provide/vod/",
    "ok": true,
    "stage": "ok",
    "kind": "ts",
-   "m3u8": "https://super.ffzy-online6.com/20261203/47181_0b2197e2/3000k/hls/mixed.m3u8",
+   "m3u8": "https://super.ffzy-online6.com/20261203/47180_f4bb62e0/3000k/hls/mixed.m3u8",
    "note": "多片源 3/3 三关全通",
    "segments": 2,
-   "start_ms": 1047,
-   "bytes": 1750656,
+   "start_ms": 1937,
+   "bytes": 55648,
    "orientation": "横屏",
    "resolution": "1920x960",
    "declared_kbps": 800,
-   "ttfb_ms": 1702,
+   "ttfb_ms": 1937,
    "ttfb_grade": "ok",
-   "seg_dl_ms": 1938,
+   "seg_dl_ms": 9484,
    "aes_key": null,
    "decode_ok": true,
    "decode_note": "",
@@ -197,23 +176,24 @@
    "plays_ok": 3,
    "worst_verdict": "卡顿",
    "verdict": "卡顿",
-   "avg_kbps": 1971,
-   "min_kbps": 609,
+   "avg_kbps": 1572,
+   "min_kbps": 357,
    "stalls": 2,
-   "mb": 7.55,
+   "mb": 5.23,
    "plays_measured": 3,
    "reads": [
-    1486,
-    609,
-    1286
+    1414,
+    357,
+    1185
    ],
    "kbps_range": [
-    609,
-    1486
+    357,
+    1414
    ],
    "stability": "jittery",
-   "stability_ratio": 2.44,
-   "thr_kbps": 2500
+   "stability_ratio": 3.96,
+   "thr_kbps": 2500,
+   "mirror_of": "https://ffzy5.tv/api.php/provide/vod"
   },
   {
    "name": "优质库1080zyk",
@@ -258,22 +238,22 @@
    "thr_kbps": 2500
   },
   {
-   "name": "最大 (api.zuidapi.com 2)",
+   "name": "最大",
    "api": "https://api.zuidapi.com/api.php/provide/vod",
    "ok": true,
    "stage": "ok",
    "kind": "ts",
-   "m3u8": "https://v15.zuidazym3u8.com/yyv15/202612/02/cn396BM6CQ24/video/2000k_1080/hls/index.m3u8",
+   "m3u8": "https://v15.zuidazym3u8.com/yyv15/202612/03/1q9xVbD8qb21/video/2000k_1080/hls/index.m3u8",
    "note": "多片源 3/3 三关全通",
    "segments": 2,
-   "start_ms": 1061,
-   "bytes": 644088,
-   "orientation": "竖屏",
-   "resolution": "1080x1920",
+   "start_ms": 1077,
+   "bytes": 780200,
+   "orientation": "横屏",
+   "resolution": "1920x1080",
    "declared_kbps": 0,
-   "ttfb_ms": 2688,
-   "ttfb_grade": "slow",
-   "seg_dl_ms": 1561,
+   "ttfb_ms": 1641,
+   "ttfb_grade": "ok",
+   "seg_dl_ms": 1937,
    "aes_key": null,
    "decode_ok": true,
    "decode_note": "",
@@ -281,23 +261,24 @@
    "plays_ok": 3,
    "worst_verdict": "卡顿",
    "verdict": "卡顿",
-   "avg_kbps": 792,
-   "min_kbps": 347,
-   "stalls": 1,
-   "mb": 2.8,
+   "avg_kbps": 527,
+   "min_kbps": 156,
+   "stalls": 2,
+   "mb": 2.59,
    "plays_measured": 3,
    "reads": [
-    512,
-    347,
-    464
+    558,
+    610,
+    156
    ],
    "kbps_range": [
-    347,
-    512
+    156,
+    610
    ],
-   "stability": "steady",
-   "stability_ratio": 1.48,
-   "thr_kbps": 2500
+   "stability": "jittery",
+   "stability_ratio": 3.91,
+   "thr_kbps": 2500,
+   "mirror_of": "http://zuidazy.me/api.php/provide/vod"
   },
   {
    "name": "百度云",
@@ -378,18 +359,6 @@
    "stability_ratio": 1.92,
    "thr_kbps": 2500,
    "mirror_of": "https://api.dyttcj.com/api.php/provide/vod/at/json/ac/detail"
-  },
-  {
-   "name": "★360m3u8",
-   "api": "https://360zy.com/api.php/provide/vod/from/360zy/",
-   "ok": false,
-   "stage": "segment",
-   "kind": "",
-   "m3u8": "https://vod1.maowushi.com/20261201/Bsz6W2ra/index.m3u8",
-   "note": "HTTPError: HTTP Error 404: Not Found",
-   "segments": 1,
-   "start_ms": 0,
-   "bytes": 0
   },
   {
    "name": "黄色仓库",
@@ -650,7 +619,7 @@
    "mirror_of": "http://zuidazy.me/api.php/provide/vod"
   },
   {
-   "name": "茅台资源┃采集",
+   "name": "茅台",
    "api": "https://caiji.maotaizy.cc/api.php/provide/vod/",
    "ok": false,
    "stage": "m3u8",
@@ -669,9 +638,12 @@
    "aes_key": null,
    "decode_ok": null,
    "decode_note": "",
+   "ua_fallback": false,
    "plays_tested": 3,
    "plays_ok": 0,
-   "worst_verdict": ""
+   "worst_verdict": "",
+   "mode": "standard",
+   "mirror_of": "https://mtzy5.com/api.php/provide/vod"
   },
   {
    "name": "森林 - NSFW",
@@ -716,25 +688,25 @@
    "thr_kbps": 2500
   },
   {
-   "name": "360zyzz.com┃采集",
+   "name": "360资源",
    "api": "https://360zyzz.com/api.php/provide/vod/",
    "ok": true,
    "stage": "ok",
    "kind": "ts-encrypted",
-   "m3u8": "https://vod1.maowushi.com/20261202/f55rhwLj/885kb/hls/index.m3u8",
+   "m3u8": "https://vod1.maowushi.com/20261202/KYZtreFU/482kb/hls/index.m3u8",
    "note": "多片源 1/3 三关全通",
    "segments": 2,
-   "start_ms": 1483,
-   "bytes": 394064,
+   "start_ms": 1765,
+   "bytes": 271856,
    "orientation": "竖屏",
    "resolution": "720x1280",
-   "declared_kbps": 885,
-   "ttfb_ms": 1483,
+   "declared_kbps": 482,
+   "ttfb_ms": 1765,
    "ttfb_grade": "ok",
-   "seg_dl_ms": 2250,
+   "seg_dl_ms": 3358,
    "aes_key": {
     "status": "ok",
-    "url": "https://vod1.maowushi.com/20261202/f55rhwLj/885kb/hls/key.key",
+    "url": "https://vod1.maowushi.com/20261202/KYZtreFU/482kb/hls/key.key",
     "note": ""
    },
    "decode_ok": null,
@@ -743,21 +715,22 @@
    "plays_ok": 1,
    "worst_verdict": "卡顿",
    "verdict": "卡顿",
-   "avg_kbps": 522,
-   "min_kbps": 501,
-   "stalls": 0,
-   "mb": 1.06,
+   "avg_kbps": 275,
+   "min_kbps": 151,
+   "stalls": 1,
+   "mb": 0.44,
    "plays_measured": 1,
    "reads": [
-    501
+    151
    ],
    "kbps_range": [
-    501,
-    501
+    151,
+    151
    ],
    "stability": "steady",
    "stability_ratio": 1.0,
-   "thr_kbps": 1200
+   "thr_kbps": 1200,
+   "mirror_of": "https://360zy.com/api.php/provide/vod/?ac=list"
   },
   {
    "name": "🎥┃索尼┃资源",
@@ -1359,22 +1332,26 @@
    "thr_kbps": 1200
   },
   {
-   "name": "非凡资源·cj┃采集",
+   "name": "非凡┃影视",
    "api": "https://cj.ffzyapi.com/api.php/provide/vod/",
    "ok": true,
    "stage": "ok",
    "kind": "m3u8",
-   "m3u8": "https://vip.ffzy-plays.com/20261014/59462_369a226b/index.m3u8",
+   "m3u8": "https://vod.ffzy-bofang.com/20261202/5367_c1a3d347/index.m3u8",
    "note": "三关全通（m3u8，1 分片）",
-   "segments": 5,
-   "start_ms": 6203,
-   "bytes": 33371,
-   "avg_kbps": 217,
-   "min_kbps": 196,
+   "segments": 7,
+   "start_ms": 3359,
+   "bytes": 22316,
+   "orientation": "横屏",
+   "resolution": "1920x1080",
+   "declared_kbps": 800,
+   "avg_kbps": 181,
+   "min_kbps": 152,
    "stalls": 0,
-   "mb": 0.22,
-   "thr_kbps": 1200,
-   "verdict": "卡"
+   "mb": 0.19,
+   "thr_kbps": 2500,
+   "verdict": "卡",
+   "mirror_of": "http://cj.ffzyapi.com/api.php/provide/vod"
   },
   {
    "name": "闪电 (xsd.sdzyapi.com 2)",
@@ -1603,18 +1580,6 @@
    "worst_verdict": ""
   },
   {
-   "name": "★猫眼主域",
-   "api": "https://www.maoyanzy.com/api.php/provide/vod/",
-   "ok": false,
-   "stage": "m3u8",
-   "kind": "",
-   "m3u8": "https://play.maoyanplay.top/20261130/ImNxcnKF/index.m3u8",
-   "note": "URLError: <urlopen error [SSL: CERTIFICATE_VERIFY_",
-   "segments": 0,
-   "start_ms": 0,
-   "bytes": 0
-  },
-  {
    "name": "️✈️极速采集",
    "api": "https://jszyapi.com/api.php/provide/vod/at/json",
    "ok": false,
@@ -1802,21 +1767,6 @@
    "stability": "jittery",
    "stability_ratio": 2.63,
    "thr_kbps": 800
-  },
-  {
-   "name": "★则奇资源",
-   "api": "https://api.zeqaht.com/api.php/provide/vod/",
-   "ok": false,
-   "stage": "m3u8",
-   "kind": "",
-   "m3u8": "https://ppvod01.6g9ba6.com/splitOut/20261202/1442715/V20261202045745045641442715/index.m3u8",
-   "note": "URLError: <urlopen error [SSL: UNEXPECTED_EOF_WHIL",
-   "segments": 0,
-   "start_ms": 0,
-   "bytes": 0,
-   "orientation": "",
-   "resolution": "",
-   "declared_kbps": 0
   },
   {
    "name": "成人06",
@@ -3549,9 +3499,11 @@
    "aes_key": null,
    "decode_ok": null,
    "decode_note": "",
+   "ua_fallback": false,
    "plays_tested": 3,
    "plays_ok": 0,
    "worst_verdict": "",
+   "mode": "standard",
    "mirror_of": "https://mtzy5.com/api.php/provide/vod"
   },
   {
@@ -3789,7 +3741,7 @@
    "stage": "duration",
    "kind": "",
    "m3u8": "",
-   "note": "多片源全部失败：单集仅 122s（< 300s，疑似假播放地址）",
+   "note": "单集仅 122s（< 300s，疑似假播放地址）",
    "segments": 0,
    "start_ms": 0,
    "bytes": 0,
@@ -3802,9 +3754,11 @@
    "aes_key": null,
    "decode_ok": null,
    "decode_note": "",
-   "plays_tested": 3,
+   "ua_fallback": false,
+   "plays_tested": 1,
    "plays_ok": 0,
-   "worst_verdict": ""
+   "worst_verdict": "",
+   "mode": "quick"
   },
   {
    "name": "★暴风资源",
@@ -3880,7 +3834,7 @@
    "stage": "detail",
    "kind": "",
    "m3u8": "",
-   "note": "多片源全部失败：无 m3u8 直链",
+   "note": "无 m3u8 直链",
    "segments": 0,
    "start_ms": 0,
    "bytes": 0,
@@ -3893,9 +3847,11 @@
    "aes_key": null,
    "decode_ok": null,
    "decode_note": "",
-   "plays_tested": 3,
+   "ua_fallback": false,
+   "plays_tested": 1,
    "plays_ok": 0,
-   "worst_verdict": ""
+   "worst_verdict": "",
+   "mode": "quick"
   },
   {
    "name": "爱奇艺┃采集",
@@ -4027,9 +3983,11 @@
    "aes_key": null,
    "decode_ok": null,
    "decode_note": "",
+   "ua_fallback": false,
    "plays_tested": 3,
    "plays_ok": 0,
-   "worst_verdict": ""
+   "worst_verdict": "",
+   "mode": "standard"
   },
   {
    "name": "红牛",
@@ -4216,25 +4174,25 @@
    "thr_kbps": 800
   },
   {
-   "name": "速播 (suboziyuan.net 2)",
+   "name": "红牛",
    "api": "https://www.suboziyuan.net/api.php/provide/vod",
    "ok": true,
    "stage": "ok",
    "kind": "ts-encrypted",
-   "m3u8": "https://play.xluuss.com/play/dyPpjpnb/index.m3u8",
+   "m3u8": "https://hn.bfvvs.com/play/dwpn1n8e/index.m3u8",
    "note": "多片源 3/3 三关全通",
-   "segments": 2,
-   "start_ms": 2905,
+   "segments": 1,
+   "start_ms": 2110,
    "bytes": 568528,
    "orientation": "",
    "resolution": "",
    "declared_kbps": 0,
-   "ttfb_ms": 2905,
-   "ttfb_grade": "slow",
-   "seg_dl_ms": 3702,
+   "ttfb_ms": 2110,
+   "ttfb_grade": "ok",
+   "seg_dl_ms": 2313,
    "aes_key": {
     "status": "ok",
-    "url": "https://play.xluuss.com/play/dyPpjpnb/enc.key",
+    "url": "https://hn.bfvvs.com/play/dwpn1n8e/enc.key",
     "note": ""
    },
    "decode_ok": null,
@@ -4243,23 +4201,24 @@
    "plays_ok": 3,
    "worst_verdict": "偶卡",
    "verdict": "偶卡",
-   "avg_kbps": 1930,
-   "min_kbps": 1062,
+   "avg_kbps": 2273,
+   "min_kbps": 1590,
    "stalls": 2,
-   "mb": 7.83,
+   "mb": 7.84,
    "plays_measured": 3,
    "reads": [
-    1062,
-    1999,
-    1147
+    2486,
+    1590,
+    2281
    ],
    "kbps_range": [
-    1062,
-    1999
+    1590,
+    2486
    ],
    "stability": "steady",
-   "stability_ratio": 1.88,
-   "thr_kbps": 800
+   "stability_ratio": 1.56,
+   "thr_kbps": 800,
+   "mirror_of": "http://hongniuzy2.com/api.php/provide/vod"
   },
   {
    "name": "红牛",
@@ -4309,68 +4268,69 @@
    "mirror_of": "http://hongniuzy2.com/api.php/provide/vod"
   },
   {
-   "name": "subocj.com┃采集",
+   "name": "红牛",
    "api": "https://subocj.com/api.php/provide/vod/",
    "ok": true,
    "stage": "ok",
    "kind": "ts-encrypted",
-   "m3u8": "https://play.xluuss.com/play/dyPpjpnb/index.m3u8",
+   "m3u8": "https://hn.bfvvs.com/play/dwpn1n8e/index.m3u8",
    "note": "多片源 3/3 三关全通",
    "segments": 1,
-   "start_ms": 2016,
+   "start_ms": 2110,
    "bytes": 568528,
    "orientation": "",
    "resolution": "",
    "declared_kbps": 0,
-   "ttfb_ms": 2906,
-   "ttfb_grade": "slow",
-   "seg_dl_ms": 2656,
+   "ttfb_ms": 2110,
+   "ttfb_grade": "ok",
+   "seg_dl_ms": 2313,
    "aes_key": {
     "status": "ok",
-    "url": "https://play.xluuss.com/play/dyPpjpnb/enc.key",
+    "url": "https://hn.bfvvs.com/play/dwpn1n8e/enc.key",
     "note": ""
    },
    "decode_ok": null,
    "decode_note": "",
    "plays_tested": 3,
    "plays_ok": 3,
-   "worst_verdict": "卡顿",
-   "verdict": "卡顿",
-   "avg_kbps": 1500,
-   "min_kbps": 987,
-   "stalls": 1,
-   "mb": 5.47,
+   "worst_verdict": "偶卡",
+   "verdict": "偶卡",
+   "avg_kbps": 2273,
+   "min_kbps": 1590,
+   "stalls": 2,
+   "mb": 7.84,
    "plays_measured": 3,
    "reads": [
-    2027,
-    987,
-    1443
+    2486,
+    1590,
+    2281
    ],
    "kbps_range": [
-    987,
-    2027
+    1590,
+    2486
    ],
-   "stability": "jittery",
-   "stability_ratio": 2.05,
-   "thr_kbps": 800
+   "stability": "steady",
+   "stability_ratio": 1.56,
+   "thr_kbps": 800,
+   "mirror_of": "http://hongniuzy2.com/api.php/provide/vod"
   },
   {
-   "name": "影视 | 非凡[直连]",
+   "name": "非凡",
    "api": "http://ffzy.tv/api.php/provide/vod/",
    "ok": true,
    "stage": "ok",
    "kind": "ts",
-   "m3u8": "https://super.ffzy-online6.com/20261203/47181_0b2197e2/3000k/hls/mixed.m3u8",
+   "m3u8": "https://super.ffzy-online6.com/20261203/47180_f4bb62e0/3000k/hls/mixed.m3u8",
    "note": "多片源 3/3 三关全通",
    "segments": 2,
-   "start_ms": 4265,
-   "bytes": 1750656,
+   "start_ms": 1937,
+   "bytes": 55648,
    "orientation": "横屏",
    "resolution": "1920x960",
    "declared_kbps": 800,
-   "ttfb_ms": 4265,
-   "ttfb_grade": "slow",
-   "seg_dl_ms": 4702,
+   "ttfb_ms": 1937,
+   "ttfb_grade": "ok",
+   "seg_dl_ms": 9484,
    "aes_key": null,
    "decode_ok": true,
    "decode_note": "",
@@ -4378,23 +4338,24 @@
    "plays_ok": 3,
    "worst_verdict": "卡顿",
    "verdict": "卡顿",
-   "avg_kbps": 2426,
-   "min_kbps": 1610,
-   "stalls": 0,
-   "mb": 8.24,
+   "avg_kbps": 1572,
+   "min_kbps": 357,
+   "stalls": 2,
+   "mb": 5.23,
    "plays_measured": 3,
    "reads": [
-    1807,
-    1610,
-    1881
+    1414,
+    357,
+    1185
    ],
    "kbps_range": [
-    1610,
-    1881
+    357,
+    1414
    ],
-   "stability": "steady",
-   "stability_ratio": 1.17,
-   "thr_kbps": 1200
+   "stability": "jittery",
+   "stability_ratio": 3.96,
+   "thr_kbps": 2500,
+   "mirror_of": "https://ffzy5.tv/api.php/provide/vod"
   },
   {
    "name": "souav | 采集",
@@ -4669,7 +4630,7 @@
    "mirror_of": "https://tyyszy.com/api.php/provide/vod/?ac=list"
   },
   {
-   "name": "天涯资源┃采集",
+   "name": "天涯资源",
    "api": "https://tyyszy.com/api.php/provide/vod/",
    "ok": false,
    "stage": "m3u8",
@@ -4690,7 +4651,8 @@
    "decode_note": "",
    "plays_tested": 3,
    "plays_ok": 0,
-   "worst_verdict": ""
+   "worst_verdict": "",
+   "mirror_of": "https://tyyszy.com/api.php/provide/vod/?ac=list"
   },
   {
    "name": "天涯资源",
@@ -5518,7 +5480,7 @@
    "stability": "jittery",
    "stability_ratio": 3.91,
    "thr_kbps": 2500,
-   "mirror_of": "http://zuidazy.me/api.php/provide/vod"
+   "mirror_of": "https://cj.yayazy.net/api.php/provide/vod"
   },
   {
    "name": "最大",
@@ -5672,7 +5634,7 @@
    "stability": "jittery",
    "stability_ratio": 3.91,
    "thr_kbps": 2500,
-   "mirror_of": "http://zuidazy.me/api.php/provide/vod"
+   "mirror_of": "https://cj.yayazy.net/api.php/provide/vod"
   },
   {
    "name": "百花",
@@ -5719,6 +5681,28 @@
    "stability": "steady",
    "stability_ratio": 1.32,
    "thr_kbps": 600
+  },
+  {
+   "name": "非凡┃影视",
+   "api": "http://cj.ffzyapi.com/api.php/provide/vod/?ac=list",
+   "ok": true,
+   "stage": "ok",
+   "kind": "m3u8",
+   "m3u8": "https://vod.ffzy-bofang.com/20261202/5367_c1a3d347/index.m3u8",
+   "note": "三关全通（m3u8，1 分片）",
+   "segments": 7,
+   "start_ms": 3359,
+   "bytes": 22316,
+   "orientation": "横屏",
+   "resolution": "1920x1080",
+   "declared_kbps": 800,
+   "avg_kbps": 181,
+   "min_kbps": 152,
+   "stalls": 0,
+   "mb": 0.19,
+   "thr_kbps": 2500,
+   "verdict": "卡",
+   "mirror_of": "http://cj.ffzyapi.com/api.php/provide/vod"
   }
  ]
 }
