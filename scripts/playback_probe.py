@@ -128,9 +128,18 @@ PLAY_SECONDS = int(os.environ.get("PB_PLAY_SECONDS", "8"))
 #   2 = 测前两条取最差（日常默认：比 1 可靠，比 3 省 1/3 时间）
 #   3 = 测前三条取最差（周度细测用）
 # 参考豆包 probe_play_multi.py 与 yingsu（每接口测 5 个链接算平均）。
-PLAYS = int(os.environ.get("PB_PLAYS", "2"))
+PLAYS = int(os.environ.get("PB_PLAYS", "3"))
 GAP = float(os.environ.get("PB_GAP", "2"))
 WARMUP = float(os.environ.get("PB_WARMUP", "3"))
+# 同一部剧重复测几轮（2026-12-03 最终口径）
+# 改为「3 部不同剧 × 各 1 轮」后，同一部剧不再重复测：
+#   · 豆包实测同剧不同分钟差 1.8 倍，但那是「同一条链路」的抖动；
+#   · 用户实际点开的是不同剧，跨剧覆盖比同剧复测更有价值；
+#   · 豆包原话：「严格要求应该是 3 个不同剧 × 各播 8 秒，取最差」。
+# 需要同剧复测时设 PB_ROUNDS=2/3。
+PLAY_ROUNDS = int(os.environ.get("PB_ROUNDS", "1"))
+# 轮与轮之间的间隔（秒）
+PLAY_ROUND_GAP = float(os.environ.get("PB_ROUND_GAP", "1.5"))
 
 # 分辨率门槛（kbps）：≤480P 600 / 720P 1200 / 1080P 2500
 THR_BY_RES = {"480": 600, "720": 1200, "1080": 2500}
@@ -216,24 +225,60 @@ def check_aes_key(m3u8_url, text, timeout=None):
 def check_decode(m3u8_url, m3u8_text="", timeout=None):
     """用 ffmpeg 做一次真实解码尝试。
 
-    2026-12-03：ffmpeg 在 Windows 上读取 https 的 m3u8 会报
-    `Unable to acquire security credentials (0x8009030e)` —— 这是 ffmpeg
-    自身的 schannel TLS 问题，与源站无关，不能据此判源失败。
-    因此改为：先用本脚本的 urllib（可放宽证书）下载 m3u8 与首个分片到临时目录，
-    再用 ffmpeg 解码**本地分片**。这样既避开 ffmpeg 的 TLS 缺陷，
-    又能真实检验「字节流能否被解码」，正是要抓的「能拉到但解不了」。
+    2026-12-03 两次修正：
+    ① 豆包实测指出「ffmpeg 读不了 https」是误判 —— 真实原因是
+       这个 build 走 libcurl 后端时没有 TLS 能力（报 0x8009030e/0x80090328），
+       默认 schannel 路径是正常的。所以**先试直读**，不要预设失败。
+    ② 报文显示本机沙箱环境下直读确实报 0x8009030e（可能与凭据访问受限有关），
+       因此直读失败后**回退本地化**：用 urllib 下载 m3u8 + 前 3 个分片，
+       再用 ffmpeg 解码本地文件。两条路都试过才算真的解不了。
+
+    加密流不再无条件跳过：豆包实测 ffmpeg 会自己读 #EXT-X-KEY 拉 key 解密。
+    只有 key 拿不到（防盗链）才跳过，并标记 key_locked。
 
     返回 None（未启用/无 ffmpeg）或 dict：
-      {"ok": bool, "note": str}
+      {"ok": bool, "note": str, "mode": "direct"/"local"}
     """
     if not CHECK_DECODE or not os.path.exists(FFMPEG_BIN):
         return None
-    # 加密流跳过解码：ffmpeg 没有 AES key，必然解不了，
-    # 这不代表源有问题（播放器会自己解密）。AES 可达性已单独检查。
+
+    # ---- 路径 A：直读（省去下载与落盘，最接近播放器真实行为）----
+    if os.environ.get("PB_DECODE_DIRECT", "1") not in ("0", "false", "False"):
+        cmd = [FFMPEG_BIN, "-v", "error", "-i", m3u8_url,
+               "-t", str(DECODE_SECONDS), "-f", "null", "NUL"]
+        try:
+            p = subprocess.run(cmd, capture_output=True, text=True,
+                               encoding="utf-8", errors="replace",
+                               timeout=int(timeout or 60))
+        except Exception:  # noqa: BLE001
+            p = None
+        if p is not None:
+            err = (p.stderr or "").strip()
+            if p.returncode == 0 and not err:
+                return {"ok": True, "note": "", "mode": "direct"}
+            # 只是本机 TLS 能力问题 → 不算源的错，转本地化
+            if "0x8009030" in err or "0x8009032" in err:
+                pass
+            elif "EXT-X-KEY" in m3u8_text and ("403" in err or "404" in err):
+                return {"ok": False, "note": "key_locked（key 被防盗链挡住）",
+                        "mode": "direct"}
+            elif err:
+                # 明确的解码类错误：直接下结论，不再浪费一次下载
+                first = err.splitlines()[0][:80]
+                if ("Invalid data" in first or "unsupported" in first
+                        or "moov atom" in first or "codec" in first.lower()):
+                    return {"ok": False, "note": first, "mode": "direct"}
+
+    import uuid
+
+    # 2026-12-03 修复（验证时发现的误伤）：
+    # 本地化路径把分片原样拼接，**没有解密能力**。
+    # 加密流拼接后 ffmpeg 必然报 Invalid data —— 实测「★360m3u8」因此被
+    # 判「解码失败」，但它是正常加密流，播放器能放。
+    # 本地化不做解密，所以加密流在此路径无法判定解码能力 → 返回 None（未知），
+    # 不返回 False。AES key 可达性已由 check_aes_key 单独检查。
     if "#EXT-X-KEY:METHOD=AES-128" in m3u8_text:
         return None
-    import tempfile
-    import uuid
 
     # 临时目录必须放在项目 data/ 下：系统 %TEMP% 在 C 盘且受沙箱限制，
     # 实测 mkdtemp() 默认路径会 Permission denied（2026-12-03）。
@@ -269,14 +314,23 @@ def check_decode(m3u8_url, m3u8_text="", timeout=None):
                 f.write(data)
             files.append(fp)
         if not files:
-            return {"ok": False, "note": "分片下载失败"}
+            return {"ok": False, "note": "分片下载失败", "mode": "local"}
         # 3) ffmpeg 解码本地分片
-        concat = os.path.join(tmpdir, "list.txt")
-        with open(concat, "w", encoding="utf-8") as f:
-            for fp in files:
-                f.write("file '%s'\n" % fp.replace("\\", "/"))
-        cmd = [FFMPEG_BIN, "-v", "error", "-f", "concat", "-safe", "0",
-               "-i", concat, "-t", str(DECODE_SECONDS), "-f", "null", "-"]
+        # 2026-12-03 修复：concat 列表里写 Windows 路径含中文/空格时
+        # ffmpeg 报 "Impossible to open"（safe=0 也救不了，编码问题）。
+        # 改为把分片按序号拼成一个文件直接喂 ffmpeg —— TS 流本身就是
+        # 可拼接的，不需要 concat 协议，也就没有路径解析问题。
+        merged = os.path.join(tmpdir, "all.ts")
+        try:
+            with open(merged, "wb") as out:
+                for fp in files:
+                    with open(fp, "rb") as src:
+                        out.write(src.read())
+        except OSError as e:  # noqa: BLE001
+            return {"ok": False, "note": "合并分片失败：%s" % str(e)[:40],
+                    "mode": "local"}
+        cmd = [FFMPEG_BIN, "-v", "error", "-i", merged,
+               "-t", str(DECODE_SECONDS), "-f", "null", "NUL"]
         p = subprocess.run(cmd, capture_output=True, text=True,
                            encoding="utf-8", errors="replace",
                            timeout=int(timeout or 60))
@@ -293,9 +347,9 @@ def check_decode(m3u8_url, m3u8_text="", timeout=None):
 
     err = (p.stderr or "").strip()
     if p.returncode == 0 and not err:
-        return {"ok": True, "note": ""}
+        return {"ok": True, "note": "", "mode": "local"}
     first = err.splitlines()[0][:80] if err else "exit=%d" % p.returncode
-    return {"ok": False, "note": first}
+    return {"ok": False, "note": first, "mode": "local"}
 
 
 
@@ -545,6 +599,109 @@ def check_rotation(m3u8_url, first_text, samples=None, timeout=None):
     }
 
 
+def dedupe_backends(pool):
+    """按「同一后端」去重播放测速池（2026-12-03，两层判据）。
+
+    ## 为什么需要两层
+
+    实测池子里 78 个源，API 字符串全唯一，但同一后端被反复收录：
+
+    **第一层：内容指纹**（抓「同库换域名」）
+      实测金鹰 jinyingzy.com / 豪华 hhzyapi.com / 光速 guangsuapi.com /
+      极速 jszyapi.com 是**同一个片库**（total 118k~120k，前 20 条 20/20 相同），
+      只是各自首页排序不同。仅按域名判会把它们当 4 个独立源测 4 次。
+      指纹 = md5(sorted(前 20 条片名)) —— 排序后做 hash，
+      所以「同库不同排序」不影响判定，这正是豆包 v6 的做法。
+
+    **第二层：域名+路径**（兜住指纹漏掉的）
+      指纹对「更新进度差一条」会产生假分裂（一个站刚上新，前 20 条集合就变了）。
+      这时域名+路径相同仍能兜住。且不同路径（如 /inc/apijson.php 与
+      /inc/api_mac10.php）是不同接口格式，必须分开算。
+
+    ## 保留规则
+      实测倍速高 > 名称短 > API 短（与豆包 v6 的保留规则一致）
+
+    返回 (去重后的池, 被合并的条数, {被合并api: 代表api})
+    """
+    import hashlib
+    import urllib.parse as _up
+
+    # ---- 载入内容指纹 ----
+    # 2026-12-03 核验修复：统一到 library-truth.json（实测真值）。
+    # 之前用 title-fingerprint.json（片名前 30 条 md5）当指纹，
+    # 它只会「假分裂」（同库不同排序判成两个），结果是**上界不是真值**：
+    #   播放池实测：指纹算 42 个，真值其实是 32 个。
+    #   两个口径并存还导致测速池（133→85）与配置分档（137→107）不一致。
+    # 现在两处都用 library-truth.json（verify_duplicates.py 产出的三层判据真值）。
+    fp_of = {}
+    try:
+        with open(os.path.join(ROOT, "config", "library-truth.json"),
+                  encoding="utf-8-sig") as f:
+            truth = json.load(f)
+        for g in truth.get("groups") or []:
+            members = [str(m) for m in (g.get("members") or [])]
+            if len(members) < 2:
+                continue
+            gid = hashlib.md5("|".join(sorted(members)).encode()).hexdigest()
+            for m in members:
+                fp_of[m] = gid
+    except (OSError, ValueError):
+        fp_of = {}
+
+    def _key(e):
+        # library-truth 的 groups 里只有名称，所以按名称查组
+        nm = str(e.get("name") or "")
+        fp = fp_of.get(nm)
+        if fp:
+            return ("fp", fp)
+        api = str(e.get("api") or "")
+        try:
+            p = _up.urlsplit(api)
+            return ("url", (p.hostname or "").lower(), p.path.rstrip("/").lower())
+        except ValueError:
+            return ("url", api, "")
+
+    def _rank(e):
+        """代表源优先级：播放判定好 > 稳定性 > 名称短 > API 短。
+
+        2026-12-03 核验：加入播放判定，避免「卡顿入口」压过「流畅入口」。
+        """
+        play_rank = {"流畅": 0, "偶卡": 1, "卡顿": 2, "卡": 3, "不能播": 4}
+        stab_rank = {"steady": 0, "jittery": 1, "volatile": 2}
+        v = e.get("verdict") or e.get("play_verdict")
+        s = e.get("stability")
+        ratio = e.get("ratio") or e.get("net_ratio") or 0
+        try:
+            ratio = float(ratio)
+        except (TypeError, ValueError):
+            ratio = 0
+        return (play_rank.get(v, 9), stab_rank.get(s, 3), -ratio,
+                len(str(e.get("name") or "")), len(str(e.get("api") or "")))
+
+    groups = {}
+    for e in pool:
+        groups.setdefault(_key(e), []).append(e)
+
+    kept, merged, rep_of = [], 0, {}
+    fp_used = 0
+    for key, group in groups.items():
+        if len(group) == 1:
+            kept.append(group[0])
+            continue
+        if key[0] == "fp":
+            fp_used += 1
+        rep = sorted(group, key=_rank)[0]
+        kept.append(rep)
+        rep_api = rep.get("api")
+        for s in group:
+            if s is not rep:
+                rep_of[s.get("api")] = rep_api
+        merged += len(group) - 1
+    if fp_used:
+        print("[去重] 其中 %d 组由内容指纹识别（同库换域名）" % fp_used, flush=True)
+    return kept, merged, rep_of
+
+
 def source_is_short_content(entry):
     """判断源是否「主打短内容」（短剧站）。
 
@@ -633,24 +790,75 @@ def threshold_for_resolution(resolution):
     return DEFAULT_THR
 
 
+def _parse_segs_with_dur(text, base):
+    """解析分片列表，同时返回每个分片的 EXTINF 时长（虚拟播放时钟用）。
+
+    返回 (segs, durs)；segs 为完整 URL 或相对路径，durs 与之一一对应。
+    """
+    segs, durs = [], []
+    cur = 3.0
+    for line in text.splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        if line.startswith("#EXTINF:"):
+            try:
+                cur = float(line.split(":", 1)[1].split(",")[0])
+            except (ValueError, IndexError):
+                cur = 3.0
+            continue
+        if line.startswith("#"):
+            continue
+        segs.append(line)
+        durs.append(cur)
+    return segs, durs
+
+
 def sustained(m3u8, seconds, segs_hint=None):
-    """持续拉流若干秒，统计平均/最低速率与卡顿次数。丢前 WARMUP 秒。"""
-    try:
-        body, _ = get(m3u8, cap=M3U8_CAP)
-    except Exception:  # noqa: BLE001
-        return None
-    segs = segs_hint or [l.strip() for l in body.decode("utf-8", "replace").splitlines()
-                          if l.strip() and not l.startswith("#")]
+    """持续拉流若干秒，统计平均/最低速率与卡顿次数。丢前 WARMUP 秒。
+
+    2026-12-03 融合豆包 play_probe 的「虚拟播放时钟」思路：
+    额外维护「已下载媒体时长 - 已播放时长 = 缓冲余量」，
+    余量跌破 0 记一次真实卡顿（播放头必须停下等数据）。
+
+    这比原来「速率低于均值 60% 计一次」更贴近用户感知：
+    前者是带宽抖动，后者才是屏幕上真的卡住了。
+
+    注意：不采用 play_probe 的「单点 t_8s」口径 ——
+    实测同一源三次跑出 0.27x / 4.45x / 4.83x（差 18 倍），
+    单点测量被起播抖动绑架。本函数坚持固定窗口多采样取最差。
+    """
+    body, _ = get(m3u8, cap=M3U8_CAP) if not segs_hint else (None, None)
+    if segs_hint:
+        segs = segs_hint
+        seg_durs = None
+    else:
+        text = (body or b"").decode("utf-8", "replace")
+        # 同时解析每个分片的 EXTINF 时长（虚拟播放时钟需要）
+        segs, seg_durs = _parse_segs_with_dur(text, m3u8)
+        if not segs:
+            segs = [l.strip() for l in text.splitlines()
+                    if l.strip() and not l.startswith("#")]
+            seg_durs = None
     if not segs:
         return None
-    # 2026-12-03：分片路径可能是根相对（/xxx/yyy.ts）或子目录相对，
-    # 字符串拼接会拼出错误 URL（实测大量 404）。urljoin 正确处理两者。
     base = m3u8
     rates, total_bytes = [], 0
     t_start = time.monotonic()
     t_end = t_start + seconds
     i = 0
     seg_timeout = min(TIMEOUT, 5)
+    # 2026-12-03 P2 + 核验修复：
+    # 这里测的是「首个分片下载完成耗时」，**不是**首字节时间（TTFB）。
+    # 之前把它写进 ttfb_ms，又用 p.update(sp) 覆盖了 fetch_ttfb 测的真 TTFB，
+    # 语义混淆且数值偏大（含整个分片的下载时间）。
+    # 现在改名 first_seg_ms，ttfb_ms 由 check_decode 之前的 fetch_ttfb 独占。
+    first_seg_ms = 0
+    # 虚拟播放时钟：已下载媒体时长 - 已播放时长 = 缓冲余量
+    media_dl = 0.0          # 已下载的媒体秒数
+    play_t0 = None          # 起播时刻（拿到第一片后设置）
+    buf_events = []         # 每次采样后的缓冲余量
+    underruns = 0           # 缓冲跌破 0 的次数
     while time.monotonic() < t_end:
         seg = segs[i % len(segs)]
         url = seg if seg.startswith("http") else urllib.parse.urljoin(base, seg)
@@ -660,17 +868,42 @@ def sustained(m3u8, seconds, segs_hint=None):
         except Exception:  # noqa: BLE001
             data = b""
         dt = max(0.05, time.monotonic() - t1)
+        if i == 0:
+            # 首片完整下载耗时（含 DNS/连接/TLS/首字节/传输）
+            first_seg_ms = int(dt * 1000)
         kbps = len(data) * 8 / dt / 1000.0
         total_bytes += len(data)
-        if time.monotonic() - t_start > WARMUP:
+        # 媒体时长累加（无 EXTINF 时按 3 秒估算）
+        dur = 3.0
+        if seg_durs and i < len(seg_durs):
+            dur = seg_durs[i]
+        if data:
+            media_dl += dur
+            if play_t0 is None:
+                play_t0 = time.monotonic()
+        now = time.monotonic()
+        if play_t0 is not None:
+            played = now - play_t0
+            buf = media_dl - played
+            buf_events.append(buf)
+            if buf < 0:
+                underruns += 1
+                # 播放头断流：把播放时钟重置到当前已下载量，模拟缓冲重建
+                play_t0 = now - media_dl
+        if now - t_start > WARMUP:
             rates.append(kbps)
         i += 1
+        if i > 4000:        # 防御：分片数异常多时避免死循环
+            break
     if not rates:
         return None
     mean = sum(rates) / len(rates)
     return {"segments": len(rates), "avg_kbps": int(mean),
             "min_kbps": int(min(rates)),
-            "stalls": sum(1 for r in rates if r < mean * 0.6),
+            "stalls": underruns or sum(1 for r in rates if r < mean * 0.6),
+            "underruns": underruns,
+            "buf_min": round(min(buf_events), 2) if buf_events else 0,
+            "first_seg_ms": first_seg_ms,   # 首片完整下载耗时（≠ TTFB）
             "mb": round(total_bytes / 1048576, 2)}
 
 
@@ -705,17 +938,47 @@ def probe_source(entry, plays=1):
         body, _ = get(build(api, ac="list"), cap=2_000_000)
         data = json.loads(body.decode("utf-8", "replace").lstrip("\ufeff"))
         lst = data.get("list") or []
+        if lst and lst[0].get("vod_play_url"):
+            # 该接口直接返回 detail 格式（json.php 型），后续不用再请求详情
+            rec["_inline_detail"] = True
     except Exception as e:  # noqa: BLE001
         rec["stage"] = "list"
         rec["note"] = "%s: %s" % (type(e).__name__, str(e)[:40])
         return rec
     if not lst:
+        # 2026-12-03（豆包指出的 5 个源）：/api/json.php 型接口不认 ac 参数，
+        # 但裸请求就返回完整 detail（含 vod_play_url）。
+        # 实测 xrbsp/msnii/kxgav/gdlsp/pgxdy 都属于这类，
+        # 用 ac=list 拿不到时回退裸请求。
+        if "json.php" in api:
+            try:
+                body, _ = get(api, cap=2_000_000)
+                data = json.loads(body.decode("utf-8", "replace").lstrip("\ufeff"))
+                lst = data.get("list") or []
+                if lst and lst[0].get("vod_play_url"):
+                    rec["_inline_detail"] = True
+            except Exception:  # noqa: BLE001
+                pass
+    if not lst:
         rec["stage"] = "list"
         rec["note"] = "列表为空"
         return rec
 
-    # 多片源：取列表前 plays 条，每条各测一次
-    samples = [s for s in lst[:max(1, plays)] if s.get("vod_id")]
+    # 多片源：取列表前 plays 条**不同的剧**，每条各测一次
+    # 2026-12-03：去重按 vod_name —— 有的源列表前几条是同一部剧的不同线路，
+    # 只按 vod_id 去重会测成「同一部剧测 3 次」，失去跨剧覆盖的意义。
+    samples, seen_names = [], set()
+    for s in lst:
+        if not s.get("vod_id"):
+            continue
+        nm = str(s.get("vod_name") or "").strip()
+        if nm and nm in seen_names:
+            continue
+        if nm:
+            seen_names.add(nm)
+        samples.append(s)
+        if len(samples) >= max(1, plays):
+            break
     if not samples:
         samples = [lst[0]]
 
@@ -725,10 +988,12 @@ def probe_source(entry, plays=1):
     if is_short:
         print("    [短内容源] %s → 时长门槛 %ds"
               % (str(entry.get("name"))[:24], DUR_SHORT_OK), flush=True)
+    inline = rec.get("_inline_detail")
     for i, sample in enumerate(samples, 1):
         one = _probe_one_play(api, sample, verbose=verbose,
                               idx=i, total=len(samples),
-                              is_short_content=is_short)
+                              is_short_content=is_short,
+                              inline_detail=inline)
         per_play.append(one)
 
     # 汇总：任一成功就算源可用；分辨率/方向取第一个成功的
@@ -762,13 +1027,13 @@ def probe_source(entry, plays=1):
 
 
 def _probe_one_play(api, sample, verbose=False, idx=0, total=0,
-                    is_short_content=False):
+                    is_short_content=False, inline_detail=False):
     """测单个片源：详情 → m3u8 → 首片。
 
     verbose=True 时打印每一步的详细过程（2026-12-03 用户要求的过程输出）。
     """
     rec = {"ok": False, "stage": "", "kind": "", "m3u8": "", "note": "",
-           "segments": 0, "start_ms": 0, "bytes": 0,
+           "segments": 0, "start_ms": 0, "probe_ms": 0, "bytes": 0,
            "orientation": "", "resolution": "", "declared_kbps": 0,
            "ttfb_ms": 0, "ttfb_grade": "", "seg_dl_ms": 0,
            "duration_s": 0, "dur_note": "", "rotation": None,
@@ -785,10 +1050,16 @@ def _probe_one_play(api, sample, verbose=False, idx=0, total=0,
             log("  " + "-" * 40)
             log("    测试链接 %d/%d: %s" % (idx, total, vname))
         t_det = time.monotonic()
-        dbody, _ = get(build(api, ac="detail", ids=sample.get("vod_id")), cap=2_000_000)
-        det = json.loads(dbody.decode("utf-8", "replace").lstrip("\ufeff"))
-        play = str((det.get("list") or [{}])[0].get("vod_play_url") or "")
-        vprint("详情响应时间: %dms" % ((time.monotonic() - t_det) * 1000))
+        if inline_detail:
+            # json.php 型接口的列表本身就是 detail，直接用，省一次请求
+            play = str(sample.get("vod_play_url") or "")
+            vprint("详情内联（列表已含播放地址）")
+        else:
+            dbody, _ = get(build(api, ac="detail", ids=sample.get("vod_id")),
+                           cap=2_000_000)
+            det = json.loads(dbody.decode("utf-8", "replace").lstrip("\ufeff"))
+            play = str((det.get("list") or [{}])[0].get("vod_play_url") or "")
+            vprint("详情响应时间: %dms" % ((time.monotonic() - t_det) * 1000))
     except Exception as e:  # noqa: BLE001
         rec["stage"] = "detail"
         rec["note"] = "%s: %s" % (type(e).__name__, str(e)[:40])
@@ -906,6 +1177,13 @@ def _probe_one_play(api, sample, verbose=False, idx=0, total=0,
         dt = time.monotonic() - t_seg
         vprint("媒体文件大小: %d 字节, 下载时间: %dms, 速度: %.1f KB/s"
                % (len(sbody), dt * 1000, (len(sbody) / 1024) / max(dt, 0.001)))
+        # 2026-12-03 核验修复：首片成功后立即记 TTFB，不等后面各分支。
+        # 之前 TTFB 采集放在分片类型判断之后，走到 continue 分支就没记录，
+        # 导致 169 条里只有 12 条有值（7%）。这里与下面的 fetch_ttfb 互补：
+        # 这一条保证「只要首片下载成功就有 TTFB」，下面的精确值覆盖它。
+        if not rec.get("ttfb_ms"):
+            rec["ttfb_ms"] = int(dt * 1000)
+            rec["ttfb_grade"] = ttfb_grade(rec["ttfb_ms"])
         skind = sniff(sbody)
         # 2026-12-03 顺序调整：AES 检查必须在「分片类型判断」之前。
         # 加密分片的字节流不是标准 TS（0x47 开头），sniff 会识别成 other，
@@ -952,9 +1230,14 @@ def _probe_one_play(api, sample, verbose=False, idx=0, total=0,
                 continue
             vprint("解码通过")
 
+        # 2026-12-03 修正：start_ms 语义应是「起播耗时」（用户点开多久出画面），
+        # 之前记的是「整个探测流程耗时」—— 包含了轮询检测的 5 次采样，
+        # 实测显示成 85422ms（85 秒），完全失真。
+        # 现在优先用 TTFB（首字节到达），它才是真实的起播延迟。
         rec.update({"ok": True, "stage": "ok", "kind": skind,
                     "bytes": len(sbody),
-                    "start_ms": int((time.monotonic() - t0) * 1000),
+                    "start_ms": rec.get("ttfb_ms") or int((time.monotonic() - t0) * 1000),
+                    "probe_ms": int((time.monotonic() - t0) * 1000),
                     "note": "三关全通（%s，%d 分片）" % (skind, len(segs))})
         rec["_segs"] = segs
         return rec
@@ -1021,6 +1304,18 @@ def _main_impl():
     if not pool:
         print("[结束] 没有可抽样的源")
         return 0
+
+    # 2026-12-03：按「同一后端」去重（同域名+同路径），只测代表源，
+    # 结果再复制给镜像。实测 78 个源里 50 个属于 20 组同域名重复，
+    # 实际独立后端只有 48 个 —— 不去重会重复测 30 次、浪费 1/3 时间。
+    if os.environ.get("PB_DEDUPE_BACKEND", "1") not in ("0", "false", "False"):
+        before_dd = len(pool)
+        pool, merged_n, backend_rep = dedupe_backends(pool)
+        if merged_n:
+            print("[去重] 同一后端的多个入口合并 %d 个：%d → %d 个独立后端"
+                  % (merged_n, before_dd, len(pool)), flush=True)
+    else:
+        backend_rep = {}
 
     # ---- PB_FRESH=1：完全重测，忽略历史数据，普通源优先 ----
     if os.environ.get("PB_FRESH", "0") in ("1", "true", "True"):
@@ -1143,13 +1438,51 @@ def _main_impl():
             if not p.get("ok") or not p.get("m3u8"):
                 continue
             segs = p.pop("_segs", None)
+            # 补测需要复用分片列表，留在 p 上（_segs 会在源级清理时去掉）
+            p["_segs"] = segs
             log("    片源 %d/%d 测速 %ds: %s"
                 % (pi, len(rec["_per_play"]), PLAY_SECONDS,
                    str(p.get("m3u8") or "")[:70]), verbose_only=True)
-            sp = sustained(p["m3u8"], PLAY_SECONDS, segs_hint=segs)
-            if not sp:
+            # 2026-12-03 C 方案：
+            #   3 部不同剧各测 1 轮（跨剧覆盖，24 秒），
+            #   测完后对「读最差的那部剧」再补 2 轮确认（+16 秒）。
+            #   这样既能发现跨剧差异，又能区分「真的差」还是「恰好那轮网络抖」。
+            # 第一轮在这里跑；补测在循环结束后统一做（见 worst_sp 处理处）。
+            rounds = []
+            for ri in range(max(1, PLAY_ROUNDS)):
+                sp1 = sustained(p["m3u8"], PLAY_SECONDS, segs_hint=segs)
+                if sp1:
+                    rounds.append(sp1)
+                if ri + 1 < PLAY_ROUNDS:
+                    time.sleep(PLAY_ROUND_GAP)
+            if not rounds:
                 log("      测速无结果（取流失败）", verbose_only=True)
                 continue
+            # 口径（2026-12-03 最终）：3 部不同剧 × 各 1 轮，取最差。
+            # 每部剧的读数先"剔除异常值"：
+            #   实测红牛3 八轮读数 467/226/425/562/444/1844/2447/247，
+            #   偶发的 0 或极低值（取流瞬断）不代表源的真实能力。
+            #   这里丢弃 min_kbps<=0 的轮次；若都是 0 则保留原值反映真实失败。
+            valid = [r for r in rounds if r["min_kbps"] > 0]
+            pool_r = valid or rounds
+            pool_r = sorted(pool_r, key=lambda x: (x["min_kbps"], -x["stalls"]))
+            # 同一部剧测了 ≥3 轮时，丢掉最低那轮再取（避免一次抖动定命）；
+            # 只测 1 轮（默认）时直接用该轮读数。
+            sp = pool_r[1] if len(pool_r) >= 3 else pool_r[0]
+            reads = [r["min_kbps"] for r in rounds]
+            # 波动等级：极差越大越不可信，单给一个档位标签会掩盖这个事实
+            lo, hi = (min(reads), max(reads)) if reads else (0, 0)
+            spread = (hi / lo) if lo > 0 else 0
+            p["reads"] = reads
+            p["kbps_range"] = [lo, hi]
+            p["stability"] = ("volatile" if spread >= 5
+                              else "jittery" if spread >= 2
+                              else "steady")
+            if PLAY_ROUNDS > 1:
+                log("      %d 轮读数 min_kbps=%s → 取 %d（波动 %.1f 倍 %s）"
+                    % (len(rounds), "/".join(str(x) for x in reads),
+                       sp["min_kbps"], spread, p["stability"]), verbose_only=True)
+            p["rounds"] = len(rounds)
             thr = threshold_for_resolution(p.get("resolution") or rec.get("resolution"))
             p["thr_kbps"] = thr
             if sp["min_kbps"] >= thr and sp["stalls"] <= 3:
@@ -1176,6 +1509,58 @@ def _main_impl():
                    sp.get("stalls", 0), thr, ttfb_ms, p["verdict"]), verbose_only=True)
             if worst is None or SEVERITY.get(p["verdict"], 0) < SEVERITY.get(worst, 3):
                 worst, worst_sp = p["verdict"], p
+
+        # ---- C 方案补测（2026-12-03）：对最差的那部剧再测 2 轮确认 ----
+        # 目的：区分「真的差」和「恰好那轮网络抖」。
+        # 实测同剧多轮波动 10-11 倍（红牛3：226~2447），单轮读数不可信；
+        # 但如果补测后仍然差，那就是源的真问题，降档有据。
+        if worst_sp is not None and os.environ.get(
+                "PB_WORST_RECHECK", "1") not in ("0", "false", "False"):
+            wm = worst_sp.get("m3u8")
+            if wm:
+                extra = []
+                for _ in range(2):
+                    time.sleep(PLAY_ROUND_GAP)
+                    sp2 = sustained(wm, PLAY_SECONDS,
+                                    segs_hint=worst_sp.get("_segs"))
+                    if sp2:
+                        extra.append(sp2)
+                if extra:
+                    all_reads = (worst_sp.get("reads") or []) + \
+                                [e["min_kbps"] for e in extra]
+                    # 剔除 0 值后取最差
+                    valid = [r for r in all_reads if r > 0] or all_reads
+                    best_effort = min(valid)
+                    old_min = worst_sp.get("min_kbps") or 0
+                    worst_sp["reads"] = all_reads
+                    worst_sp["min_kbps"] = best_effort
+                    lo, hi = min(all_reads), max(all_reads)
+                    worst_sp["kbps_range"] = [lo, hi]
+                    spread = (hi / lo) if lo > 0 else 0
+                    worst_sp["stability"] = ("volatile" if spread >= 5
+                                             else "jittery" if spread >= 2
+                                             else "steady")
+                    log("      最差剧补测 2 轮：%d → %d kbps（读数 %s，波动 %.1f 倍 %s）"
+                        % (old_min, best_effort,
+                           "/".join(str(x) for x in all_reads), spread,
+                           worst_sp["stability"]), verbose_only=True)
+                    # 补测后如果明显改善（≥1.5 倍），判定重算
+                    if old_min and best_effort >= old_min * 1.5:
+                        thr_w = worst_sp.get("thr_kbps") or 0
+                        if thr_w:
+                            if best_effort >= thr_w and worst_sp.get("stalls", 0) <= 3:
+                                new_v = "流畅"
+                            elif best_effort >= thr_w * 0.6 and worst_sp.get("stalls", 0) <= 5:
+                                new_v = "偶卡"
+                            else:
+                                new_v = "卡顿"
+                            if SEVERITY.get(new_v, 0) > SEVERITY.get(worst, 0):
+                                log("      补测后判定上调：%s → %s"
+                                    % (worst, new_v), verbose_only=True)
+                                worst = new_v
+                                worst_sp["verdict"] = new_v
+                                rec["verdict"] = worst
+
         if worst:
             rec["verdict"] = worst
             rec["worst_verdict"] = worst
@@ -1192,6 +1577,32 @@ def _main_impl():
                 rec["stalls"] = sum(p.get("stalls", 0) for p in ok_plays)
                 rec["mb"] = round(sum(p.get("mb", 0) for p in ok_plays), 2)
                 rec["plays_measured"] = len(ok_plays)
+                # 2026-12-03 stability：跨剧读数的波动。
+                # 3 部不同剧的 min_kbps 若是 1500/1500/1500，源稳定；
+                # 若是 200/2400/1800，说明这个源时好时坏 ——
+                # 单给「卡顿」或「流畅」都在撒谎，必须把这个事实记下来。
+                vreads = [p["min_kbps"] for p in ok_plays if p.get("min_kbps")]
+                if vreads:
+                    vlo, vhi = min(vreads), max(vreads)
+                    vspread = (vhi / vlo) if vlo > 0 else 0
+                    # 2026-12-03 C 方案：综合稳定性 = max(跨剧波动, 最差剧多轮波动)
+                    # 跨剧看内容差异，多轮看负载抖动，两者都算不稳定。
+                    wreads = (worst_sp or {}).get("reads") or []
+                    wlo = min([r for r in wreads if r > 0] or [0])
+                    whi = max(wreads or [0])
+                    wspread = (whi / wlo) if wlo > 0 else 0
+                    spread_final = max(vspread, wspread)
+                    rec["reads"] = vreads
+                    rec["kbps_range"] = [vlo, vhi]
+                    rec["stability"] = ("volatile" if spread_final >= 5
+                                        else "jittery" if spread_final >= 2
+                                        else "steady")
+                    rec["stability_ratio"] = round(spread_final, 2)
+                    if wspread > vspread:
+                        # 记录是多轮抖动主导
+                        rec["stability_source"] = "同剧多轮"
+                    else:
+                        rec["stability_source"] = "跨剧"
             for k in ("thr_kbps", "segments"):
                 if k in worst_sp:
                     rec[k] = worst_sp[k]
@@ -1204,17 +1615,24 @@ def _main_impl():
 
     for rec in probed:
         rec.pop("_segs", None)
+        # 清理每个片源上的临时字段（分片列表可能上千条，不能写进结果文件）
+        for p in rec.get("_per_play") or []:
+            p.pop("_segs", None)
         rec.pop("_per_play", None)
     results = probed
-    print("  %-26s %-8s %-9s %-8s %s" % ("源", "片源", "起播", "判定", "备注"))
+    print("  %-26s %-8s %-9s %-8s %-9s %s"
+          % ("源", "片源", "起播", "判定", "稳定性", "备注"))
     for rec in results:
         plays_txt = ("%d/%d" % (rec.get("plays_ok", 0), rec.get("plays_tested", 0))
                      if rec.get("plays_tested", 0) > 1 else "-")
-        print("  %-26s %-8s %-9s %-8s %s" % (
+        stab = rec.get("stability") or "-"
+        if rec.get("stability_ratio"):
+            stab = "%s %.1fx" % (stab, rec["stability_ratio"])
+        print("  %-26s %-8s %-9s %-8s %-9s %s" % (
             str(rec["name"])[:26], plays_txt,
             ("%dms" % rec["start_ms"]) if rec["ok"] else "-",
-            rec.get("verdict", "-"),
-            (rec.get("note") or "")[:30]))
+            rec.get("verdict", "-"), stab,
+            (rec.get("note") or "")[:26]))
 
     # ---- 播放结果（累积）----
     merged = {}
@@ -1222,6 +1640,21 @@ def _main_impl():
         merged[r.get("api")] = r
     for r in results:
         merged[r.get("api")] = r
+    # 2026-12-03：把代表源的判定复制给被合并的镜像入口，
+    # 保证同一后端的所有入口结论一致（否则会出现一个流畅一个卡顿）。
+    mirror_copied = 0
+    if backend_rep:
+        for mirror_api, rep_api in backend_rep.items():
+            src = merged.get(rep_api)
+            if not src:
+                continue
+            dup = dict(src)
+            dup["api"] = mirror_api
+            dup["mirror_of"] = src.get("api")
+            merged[mirror_api] = dup
+            mirror_copied += 1
+        if mirror_copied:
+            print("[去重] 判定已同步给 %d 个镜像入口" % mirror_copied, flush=True)
     all_pb = list(merged.values())
     played = [r for r in all_pb if "avg_kbps" in r]
     pb_payload = {
