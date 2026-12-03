@@ -33,6 +33,7 @@ from __future__ import annotations
 import argparse
 import collections
 import concurrent.futures as cf
+import hashlib
 import json
 import os
 import re
@@ -166,32 +167,69 @@ def main():
     print("[范围] 可用源 %d 个（%s）"
           % (len(pool), "含成人" if args.include_adult else "仅普通/未确定"))
 
-    # ---- 镜像去重：只让代表源参与排名 ----
+    # ---- 指纹采集：必须覆盖**全部**源（含镜像），否则换域名的同库抓不到 ----
+    # 排名只用代表源，但指纹要给 playback_probe 的去重当依据，
+    # 它需要知道「哪些不同域名其实是同一个库」，所以这里也要采镜像。
+    all_pool = list(pool)
     _, mirror_map, merged = dedupe_by_fingerprint(sites)
     reps = [e for e in pool
             if normalize_api(e.get("api", "")) not in mirror_map]
     if merged:
-        print("[镜像] 排除 %d 个镜像入口，剩 %d 个独立后端参与排名"
-              % (len(pool) - len(reps), len(reps)))
-    pool = reps
+        print("[镜像] 排名用 %d 个独立后端（排除 %d 个镜像入口）；"
+              "指纹仍采集全部 %d 个"
+              % (len(reps), len(pool) - len(reps), len(all_pool)))
 
-    # ---- 采集 ----
-    print("[采集] %d 个源 × %d 页，并发 %d" % (len(pool), PAGES, WORKERS))
-    results = []
-    t0 = time.monotonic()
+    # ---- 采集指纹（全量源，每源 1 页足够）----
+    print("[指纹] 采集 %d 个源的片名…" % len(all_pool))
+    fp_results = []
     with cf.ThreadPoolExecutor(max_workers=WORKERS) as ex:
-        futs = {ex.submit(fetch_source, e): e for e in pool}
+        futs = {ex.submit(fetch_source, e): e for e in all_pool}
         for i, fut in enumerate(cf.as_completed(futs), 1):
             try:
-                results.append(fut.result())
-            except Exception as e:  # noqa: BLE001
-                results.append({"name": "", "api": "", "total": 0,
-                                "titles": [], "error": str(e)[:40]})
-            if i % 10 == 0 or i == len(pool):
-                print("  %d/%d" % (i, len(pool)), flush=True)
-    elapsed = time.monotonic() - t0
+                fp_results.append(fut.result())
+            except Exception:  # noqa: BLE001
+                pass
+            if i % 20 == 0 or i == len(all_pool):
+                print("  %d/%d" % (i, len(all_pool)), flush=True)
 
-    ok = [r for r in results if r["titles"]]
+    fp_entries = []
+    for r in fp_results:
+        norms = {t["norm"] for t in (r.get("titles") or []) if t.get("norm")}
+        if len(norms) < 5:
+            continue
+        top = sorted(norms)[:30]
+        fp_entries.append({
+            "api": r["api"], "name": r["name"], "titles": top,
+            "fingerprint": hashlib.md5("|".join(top).encode("utf-8")).hexdigest(),
+        })
+    fp_path = os.path.join(CONFIG, "title-fingerprint.json")
+    with open(fp_path, "w", encoding="utf-8") as f:
+        json.dump({"at": time.strftime("%Y-%m-%d %H:%M:%S"),
+                   "entries": fp_entries}, f, ensure_ascii=False, indent=1)
+    fp_groups = collections.Counter(e["fingerprint"] for e in fp_entries)
+    dup_groups = sum(1 for v in fp_groups.values() if v > 1)
+    print("[指纹] %d 个源，%d 组重复（同库换域名）→ %s"
+          % (len(fp_entries), dup_groups, fp_path))
+
+    pool = reps
+
+    # 排名复用指纹采集结果（代表源的数据已在 fp_results 里）
+    fp_by_api = {r["api"]: r for r in fp_results}
+    results = [fp_by_api[e["api"]] for e in pool if e["api"] in fp_by_api]
+    if not results:
+        print("[采集] 代表源数据缺失，重新采集")
+        results = []
+        with cf.ThreadPoolExecutor(max_workers=WORKERS) as ex:
+            futs = {ex.submit(fetch_source, e): e for e in pool}
+            for fut in cf.as_completed(futs):
+                try:
+                    results.append(fut.result())
+                except Exception:  # noqa: BLE001
+                    pass
+    print("[采集] 排名用 %d 个源" % len(results))
+    t0 = time.monotonic()
+
+    ok = [r for r in results if r.get("titles")]
     print("[采集] 成功 %d / 失败 %d，用时 %.0fs"
           % (len(ok), len(results) - len(ok), elapsed))
 
@@ -213,6 +251,9 @@ def main():
             if t.get("year") and n not in year_of:
                 year_of[n] = t["year"]
         src_norms[r["api"]] = norms
+
+    # 片名指纹已在采集阶段写入 config/title-fingerprint.json（覆盖全部源，含镜像），
+    # 这里不再重复生成。
 
     # 热度门槛：被至少 3 个源收录才算「热门片」
     HOT_MIN = 3
