@@ -108,15 +108,42 @@ from playback_verify import sniff, extract_m3u8  # noqa: E402
 #                          只有 4 个分片 / 22 秒（假内容，且所有剧集共用）
 #   · 浏览器 UA          → 直接断开连接
 # 用浏览器 UA 做探测等于「看到源站给检测方的诱饵」，永远抓不到用户实际
-# 遇到的假内容。因此改用播放器 UA，与 MisaTV/TVBox 行为一致。
-# 可用 PB_UA 覆盖（例如排查时改回浏览器 UA）。
+# 遇到的假内容。因此主用播放器 UA，与 MisaTV/TVBox 行为一致。
+#
+# 2026-12-03 核验（问题 26）：单一 okhttp UA 会被部分源直接拒绝。
+# 实测 jyzyapi.com（金鹰系）：
+#   · okhttp/3.15 / okhttp/3.12.13 / 无 UA → HTTP 403
+#   · Mozilla/5.0（带不带 Referer）        → HTTP 200
+# 而金鹰系在普通档占了 8 条（库去重后），全部无播放判定 —— 就是这个原因。
+# 解法：**主用 okhttp（能发现投毒），403 时回退 Mozilla（至少拿到数据）**。
+# 两种视角都覆盖，不用二选一。
 PLAYER_UA = os.environ.get("PB_UA", "okhttp/3.15")
 UA = {"User-Agent": PLAYER_UA, "Connection": "close"}
+# 回退 UA：部分源拒绝 okhttp 类
+BROWSER_UA = os.environ.get(
+    "PB_UA_FALLBACK",
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/120.0 Safari/537.36")
+UA_FALLBACK = {"User-Agent": BROWSER_UA, "Connection": "close"}
 # 分流检测用的第二个 UA（不带 UA，源站常给「干净版」）
 UA_PLAIN = {"Connection": "close"}
 
 TIMEOUT = int(os.environ.get("PB_TIMEOUT", "8"))
 CAP = 2 * 1024 * 1024
+
+
+def normalize_api(api):
+    """规范化 API 用于比对：去掉协议/查询串/末尾斜杠，小写。
+
+    与 probe_sources.normalize_api 口径保持一致（两份实现是有意的：
+    playback_probe 不 import probe_sources，避免循环依赖与启动开销）。
+    2026-12-03 核验：P1 清理逻辑需要按 api 匹配 status，此处补上。
+    """
+    s = str(api or "").strip().lower()
+    s = re.sub(r"^https?://", "", s)
+    s = s.split("?", 1)[0]
+    return s.rstrip("/")
+
 # m3u8 读取上限：2026-12-03 实测猫眼「午夜规则」一集有 1407 个分片，
 # playlist 体积 79KB，旧的 64KB 上限会截断 —— 只读到前 4 个分片，
 # 总时长被算成 21.5 秒（实际 2841 秒），误判成「假播放地址」。
@@ -131,6 +158,46 @@ PLAY_SECONDS = int(os.environ.get("PB_PLAY_SECONDS", "8"))
 PLAYS = int(os.environ.get("PB_PLAYS", "3"))
 GAP = float(os.environ.get("PB_GAP", "2"))
 WARMUP = float(os.environ.get("PB_WARMUP", "3"))
+# 列表请求重试次数（2026-12-03 问题 22：限流导致 63% 源无播放判定）
+PLAY_LIST_RETRIES = int(os.environ.get("PB_LIST_RETRIES", "3"))
+
+# ---- 请求量分级（2026-12-03 核验问题 37）----
+# 实测 `probe_source` 单源要发 50+ 请求：
+#   list 1 + detail 3（3部剧）+ m3u8 3 + 首片 3 + 轮询采样 15（3剧×5次）
+#   + AES key 2 + ffmpeg 2 + 持续播放几十个分片
+# 全量 107 源 = 5000+ 请求，必然触发源站限流（实测批量跑时大量 404/403/timeout，
+# 而单独测同一个源却完全正常）。
+#
+# 三档模式：
+#   quick    快检：1 list + 1 detail + 1 m3u8 + 1 分片 ≈ 5 请求
+#            用于每日轮换复检（只要知道"还活着吗"，不需要完整测速）
+#   standard 标准：3 部剧但跳过轮询/AES/解码 ≈ 20 请求（新源默认）
+#   full     全量：当前完整检测 ≈ 50+ 请求（每周全量）
+PB_MODE = os.environ.get("PB_MODE", "standard").lower()
+MODE_PLAYS = {"quick": 1, "standard": 3, "full": 3}
+# 各模式下是否启用重检测
+MODE_ROTATION = {"quick": False, "standard": False, "full": True}
+MODE_AES = {"quick": False, "standard": True, "full": True}
+MODE_DECODE = {"quick": False, "standard": True, "full": True}
+# 单源请求预算（软上限，超过后跳过非必需步骤）
+MODE_BUDGET = {"quick": 8, "standard": 30, "full": 200}
+
+
+class _ReqCounter:
+    """轻量请求计数器（每源重置），用于请求预算控制。"""
+
+    def __init__(self):
+        self.n = 0
+
+    def inc(self):
+        self.n += 1
+        return self.n
+
+    def over(self, limit):
+        return self.n > limit
+
+
+REQ = _ReqCounter()
 # 同一部剧重复测几轮（2026-12-03 最终口径）
 # 改为「3 部不同剧 × 各 1 轮」后，同一部剧不再重复测：
 #   · 豆包实测同剧不同分钟差 1.8 倍，但那是「同一条链路」的抖动；
@@ -361,7 +428,7 @@ def build(api, **kw):
                                     urllib.parse.urlencode(q), ""))
 
 
-def get(url, cap=CAP, timeout=None):
+def get(url, cap=CAP, timeout=None, ua=None, allow_ua_fallback=True):
     """GET 并返回 (body, content_type)。
 
     2026-12-03：证书过期是播放探测失败的主因之一。
@@ -370,11 +437,39 @@ def get(url, cap=CAP, timeout=None):
     播放探测只读 m3u8/分片做质量判定，不传输敏感数据，
     因此证书校验失败时用无校验上下文重试一次 —— 与主流播放器行为一致。
     设 PB_STRICT_TLS=1 可关闭此降级（严格校验）。
+
+    2026-12-03 核验（问题 26）：403 时回退浏览器 UA。
+    实测 jyzyapi.com（金鹰系）对 okhttp/3.15 和 TVBox 的 okhttp/3.12.13
+    都返回 403，只有 Mozilla/5.0 能拿到 200。
+    主用 okhttp 是为了发现「给播放器返回假内容」的投毒；
+    但被拒绝时至少要能拿到数据，所以 403 时用浏览器 UA 再试一次。
+    回退成功时在 content_type 前缀标 "ua-fallback|"，便于统计。
     """
-    req = urllib.request.Request(url, headers=UA)
-    try:
-        with urllib.request.urlopen(req, timeout=timeout or TIMEOUT) as r:
+    hdrs = ua if ua is not None else UA
+    req = urllib.request.Request(url, headers=hdrs)
+    REQ.inc()          # 2026-12-03 问题 37：计入单源请求预算
+
+    def _read(reqobj, ctx=None):
+        if ctx is None:
+            with urllib.request.urlopen(reqobj, timeout=timeout or TIMEOUT) as r:
+                return r.read(cap), (r.headers.get("Content-Type") or "").lower()
+        with urllib.request.urlopen(reqobj, timeout=timeout or TIMEOUT,
+                                    context=ctx) as r:
             return r.read(cap), (r.headers.get("Content-Type") or "").lower()
+
+    try:
+        return _read(req)
+    except urllib.error.HTTPError as e:
+        # 403/401：源站拒绝当前 UA → 回退浏览器 UA
+        if (e.code in (401, 403) and allow_ua_fallback and ua is None
+                and os.environ.get("PB_UA_FALLBACK_ON", "1")
+                not in ("0", "false", "False")):
+            try:
+                body, ctype = _read(urllib.request.Request(url, headers=UA_FALLBACK))
+                return body, "ua-fallback|" + ctype
+            except Exception:  # noqa: BLE001
+                pass
+        raise
     except urllib.error.URLError as e:
         reason = str(getattr(e, "reason", e))
         if "CERTIFICATE_VERIFY_FAILED" not in reason:
@@ -384,9 +479,7 @@ def get(url, cap=CAP, timeout=None):
         ctx = ssl.create_default_context()
         ctx.check_hostname = False
         ctx.verify_mode = ssl.CERT_NONE
-        with urllib.request.urlopen(req, timeout=timeout or TIMEOUT,
-                                    context=ctx) as r:
-            return r.read(cap), (r.headers.get("Content-Type") or "").lower()
+        return _read(req, ctx)
 
 
 def all_m3u8(play, limit=3):
@@ -571,7 +664,12 @@ def check_rotation(m3u8_url, first_text, samples=None, timeout=None):
     kinds = [len(segs_of(first_text))]
     for _ in range(max(0, n - 1)):
         try:
-            body, _ = get(m3u8_url, cap=M3U8_CAP, timeout=timeout)
+            # 2026-12-03 核验（问题 27）：轮询采样必须**固定同一个 UA**。
+            # 若允许 UA 回退，一次采样用 okhttp、下一次回退到 Mozilla，
+            # 会把「UA 分流」（不同 UA 给不同内容）误判成「轮询不稳定」。
+            # 实测猫眼正是 UA 分流源，这类误判会给出错误的「内容轮询不稳定」。
+            body, _ = get(m3u8_url, cap=M3U8_CAP, timeout=timeout,
+                          allow_ua_fallback=False)
         except Exception:  # noqa: BLE001
             continue
         txt = body.decode("utf-8", "replace")
@@ -927,6 +1025,7 @@ def probe_source(entry, plays=1):
            "orientation": "", "resolution": "", "declared_kbps": 0,
            "ttfb_ms": 0, "ttfb_grade": "", "seg_dl_ms": 0,
            "aes_key": None, "decode_ok": None, "decode_note": "",
+           "ua_fallback": False,
            "plays_tested": 0, "plays_ok": 0, "worst_verdict": ""}
     t0 = time.monotonic()
     if verbose:
@@ -934,16 +1033,51 @@ def probe_source(entry, plays=1):
         log("# %s" % str(entry.get("name") or "")[:50])
         log("# 接口: %s" % api)
         log("#" * 60)
-    try:
-        body, _ = get(build(api, ac="list"), cap=2_000_000)
-        data = json.loads(body.decode("utf-8", "replace").lstrip("\ufeff"))
-        lst = data.get("list") or []
-        if lst and lst[0].get("vod_play_url"):
-            # 该接口直接返回 detail 格式（json.php 型），后续不用再请求详情
-            rec["_inline_detail"] = True
-    except Exception as e:  # noqa: BLE001
+    # 2026-12-03 核验（问题 22）：列表请求加重试。
+    # 实测普通档 57 站里 36 个没有播放判定（63%），其中 22 个是
+    # `available`（验活通过）却在播放测速时 stage=list 失败 ——
+    # 原因是验活和播放测速间隔数小时，届时接口被限流（403）。
+    # 验活说"活着"、播放测速说"打不开"，两个结论打架，配置排序失真。
+    # 这里对列表请求做指数退避重试（3s / 6s），显著提高成功率。
+    #
+    # 2026-12-03 问题 37：按模式确定本轮要测几部剧 / 是否做重检测。
+    # 优先用 entry 上标记的 _mode（新源 standard / 轮换源 quick），
+    # 没有标记时退回全局 PB_MODE。
+    REQ.n = 0                      # 每源重置请求计数
+    _mode = str(entry.get("_mode") or PB_MODE).lower()
+    if _mode not in MODE_PLAYS:
+        _mode = PB_MODE
+    _eff_plays = max(1, min(plays, MODE_PLAYS.get(_mode, 3)))
+    _budget = MODE_BUDGET.get(_mode, 30)
+    rec["mode"] = _mode
+    lst = []
+    last_err = None
+    for _attempt in range(PLAY_LIST_RETRIES):
+        try:
+            body, _ctype = get(build(api, ac="list"), cap=2_000_000)
+            # 2026-12-03 核验（问题 28）：记录是否走了 UA 回退。
+            # 金鹰/虎牙/光速系对 okhttp 返回 403、只有 Mozilla 能通，
+            # 这些源的实际数据来自浏览器视角而非播放器视角。
+            # 不记录的话无法评估「okhttp 视角 vs 浏览器视角」的差异，
+            # 也无法统计有多少源依赖回退。
+            if str(_ctype).startswith("ua-fallback|"):
+                rec["ua_fallback"] = True
+            data = json.loads(body.decode("utf-8", "replace").lstrip("\ufeff"))
+            lst = data.get("list") or []
+            if lst:
+                if lst[0].get("vod_play_url"):
+                    # 该接口直接返回 detail 格式（json.php 型），后续不用再请求详情
+                    rec["_inline_detail"] = True
+                break
+            # 列表为空也重试一次（可能是限流返回空壳）
+            last_err = "list_empty"
+        except Exception as e:  # noqa: BLE001
+            last_err = e
+        if _attempt + 1 < PLAY_LIST_RETRIES:
+            time.sleep(3 + _attempt * 3)
+    if not lst and isinstance(last_err, Exception):
         rec["stage"] = "list"
-        rec["note"] = "%s: %s" % (type(e).__name__, str(e)[:40])
+        rec["note"] = "%s: %s" % (type(last_err).__name__, str(last_err)[:40])
         return rec
     if not lst:
         # 2026-12-03（豆包指出的 5 个源）：/api/json.php 型接口不认 ac 参数，
@@ -977,10 +1111,13 @@ def probe_source(entry, plays=1):
         if nm:
             seen_names.add(nm)
         samples.append(s)
-        if len(samples) >= max(1, plays):
+        if len(samples) >= _eff_plays:      # 按模式决定测几部剧
             break
     if not samples:
         samples = [lst[0]]
+    if _mode != "full":
+        log("    [请求分级] 模式=%s 测 %d 部剧 预算 %d 请求"
+            % (_mode, len(samples), _budget), verbose_only=True)
 
     per_play = []      # 每条片源的探测结果
     # 提前判断源是否主打短内容（短剧/预告片），时长检测据此选阈值
@@ -993,7 +1130,7 @@ def probe_source(entry, plays=1):
         one = _probe_one_play(api, sample, verbose=verbose,
                               idx=i, total=len(samples),
                               is_short_content=is_short,
-                              inline_detail=inline)
+                              inline_detail=inline, mode=_mode)
         per_play.append(one)
 
     # 汇总：任一成功就算源可用；分辨率/方向取第一个成功的
@@ -1027,9 +1164,10 @@ def probe_source(entry, plays=1):
 
 
 def _probe_one_play(api, sample, verbose=False, idx=0, total=0,
-                    is_short_content=False, inline_detail=False):
+                    is_short_content=False, inline_detail=False, mode=None):
     """测单个片源：详情 → m3u8 → 首片。
 
+    mode: quick/standard/full，控制是否做轮询/AES/解码等重检测。
     verbose=True 时打印每一步的详细过程（2026-12-03 用户要求的过程输出）。
     """
     rec = {"ok": False, "stage": "", "kind": "", "m3u8": "", "note": "",
@@ -1037,7 +1175,8 @@ def _probe_one_play(api, sample, verbose=False, idx=0, total=0,
            "orientation": "", "resolution": "", "declared_kbps": 0,
            "ttfb_ms": 0, "ttfb_grade": "", "seg_dl_ms": 0,
            "duration_s": 0, "dur_note": "", "rotation": None,
-           "aes_key": None, "decode_ok": None, "decode_note": ""}
+           "aes_key": None, "decode_ok": None, "decode_note": "",
+           "ua_fallback": False}
     t0 = time.monotonic()
     vname = str(sample.get("vod_name") or sample.get("vod_id") or "")[:30]
 
@@ -1152,7 +1291,8 @@ def _probe_one_play(api, sample, verbose=False, idx=0, total=0,
         # ---- 轮询掺假检测（2026-12-03）----
         # 源站可能对同一地址随机返回正常/假内容。单次请求有 ~75% 概率
         # 拿到正常版而漏判，因此多次采样，出现短版本即判定不稳定。
-        rot = check_rotation(m3u8, text)
+        # 2026-12-03 问题 37：这项要 5 次采样，只在 full 模式做。
+        rot = check_rotation(m3u8, text) if MODE_ROTATION.get(mode or PB_MODE) else None
         if rot:
             rec["rotation"] = rot
             if rot["unstable"]:
@@ -1189,7 +1329,7 @@ def _probe_one_play(api, sample, verbose=False, idx=0, total=0,
         # 加密分片的字节流不是标准 TS（0x47 开头），sniff 会识别成 other，
         # 旧逻辑直接判「分片非视频」就 continue 了 —— 导致大量加密源被误杀，
         # 而且 AES key 检查根本没机会执行（实测 360/猫眼等源均如此）。
-        aes = check_aes_key(m3u8, text)
+        aes = check_aes_key(m3u8, text) if MODE_AES.get(mode or PB_MODE) else None
         if aes:
             rec["aes_key"] = aes
             if aes["status"] != "ok":
@@ -1218,7 +1358,7 @@ def _probe_one_play(api, sample, verbose=False, idx=0, total=0,
                    % (ttfb["ttfb_ms"], rec["ttfb_grade"], ttfb["total_ms"]))
 
         # ---- P2：ffmpeg 解码试跑（能拉到≠能解码）----
-        dec = check_decode(m3u8, text)
+        dec = check_decode(m3u8, text) if MODE_DECODE.get(mode or PB_MODE) else None
         if dec is not None:
             rec["decode_ok"] = dec["ok"]
             rec["decode_note"] = dec["note"]
@@ -1304,6 +1444,32 @@ def _main_impl():
     if not pool:
         print("[结束] 没有可抽样的源")
         return 0
+
+    # 2026-12-03 问题 37（用户确认的口径）：
+    #   新源（从未测过）→ standard（3 部剧 + AES/解码，约 19 请求）
+    #   轮换复检的老源 → quick（1 部剧，快速验证还活着，约 8 请求）
+    # 轮换名单由 probe_sources.py 写入 config/rotate-picked.json。
+    rotate_apis = set()
+    try:
+        with open(os.path.join(ROOT, "config", "rotate-picked.json"),
+                  encoding="utf-8-sig") as _rf:
+            rotate_apis = set(json.load(_rf).get("apis") or [])
+    except (OSError, ValueError):
+        rotate_apis = set()
+    _prev_pb = load_json(OUT_PB, {}) or {}
+    _measured = {r.get("api") for r in (_prev_pb.get("results") or [])
+                 if r.get("verdict")}
+    for e in pool:
+        api = e.get("api")
+        if api in rotate_apis and api in _measured:
+            e["_mode"] = "quick"       # 轮换复检：快速验证
+        else:
+            e["_mode"] = PB_MODE       # 新源/未测：按全局模式（默认 standard）
+    _n_quick = sum(1 for e in pool if e.get("_mode") == "quick")
+    if _n_quick:
+        # 文案说明：轮换复检单独按 quick，其余按全局 PB_MODE（默认 standard）
+        print("[分级] 轮换复检 %d 个 → quick；其余 %d 个 → %s"
+              % (_n_quick, len(pool) - _n_quick, PB_MODE), flush=True)
 
     # 2026-12-03：按「同一后端」去重（同域名+同路径），只测代表源，
     # 结果再复制给镜像。实测 78 个源里 50 个属于 20 组同域名重复，
@@ -1577,6 +1743,10 @@ def _main_impl():
                 rec["stalls"] = sum(p.get("stalls", 0) for p in ok_plays)
                 rec["mb"] = round(sum(p.get("mb", 0) for p in ok_plays), 2)
                 rec["plays_measured"] = len(ok_plays)
+                # 2026-12-03 核验（问题 E）：单条结果加时间戳。
+                # 之前只有顶层 at，无法判断「某个源上次测播放是什么时候」，
+                # 也就不可能做「播放轮换」或清理过期记录。
+                rec["at"] = time.strftime("%Y-%m-%d %H:%M:%S")
                 # 2026-12-03 stability：跨剧读数的波动。
                 # 3 部不同剧的 min_kbps 若是 1500/1500/1500，源稳定；
                 # 若是 200/2400/1800，说明这个源时好时坏 ——
@@ -1655,6 +1825,59 @@ def _main_impl():
             mirror_copied += 1
         if mirror_copied:
             print("[去重] 判定已同步给 %d 个镜像入口" % mirror_copied, flush=True)
+
+    # 2026-12-03 核验（问题 34）：清理过期记录。
+    # 实测 playback-sample 累积 169 条，但配置里只有 107 个源 ——
+    # 62 条是已删除/合并源的历史数据，永远留着只会让文件膨胀、
+    # 让「播放累计 N 条」这类统计失真。
+    # 清理规则（两条任一满足即删）：
+    #   1. 该 api 已不在 status.json 里（源被上游删了）
+    #   2. 记录带 at 时间戳且超过 PB_KEEP_DAYS 天（默认 30）
+    #      —— 老数据没有 at 字段，按第 1 条判断
+    try:
+        with open(STATUS, encoding="utf-8-sig") as _f:
+            _live = {normalize_api(e.get("api", ""))
+                     for e in (json.load(_f).get("sites") or [])}
+    except (OSError, ValueError):
+        _live = set()
+    keep_days = int(os.environ.get("PB_KEEP_DAYS", "30"))
+    cutoff = time.strftime("%Y-%m-%d %H:%M:%S",
+                           time.localtime(time.time() - keep_days * 86400))
+    dropped_dead = dropped_old = 0
+    # 2026-12-03 核验（问题 38）：清理前做安全阀。
+    # 实测出现过一次「移除 170 条」把 playback-sample 几乎清空的情况
+    # （status 当时处于中间状态，导致 normalize 后全不匹配），
+    # 靠远端仓库才恢复。这里加匹配率保护：
+    # 如果「能匹配 status 的比例」低于 30%，说明 status 可能不可信，
+    # 整轮跳过清理，避免误删历史数据。
+    if _live and merged:
+        # merged 的键是**原始 api**，_live 是**规范化后**的 —— 必须两边都规范化再比。
+        # 2026-12-03 核验（问题 38）：初版直接拿原始键查规范集合，
+        # 匹配率恒为 0，安全阀误触发（虽然保护了数据，但清理永远不生效）。
+        _match = sum(1 for k in merged if normalize_api(k) in _live)
+        _rate = _match / len(merged)
+        if _rate < 0.30:
+            print("[清理] ⚠ 匹配率仅 %.0f%%（%d/%d），status 可能处于中间状态，"
+                  "跳过本轮清理" % (_rate * 100, _match, len(merged)), flush=True)
+            _live = set()      # 置空 → 下面的清理逻辑不执行
+        else:
+            print("[清理] 匹配率 %.0f%%（%d/%d），执行清理"
+                  % (_rate * 100, _match, len(merged)), flush=True)
+    if _live:
+        for k in list(merged.keys()):
+            nk = normalize_api(k)
+            if nk not in _live:
+                merged.pop(k, None)
+                dropped_dead += 1
+                continue
+            at = str((merged[k] or {}).get("at") or "")
+            if at and at < cutoff:
+                merged.pop(k, None)
+                dropped_old += 1
+    if dropped_dead or dropped_old:
+        print("[清理] playback 记录：移除已下架源 %d 条、超过 %d 天的旧记录 %d 条"
+              % (dropped_dead, keep_days, dropped_old), flush=True)
+
     all_pb = list(merged.values())
     played = [r for r in all_pb if "avg_kbps" in r]
     pb_payload = {
