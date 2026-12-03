@@ -45,7 +45,9 @@
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
-      "ext": ""
+      "ext": "",
+      "orientation": "横屏",
+      "resolution": "1920x1080"
     },
     {
       "name": "红牛资源·hongniuzy3┃采集",
@@ -177,9 +179,7 @@
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
-      "ext": "",
-      "orientation": "横屏",
-      "resolution": "1920x960"
+      "ext": ""
     },
     {
       "name": "天涯影视┃采集",
@@ -256,7 +256,9 @@
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
-      "ext": ""
+      "ext": "",
+      "orientation": "横屏",
+      "resolution": "1920x1080"
     },
     {
       "name": "杏吧 - NSFW",
@@ -302,7 +304,7 @@
       "filterable": 1,
       "ext": "",
       "orientation": "横屏",
-      "resolution": "1906x650"
+      "resolution": "1920x1080"
     },
     {
       "name": "金鹰资源┃采集",
@@ -357,9 +359,7 @@
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
-      "ext": "",
-      "orientation": "竖屏",
-      "resolution": "720x1280"
+      "ext": ""
     },
     {
       "name": "🍀｜360｜采集",
@@ -438,7 +438,7 @@
       "filterable": 1,
       "ext": "",
       "orientation": "横屏",
-      "resolution": "1280x720"
+      "resolution": "1920x1080"
     },
     {
       "name": "souav | 采集",
@@ -449,7 +449,9 @@
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
-      "ext": ""
+      "ext": "",
+      "orientation": "横屏",
+      "resolution": "1920x1080"
     },
     {
       "name": "非凡",
@@ -460,7 +462,9 @@
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
-      "ext": ""
+      "ext": "",
+      "orientation": "横屏",
+      "resolution": "1920x1080"
     },
     {
       "name": "樱花资源",
@@ -493,9 +497,7 @@
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
-      "ext": "",
-      "orientation": "竖屏",
-      "resolution": "720x1280"
+      "ext": ""
     },
     {
       "name": "爱奇艺┃采集",
@@ -550,9 +552,7 @@
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
-      "ext": "",
-      "orientation": "横屏",
-      "resolution": "1280x720"
+      "ext": ""
     },
     {
       "name": "辣椒 | 采集",
