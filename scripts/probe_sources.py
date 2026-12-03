@@ -1070,6 +1070,55 @@ def probe_all(sites):
 
 # ---------------------------------------------------------------- 状态与产物
 
+def load_blacklist():
+    """读取 config/blacklist.json，返回 (被拉黑的 api 集合, 被拉黑的名称集合)。
+
+    2026-12-03 新增（用户要求）：拉黑「播放内容与元数据不符」的源。
+
+    ## 为什么需要黑名单
+
+    有些源验活通过、分类正常、剧名正常，但**实际播放的内容是假的** ——
+    实测猫眼系：分类 53 个正常、剧名《午夜规则》是真实的泰国剧，
+    但 m3u8 端点按请求随机轮询，8 次里有 2 次返回 22 秒假片段，
+    且这个假片段被所有剧集复用（用户看到「每部剧都播同一个成人内容」）。
+
+    这类源无法靠现有的任何检测稳定拦截（轮询是随机的，单次测不到），
+    只能人工判定后拉黑。
+
+    ## 为什么按组拉黑
+
+    同库的不同入口内容相同，只拉黑其中一个，另一个会顶上来 ——
+    用户要求「重复的同源一起进」。所以 blacklist.json 里按组组织，
+    members/apis 里的全部条目一起拉黑。
+
+    返回 (apis: set[规范化api], names: set[str])
+    """
+    path = os.path.join(OUT_DIR, "blacklist.json")
+    if not os.path.exists(path):
+        return set(), set()
+    try:
+        with open(path, encoding="utf-8-sig") as f:
+            data = json.load(f)
+    except (OSError, ValueError):
+        return set(), set()
+    apis, names = set(), set()
+    for e in data.get("entries") or []:
+        for a in e.get("apis") or []:
+            apis.add(normalize_api(a))
+        for n in e.get("members") or []:
+            names.add(str(n).strip())
+    return apis, names
+
+
+def is_blacklisted(entry, apis, names):
+    """判断源是否在黑名单里（按 api 或名称任一命中）。"""
+    if not apis and not names:
+        return False
+    if normalize_api(entry.get("api", "")) in apis:
+        return True
+    return str(entry.get("name") or "").strip() in names
+
+
 def load_previous_status():
     """读取上一轮跟踪快照：{key: {...}}，缺失时返回空。"""
     if not os.path.exists(STATUS_OUT):
@@ -2534,6 +2583,19 @@ def regroup_only(run_category=False):
         if CATEGORY_CHECK:
             print("[重分档] status 缺少四档分类，补做分类复核…")
             refine_adult_by_category(status)
+
+    # 2026-12-03（用户要求）：重分档也要应用黑名单。
+    # 否则 status 里的黑名单源会照常进档位 —— 主流程剔除只影响当轮 sites，
+    # status.json 里仍有旧记录，regroup 读 status 就会把它们带回来。
+    bl_apis, bl_names = load_blacklist()
+    if bl_apis or bl_names:
+        sites_all = status.get("sites") or []
+        kept_bl = [s for s in sites_all if not is_blacklisted(s, bl_apis, bl_names)]
+        if len(kept_bl) != len(sites_all):
+            print("[黑名单] 从 status 剔除 %d 个源"
+                  % (len(sites_all) - len(kept_bl)), flush=True)
+            status["sites"] = kept_bl
+
     # 2026-12-03 修复：镜像标记必须在 save 之前执行，
     # 否则 mirror_of 不会写进 status.json（旧版把它放在了 save 之后）。
     apply_mirror_marks(status)
@@ -2606,6 +2668,30 @@ def main():
     os.makedirs(OUT_DIR, exist_ok=True)
     updated, total, sites, skipped_empty, skipped_dup, added = load_sites()
     previous = load_previous_status()
+
+    # 2026-12-03（用户要求）：应用黑名单。
+    # 黑名单里的源不参与验活、不进任何档位 —— 从 sites 里直接剔除，
+    # 后续所有环节（验活/分类/分档/测速）自然都不会碰到它们。
+    # 按组拉黑：blacklist.json 的一个 entry 里 members+apis 全部剔除，
+    # 保证「重复的同源一起进」（只拉黑一个入口，另一个会顶上来）。
+    bl_apis, bl_names = load_blacklist()
+    if bl_apis or bl_names:
+        before_bl = len(sites)
+        removed_bl = [s for s in sites if is_blacklisted(s, bl_apis, bl_names)]
+        if removed_bl:
+            sites = [s for s in sites if not is_blacklisted(s, bl_apis, bl_names)]
+            print("[黑名单] 剔除 %d 个源：%s"
+                  % (len(removed_bl),
+                     "、".join(str(x.get("name"))[:14] for x in removed_bl)),
+                  flush=True)
+            # status 里也要同步剔除，否则它们会从 previous 里被"沿用"回来
+            for k in list(previous.keys()):
+                old = previous[k] or {}
+                if is_blacklisted({"api": old.get("api"), "name": old.get("name")},
+                                  bl_apis, bl_names):
+                    previous.pop(k, None)
+        else:
+            print("[黑名单] 已启用，本批无命中", flush=True)
 
     hosts = {host_of(s["api"]) for s in sites}
     print("=" * 60)
