@@ -46,6 +46,7 @@ FILES = [
     "config/tvbox-ok-triple.json",     # 三级
     "config/tvbox-uncertain.json",     # 未确定
     "config/tvbox-ok.json",            # 合并版（全部验活通过的源）
+    "config/tvbox-all.json",           # 全量采集源（255 个，含未验活）
     # ---- 参考数据 ----
     "config/status.json",
     "config/play-rank.json",
