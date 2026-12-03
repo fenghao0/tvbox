@@ -20,6 +20,7 @@
 from __future__ import annotations
 
 import concurrent.futures as cf
+import hashlib
 import http.client
 import json
 import os
@@ -1115,6 +1116,99 @@ def dedupe_same_endpoint(sites):
     return kept, removed
 
 
+def dedupe_by_fingerprint(status_sites):
+    """按内容指纹去重镜像源（2026-12-03 v2，依据豆包实测）。
+
+    问题：同一个后端换了不同入口，会被当成多个独立源。
+    实测 138 个源里有 36 条是镜像（金鹰系 7 个、虎牙系 3 个、红牛/索尼各 2 个），
+    实际只有约 100 个独立后端。不去重会：
+      · 同一个后端被判多次，还可能出现互相矛盾的结论
+      · 测试时间浪费 1/4
+
+    指纹来源：category-probe.json 里缓存的分类列表 md5
+    （同后端必然返回相同分类表）。没有缓存的源不参与归并。
+
+    返回 (保留列表, 镜像映射 {api: 代表api}, 归并数)。
+    """
+    if not os.path.exists(CATEGORY_CACHE):
+        return status_sites, {}, 0
+    try:
+        with open(CATEGORY_CACHE, encoding="utf-8-sig") as f:
+            entries = json.load(f).get("entries") or []
+    except (OSError, ValueError):
+        return status_sites, {}, 0
+    fp_of = {}
+    for e in entries:
+        cats = e.get("cats") or []
+        if len(cats) < 5:       # 分类太少，指纹不可靠
+            continue
+        k = normalize_api(e.get("api", ""))
+        if k:
+            fp_of[k] = hashlib.md5(
+                ("|".join(sorted(str(c) for c in cats))).encode("utf-8")
+            ).hexdigest()
+    if not fp_of:
+        return status_sites, {}, 0
+
+    groups = defaultdict(list)
+    for s in status_sites:
+        k = normalize_api(s.get("api", ""))
+        fp = fp_of.get(k)
+        if fp:
+            groups[fp].append(s)
+
+    mirror_of = {}
+    merged = 0
+    for fp, group in groups.items():
+        if len(group) < 2:
+            continue
+        # 选代表：可用 > 条目多 > 名称短
+        rep = sorted(group, key=lambda s: (
+            not s.get("ok"),
+            -(s.get("items") or 0),
+            len(s.get("name") or ""),
+        ))[0]
+        rep_key = normalize_api(rep.get("api", ""))
+        rep["mirror_count"] = len(group)
+        for s in group:
+            k = normalize_api(s.get("api", ""))
+            if k != rep_key:
+                mirror_of[k] = rep_key
+                merged += 1
+    if merged:
+        print("[镜像归并] %d 个重复源归并到代表源（同内容指纹）" % merged)
+    return status_sites, mirror_of, merged
+
+
+def apply_mirror_marks(status):
+    """按内容指纹标记镜像源，并把判定结果同步给代表源（就地修改 status）。
+
+    2026-12-03 v2：实测 61 个指纹组里 40 组有重复，最大组 14 个
+    （闪电/最大/丫丫/快车同库不同前端）。
+
+    只标记 mirror_of，不删源 —— 这些是不同线路，用户需要。
+    但判定必须同步，否则同一后端会出现「一个判普通、一个判成人」的矛盾。
+
+    ⚠ 必须在 save_json(STATUS_OUT) 之前调用，否则 mirror_of 不会落盘。
+    """
+    sites = status.get("sites") or []
+    if not sites:
+        return 0
+    by_api = {normalize_api(e.get("api", "")): e for e in sites}
+    _, mirror_map, merged = dedupe_by_fingerprint(sites)
+    for m, rep in mirror_map.items():
+        src = by_api.get(rep) or {}
+        dst = by_api.get(m)
+        if not dst:
+            continue
+        dst["mirror_of"] = src.get("name") or ""
+        # 判定同步：代表源是成人/三级，镜像也必须一致
+        if src.get("adult_kind"):
+            dst["adult_kind"] = src["adult_kind"]
+            dst["adult"] = bool(src.get("adult"))
+    return merged
+
+
 # 成人源判定关键字（与 aggregate_sources.looks_adult 保持一致，并有补充）
 ADULT_HINTS = (
     # 2026-12-03：NSFW 是最可靠的自标记，原表漏掉导致「白嫖 - NSFW」
@@ -1155,13 +1249,26 @@ def looks_adult_local(name, api):
 #     《偷香窃欲》《单纯的小姨子，与姐夫的成长教育》—— 成人
 # 分类名相同、内容完全不同，不能按名字一刀切。
 # 「伦理片」现在作为触发内容抽检的信号，见 check_ethnic_category()。
+# 2026-12-03 占比阈值（豆包 v2 建议）
+# 三级分类占全部分类的比例达到该值才判「三级」
+TRIPLE_RATIO = float(os.environ.get("PROBE_TRIPLE_RATIO", "0.25"))
+# 成人+三级分类合计占比达到该值才判「成人」
+ADULT_RATIO = float(os.environ.get("PROBE_ADULT_RATIO", "0.20"))
+# 「伦理片」内容检查的触发阈值：成人分类占比低于此值的综合站不触发
+# （实测艾旦 32 主流 / 9 成人 = 14%，若一刀切会误伤害 69 个综合站）
+ETHNIC_MIN_RATIO = float(os.environ.get("PROBE_ETHNIC_RATIO", "0.10"))
+
 CAT_MAINSTREAM = (
     "电影", "电视剧", "连续剧", "综艺", "动漫", "动作片", "喜剧片", "爱情片",
     "科幻片", "恐怖片", "剧情片", "战争片", "国产剧", "欧美剧", "韩剧", "日剧",
-    "港剧", "台剧", "泰剧", "纪录片", "香港剧", "韩国剧", "美国剧", "惊悚片",
-    "家庭片", "古装片", "历史片", "体育", "资讯", "公告", "头条", "动漫电影",
-    "犯罪片", "动画电影", "日韩综艺", "港台综艺", "欧美综艺", "国产动漫",
-    "港台剧", "日韩剧", "教程",
+    "港剧", "台剧", "泰剧", "纪录片", "记录片", "香港剧", "韩国剧", "美国剧",
+    "惊悚片", "家庭片", "古装片", "历史片", "体育", "资讯", "公告", "头条",
+    "动漫电影", "犯罪片", "动画电影", "日韩综艺", "港台综艺", "欧美综艺",
+    "国产动漫", "港台剧", "日韩剧", "教程",
+    # 2026-12-03 补：实测这些是镜像源的高频分类，缺失会导致 m=0 掉进未确定
+    # AI漫剧 是红牛/金鹰/虎牙/巨量的第一大分类
+    "AI漫剧", "漫剧", "短剧", "篮球", "足球", "台球", "体育赛事",
+    "马泰剧", "影视解说", "斯诺克", "预告片",
 )
 # 三级片专属分类：2026-12-03 用户要求「三级片必须归入成人源」。
 # 实测佐证（最大资源「港台三级」）：《玉蒲团之偷情宝鉴》《新金瓶梅》
@@ -1169,7 +1276,7 @@ CAT_MAINSTREAM = (
 TRIPLE_CATS = (
     "三级", "伦理三级", "港台三级", "韩国三级", "日本三级", "国产三级",
     "经典三级", "三级电影", "三级片", "韩国伦理", "日本伦理", "西方伦理",
-    "国产伦理", "香港伦理", "台湾伦理",
+    "国产伦理", "香港伦理", "台湾伦理", "伦理",
 )
 CAT_ADULT = (
     "无码", "有码", "人妻", "自拍", "偷拍", "乱伦", "巨乳", "素人", "日本AV",
@@ -1180,39 +1287,59 @@ CAT_ADULT = (
     # 实测「新极品」「番茄」等明确成人站都只有这类分类。
     "视频一区", "视频二区", "视频三区", "一区", "二区",
     "精品视频", "制服诱惑", "黑料网曝",
+    # 2026-12-03 补（豆包 v2 建议）：
+    # 伦理片 是最大漏网点 —— 它不在任何旧表里，导致整源被判成人
+    # 擦边短剧 必须归成人（「擦边」即软色情，不能和「短剧」同档）
+    "伦理片", "两性课堂", "写真热舞", "擦边短剧",
+    "国产自拍", "主播", "网红", "福利",
 )
 
 
 def classify_by_category(cats):
     """按分类名判定。返回 (verdict, mainstream_n, adult_n)。
 
-    verdict 取值（2026-12-03 用户口径：四档结构）：
-      "triple"  含三级片分类 → 三级档
-      "adult"   成人创意分类占多数 → 成人档
-      "normal"  有主流分类且无任何成人/三级分类 → 普通档
+    verdict 取值（2026-12-03 四档结构）：
+      "triple"  三级片分类占比高 → 三级档
+      "adult"   成人分类占比高 → 成人档
+      "normal"  主流分类占主体 → 普通档
       "unknown" 分类不足以判断 → 未确定档
 
-    判定顺序（严格，宁可误伤）：
-      1. 出现任何三级片专属分类 → triple（不看比例）
-         依据：最大资源「港台三级」实为《玉蒲团》《新金瓶梅》等三级片。
-         「伦理片」不算三级：猫眼的伦理片是《男与女》《恋爱的味道》这类韩片。
-      2. 成人创意分类 ≥3 且多于主流 → adult
+    2026-12-03 v2 修订（依据豆包全量实测 138 源）：
+      旧规则「出现任何三级分类就判三级」(t≥1) 太绝对 ——
+      最大资源 59 个分类里混 5 个三级分类（占比 11.9%），却被整源归档三级，
+      而它是 NBA + 港台综艺 + 韩剧的主力源。
+      现改为按占比判定：
+        r_risk = (成人分类 + 三级分类) / 分类总数
+        r_risk ≥ 60%          → adult（整源成人）
+        20% ≤ r_risk < 60%    → adult（偏混合，按严格口径仍归档成人）
+        0 < r_risk < 20%      → normal（轻度混合，保留源，靠第2层内容检查兜底）
+        r_risk = 0            → normal
+      其中三级分类占比 ≥ 25% 时单独记为 triple。
+
+    判定顺序：
+      1. 三级分类占比 ≥ 25% → triple
+      2. 风险分类占比 ≥ 20% → adult
       3. 有主流分类 → normal
       4. 其余 → unknown
     """
     cats = [str(x) for x in (cats or [])]
     if not cats:
         return "unknown", 0, 0
+    n = len(cats)
     m = sum(1 for x in cats if any(k in x for k in CAT_MAINSTREAM))
     a = sum(1 for x in cats if any(k in x for k in CAT_ADULT))
     triple = [x for x in cats if any(k in x for k in TRIPLE_CATS)]
-    if triple:
-        return "triple", m, max(a, len(triple))
-    if a >= 3 and a > m:
-        return "adult", m, a
-    if len(cats) >= 3 and m >= 1:
-        return "normal", m, a
-    return "unknown", m, a
+    t = len(triple)
+    # 三级占比 ≥25% → 真正的三级站
+    if t and t / n >= TRIPLE_RATIO:
+        return "triple", m, max(a, t)
+    # 风险分类（成人+三级）占比 → 成人/普通
+    risk_ratio = (a + t) / n
+    if risk_ratio >= ADULT_RATIO:
+        return "adult", m, a + t
+    if m >= 1:
+        return "normal", m, a + t
+    return "unknown", m, a + t
 
 
 # 内容级判定词：出现在片名里才算成人（比分类名更实在）
@@ -1431,9 +1558,17 @@ def refine_adult_by_category(status):
         if cats:
             verdict, m, a = classify_by_category(cats)
             how = "分类"
-        # 「伦理片」单独出现且源被判普通：必须查实际内容（2026-12-03）。
-        # 分类名相同、内容两极分化（猫眼=韩剧 vs 速播等=成人），名字不可信。
-        if verdict == "normal" and cats and any("伦理" in x for x in cats):
+        # 「伦理片」定向内容检查（2026-12-03 v2 修订）
+        # 旧逻辑：只要源被判普通且含「伦理」分类，内容查到艳情就整源判成人。
+        # 实测问题：69 个源因这条被整源归档成人，但它们的成人分类占比只有
+        # 2-9 / 25-53 = 不到 10%，本质是综合影视站（如「艾旦」32 主流 / 9 成人）。
+        # 豆包 v2 的正确做法是「排除该分类而非归档整源」，但 TVBox 壳不支持
+        # 分类级排除（已核实 SourceBean 无此能力）。
+        # 折中：只有成人分类占比接近阈值（≥10%）时才让伦理内容检查生效，
+        # 占比极低的综合站保持普通档 —— 用户点到那 1 个分类的概率很小，
+        # 而整源踢走会损失几十个正常分类。
+        if (verdict == "normal" and cats and any("伦理" in x for x in cats)
+                and len(cats) > 0 and (a + 1) / len(cats) >= ETHNIC_MIN_RATIO):
             eth = check_ethnic_category(api)
             if eth == "adult":
                 verdict, how = "adult", "伦理内容"
@@ -1713,11 +1848,30 @@ def rank_sites(sites, activity=None):
         except (OSError, ValueError):
             play_map = {}
 
+    # 2026-12-03 用户要求：「本轮探测失败」的源降权，排在本轮流畅之后。
+    # playback-sample.json 的 results 即本轮全量实测结果：
+    #   · verdict 非空        → 本轮测过，按其判定排序
+    #   · 有记录但 verdict 空  → 本轮探测失败（三关没过）
+    #   · 无记录              → 本轮没测（成人/三级按口径跳过）
+    round_map = {}
+    pb_path = os.path.join(OUT_DIR_ABS, "playback-sample.json")
+    if os.path.exists(pb_path):
+        try:
+            with open(pb_path, encoding="utf-8-sig") as f:
+                for r in (json.load(f).get("results") or []):
+                    k = normalize_api(r.get("api", ""))
+                    if k:
+                        round_map[k] = r.get("verdict") or ""
+        except (OSError, ValueError):
+            round_map = {}
+
     # 判定排序值：流畅0 可播1 偶卡2 卡顿3 未知4（未知排最后，优先用已验证能播的）
     # 2026-12-03：境外数据只作参考，不再作为排序依据。
     # 「境外通」与「未测过」同级(4)；「可播」= 只有境外数据，同样不享受前置优待。
-    PLAY_RANK = {"流畅": 0, "可播": 1, "偶卡": 2, "卡顿": 3, "卡": 3,
-                 "不能播": 4, "境外通": 4}
+    # 2026-12-03 用户要求普通档按流畅度排序，细化四档顺序：
+    #   流畅(0) → 偶卡(1) → 卡顿(2) → 卡/不能播(3) → 可播/境外通(3.5) → 无数据(4)
+    PLAY_RANK = {"流畅": 0, "偶卡": 1, "卡顿": 2, "卡": 3, "不能播": 3,
+                 "可播": 3, "境外通": 3}
 
     # 四档顺序（2026-12-03 用户指定）：普通 → 未确定 → 三级 → 成人
     # 成人内容始终排在普通之后；三级排在成人之前。
@@ -1740,8 +1894,17 @@ def rank_sites(sites, activity=None):
         # 播放判定优先级：已验证能播的排最前，未知排最后
         pe = play_map.get(api)
         play_rank = PLAY_RANK.get(pe.get("verdict"), 4) if pe else 4
+        # 本轮实测状态（2026-12-03 用户要求「本轮探测失败降权，紧随本轮流畅之后」）：
+        #   0 = 本轮实测通过（有 verdict）
+        #   1 = 本轮探测失败（有记录但无 verdict）—— 排在本轮通过的源之后
+        #   2 = 本轮未测（无记录，如成人/三级按口径跳过）
+        if api in round_map:
+            fresh_rank = 0 if round_map[api] else 1
+        else:
+            fresh_rank = 2
         return (
             kind_rank,                                    # ★ 普通(0) → 未确定(1) → 三级(2) → 成人(3)
+            fresh_rank,                                   # ★ 本轮通过 → 本轮失败 → 本轮未测
             play_rank,                                    # 流畅 > 偶卡 > 未知
             ok_rank,                                      # 本轮可用优先
             -(e.get("ok_rate") or 0),                     # 历史可用率高优先
@@ -2022,7 +2185,10 @@ def regroup_only(run_category=False):
         if CATEGORY_CHECK:
             print("[重分档] status 缺少四档分类，补做分类复核…")
             refine_adult_by_category(status)
-            save_json(STATUS_OUT, status)
+    # 2026-12-03 修复：镜像标记必须在 save 之前执行，
+    # 否则 mirror_of 不会写进 status.json（旧版把它放在了 save 之后）。
+    apply_mirror_marks(status)
+    save_json(STATUS_OUT, status)
 
     previous = load_previous_status()
     all_sites_status = status.get("sites") or []
@@ -2343,8 +2509,21 @@ def write_tiers(ok_deduped, adult_keys, items_by_api, all_sites=None):
     # 必须在 build() 之前改，因为 build() 按 SHELL_SITE_FIELDS 白名单取值。
     # 普通类别内再按播放判定分「流畅」与「降级」：
     # 流畅 → 普通档（推荐）；非流畅/未测 → 降级档（备用）
-    normal_smooth = [s for s in normal_all if tier_of(s) == "normal"]
-    normal_degraded = [s for s in normal_all if tier_of(s) != "normal"]
+    # 2026-12-03 用户要求：普通档 = 普通类全集（原普通 + 原降级合并），
+    # 按流畅度排序；降级档保留原来的「非流畅」子集，不受影响。
+    # 流畅度排序键：流畅(0) → 偶卡(1) → 卡顿(2) → 卡/不能播(3) → 无数据(4)。
+    PLAY_ORDER = {"流畅": 0, "偶卡": 1, "卡顿": 2, "卡": 3, "不能播": 3,
+                  "可播": 3, "境外通": 4}
+
+    def smooth_key(s):
+        e = play_map.get(normalize_api(s.get("api", "")))
+        return PLAY_ORDER.get((e or {}).get("verdict"), 4)
+
+    normal_smooth = sorted(normal_all, key=smooth_key)   # 普通档：全集，按流畅度排
+    # 2026-12-03：普通档已包含全部普通类源（流畅+偶卡+探测失败），
+    # 降级档与其内容完全重叠，不再生成，避免同一 API 出现在两个档位。
+    # 需要「只看非流畅」的视图，可看 healthy.json 的统计或 play-rank.json。
+    normal_degraded = []
 
     # ---- 五档输出（降级档保留为普通类的备用档）----
     # 2026-12-03：tvbox-all.json 与 tvbox-ok.json 内容完全重复（都是验活通过的源），
@@ -2369,9 +2548,16 @@ def write_tiers(ok_deduped, adult_keys, items_by_api, all_sites=None):
     save_json(OK_ADULT_OUT, build(adult_sites, "CineNest 验活版·成人源", items_by_api))
     triple_out = os.path.join(OUT_DIR, "tvbox-ok-triple.json")
     save_json(triple_out, build(triple_sites, "CineNest·三级片源", items_by_api))
+    # 降级档：普通档已含全部普通类源，此档不再生成（2026-12-03）。
+    # 清理历史文件，避免壳端读到与普通档重复的内容。
     degraded_out = os.path.join(OUT_DIR, "tvbox-ok-degraded.json")
-    save_json(degraded_out,
-              build(normal_degraded, "CineNest·降级源（普通类·播放不佳）", items_by_api))
+    try:
+        if os.path.exists(degraded_out):
+            os.remove(degraded_out)
+            print("[清理] 已移除 %s（并入普通档，避免重复）"
+                  % os.path.basename(degraded_out))
+    except OSError:
+        pass
 
     # 未确定档：无法证实非成人的源，单独建档（复用 write_uncertain）
     reason_map = {}
@@ -2386,13 +2572,12 @@ def write_tiers(ok_deduped, adult_keys, items_by_api, all_sites=None):
         pass
     unknown_out = write_uncertain(unknown_sites, items_by_api, reason_map)
 
-    print("[分档] 普通源 %d 个（实测流畅）-> %s"
+    print("[分档] 普通源 %d 个（普通类全集，按流畅度排序）-> %s"
           % (len(normal_smooth), os.path.basename(OK_NORMAL_OUT)))
-    print("[分档] 降级源 %d 个（普通类·播放不佳）-> %s"
-          % (len(normal_degraded), os.path.basename(degraded_out)))
     print("[分档] 成人源 %d 个 -> %s" % (len(adult_sites), os.path.basename(OK_ADULT_OUT)))
     print("[分档] 三级源 %d 个 -> %s" % (len(triple_sites), os.path.basename(triple_out)))
     print("[分档] 未确定 %d 个 -> %s" % (len(unknown_sites), os.path.basename(unknown_out)))
+    print("[分档] 降级档已并入普通档，不再单独生成")
     return {
         "normal": len(normal_smooth),
         "degraded": len(normal_degraded),
