@@ -1004,6 +1004,14 @@ def _resolve_ip(host, timeout=3.0):
 
 def probe_all(sites):
     """同域名（以及同 IP）串行、其余并行；返回值与 sites 顺序一一对应。"""
+    # 2026-12-03 核验修复：空列表早退。
+    # 增量模式下「没有新源」时 targets=[]，若直接往下走，
+    # workers = max(1, min(HOST_CONCURRENCY, len(hosts)//3)) 里
+    # len(hosts)//3 = 0 → min(8,0)=0 → max(1,0)=1，虽然不至于崩，
+    # 但 ThreadPoolExecutor 空跑 + 无意义日志很误导。直接返回空。
+    if not sites:
+        print("[并发] 无待验活源，跳过", flush=True)
+        return []
     if IP_DEDUP:
         # IP 级去重：把「不同域名但同一 IP」归到同一组串行处理。
         # 否则 api-a.com 与 api-b.com 指向同一台机器时会被并发打到。
@@ -1079,6 +1087,148 @@ def load_previous_status():
         if key:
             previous[key] = item
     return previous
+
+
+def dedupe_by_library(sites):
+    """按「同一片库」去重（2026-12-03，依据全量实测真值）。
+
+    ## 为什么需要
+
+    实测 68 个播放池源只有 **32 个独立片库**。同一库被多个前端收录时，
+    配置里会出现「同一部片在 4 个源里重复刷屏」，而 TVBox 不做自动 failover，
+    用户看到的就是一堆内容一样的站。
+
+    实测库分组（config/library-truth.json，由 verify_duplicates.py 产出）：
+      · 闪电/最大/丫丫/牛牛/鸭鸭  11 个前端 = 1 库
+      · 金鹰/豪华/虎牙/光速/极速   9 个前端 = 1 库
+      · 天涯系 5 个、非凡系 4 个 …
+
+    ## 为什么不用内容指纹现算
+
+    片名指纹会假分裂（同库不同排序判成两个，金鹰点播前 20 条只重合 2 条），
+    分类名指纹会假合并（所有苹果 CMS 站模板雷同）。
+    唯一可靠的判据是总量差<1% + 分类名一致 + **同一分类内**抽样交集≥80%，
+    这正是 verify_duplicates.py 做的事，结果存进 library-truth.json。
+
+    本函数只消费那份真值，不重复联网判定。
+
+    返回 (去重后列表, 被合并数)
+    """
+    path = os.path.join(OUT_DIR, "library-truth.json")
+    if not os.path.exists(path):
+        return sites, 0
+    try:
+        with open(path, encoding="utf-8-sig") as f:
+            truth = json.load(f)
+    except (OSError, ValueError):
+        return sites, 0
+
+    # 2026-12-03 核验修复（问题 12）：真值过期检查。
+    # library-truth.json 只在 verify_duplicates.py 跑过之后才更新。
+    # 如果段一某次因时间不足跳过了同库校验，真值就是旧的 ——
+    # 新源无法与旧库归并，配置里会重新出现重复。
+    # 这里超过 TRUTH_MAX_DAYS 天就告警（由段一决定是否强制重跑）。
+    try:
+        at_txt = str(truth.get("at") or "")
+        if at_txt:
+            from datetime import datetime as _dt
+            age_days = (_dt.now() - _dt.fromisoformat(at_txt)).days
+            truth_max_days = int(os.environ.get("PROBE_TRUTH_MAX_DAYS", "7"))
+            if age_days > truth_max_days:
+                print("[库去重] ⚠ library-truth 已 %d 天未更新（阈值 %d 天），"
+                      "建议重跑 verify_duplicates.py"
+                      % (age_days, truth_max_days))
+    except (ValueError, TypeError):
+        pass
+
+    # 建 api → 组代表 的映射（组内选第一个成员为代表）
+    # 2026-12-03 修复：库分组里只有 name，但同一源的名称在 status 与
+    # verify 结果里可能不一致（一个叫「艾旦」一个叫「艾旦 | 采集」），
+    # 用名称匹配会漏掉大半。改为「组内所有成员的 name → 该组」，
+    # 再按名称回查 API，两边都不匹配时才放弃。
+    # 2026-12-03 核验修复：代表源不能按「名字最短」选。
+    # 初版 `sorted(members, key=len)[0]` 只按名称长度挑代表，完全不看质量 ——
+    # 组内「金鹰」(2 字) 会压过「金鹰资源┃采集」(7 字)，
+    # 哪怕后者是流畅、前者是卡顿。
+    # 现在：先建 name → group 索引，再按**实测播放质量**在组内选代表。
+    name_to_group = {}
+    for g in truth.get("groups") or []:
+        members = [str(m) for m in (g.get("members") or [])]
+        if len(members) < 2:
+            continue
+        gid = "|".join(sorted(members))
+        for m in members:
+            name_to_group[m] = gid
+
+    if not name_to_group:
+        return sites, 0
+
+    # 读播放排名（决定组内代表的质量优先级）
+    # 2026-12-03 核验（问题 15）：这是隐式依赖 —— 若 probe_sources.py 先于
+    # build_play_rank.py 运行，存量 play-rank.json 是旧的，代表选择会基于过期数据。
+    # 这里检测文件年龄，超过 2 天就告警（段一正常顺序是先 build 再 probe）。
+    play_rank = {}
+    try:
+        pr_path = os.path.join(OUT_DIR, "play-rank.json")
+        with open(pr_path, encoding="utf-8-sig") as f:
+            for e in (json.load(f).get("sites") or []):
+                play_rank[normalize_api(e.get("api", ""))] = e
+        import os.path as _osp
+        import time as _t
+        age_h = (_t.time() - _osp.getmtime(pr_path)) / 3600.0
+        if age_h > 48:
+            print("[库去重] ⚠ play-rank.json 已 %.0f 小时未更新，"
+                  "代表源选择可能基于过期数据" % age_h)
+    except (OSError, ValueError):
+        play_rank = {}
+    PLAY_BETTER = {"流畅": 0, "偶卡": 1, "卡顿": 2, "卡": 3, "不能播": 4}
+    STAB_BETTER = {"steady": 0, "jittery": 1, "volatile": 2}
+
+    def quality(s):
+        """组内选代表的质量键：越小越好。
+
+        顺序：流畅度 > 稳定性 > 本轮可用 > 条目多 > 名字短
+        """
+        k = normalize_api(s.get("api", ""))
+        pe = play_rank.get(k) or {}
+        return (
+            PLAY_BETTER.get(pe.get("verdict"), 9),      # 播放判定
+            STAB_BETTER.get(pe.get("stability"), 3),    # 稳定性
+            0 if s.get("ok") else 1,                    # 本轮可用
+            -(s.get("items") or 0),                     # 条目多
+            len(str(s.get("name") or "")),              # 名字短
+        )
+
+    # 先分组，每组按质量排序，第一个就是代表
+    by_group = defaultdict(list)
+    for s in sites:
+        gid = name_to_group.get(str(s.get("name") or ""))
+        if gid:
+            by_group[gid].append(s)
+
+    rep_name_of = {}
+    for gid, members in by_group.items():
+        best = sorted(members, key=quality)[0]
+        rep_name_of[gid] = best.get("api")
+
+    kept, seen_rep, merged = [], set(), 0
+    for s in sites:
+        gid = name_to_group.get(str(s.get("name") or ""))
+        if not gid:
+            kept.append(s)          # 不在任何库组里 → 保留
+            continue
+        best_api = rep_name_of.get(gid)
+        key = normalize_api(s.get("api", ""))
+        if best_api and key != normalize_api(best_api):
+            # 不是代表 → 合并掉（同一库只留质量最好的那条）
+            merged += 1
+            continue
+        if gid in seen_rep:
+            merged += 1
+            continue
+        seen_rep.add(gid)
+        kept.append(s)
+    return kept, merged
 
 
 def dedupe_same_endpoint(sites):
@@ -1257,6 +1407,10 @@ ADULT_RATIO = float(os.environ.get("PROBE_ADULT_RATIO", "0.20"))
 # 「伦理片」内容检查的触发阈值：成人分类占比低于此值的综合站不触发
 # （实测艾旦 32 主流 / 9 成人 = 14%，若一刀切会误伤害 69 个综合站）
 ETHNIC_MIN_RATIO = float(os.environ.get("PROBE_ETHNIC_RATIO", "0.10"))
+# 成人分类内容命中率阈值（2026-12-03，依据豆包实测）：
+# 定向抽成人分类的内容，片名命中成人词的比例达到此值即判成人。
+# 分档参考豆包 09 文档 1.4：≥50% 硬核成人、25-50% 灰区保守归档。
+ADULT_HIT_RATE = float(os.environ.get("PROBE_ADULT_HIT", "0.50"))
 
 CAT_MAINSTREAM = (
     "电影", "电视剧", "连续剧", "综艺", "动漫", "动作片", "喜剧片", "爱情片",
@@ -1352,6 +1506,12 @@ CONTENT_ADULT = (
     "自慰", "SM", "调教", "强奸", "轮奸", "乱伦", "母", "表姐", "熟女", "少妇",
     "嫩模", "无码", "有码", "AV", "痴女", "欲", "淫荡", "发情", "射精", "内射",
     "小姨子", "姐夫",
+    # 2026-12-03 补充（豆包「巨量」实测）：日系写真/事务所作片。
+    # 实测「写真热舞」分类下全是这类：《Yuna4 锁着的房间里的叹息–椎名由奈》
+    # 《REBDB-262 赤城碧》《Kikka：粉红序幕 桃崎绮花》——中文成人词一个都不命中，
+    # 但内容确属成人。日系片名特征：番号前缀 + 女优名 + 「～…～」抒情标题。
+    "椎名", "赤木", "桃崎", "由奈", "绫月", "东条", "天川",
+    "REBDB", "Sora2", "Yuna", "Kikka",
 )
 
 
@@ -1471,6 +1631,84 @@ def check_ethnic_category(api, timeout=None):
     return None
 
 
+def check_adult_cats_content(api, timeout=None, sample_n=None, max_cats=None):
+    """遍历源里**所有成人分类**做定向抽样，返回最高命中率（2026-12-03 新增）。
+
+    为什么需要（豆包实测反证）：
+      只看「成人分类占比」会漏判。实测「巨量」72 个分类里只有 4 个成人分类
+      （占比 5.6%，低于 10% 阈值 → 判 normal），但定向抽那 4 个分类，
+      内容命中率高达 65%（性爱娃娃/花与蛇/情陷夜巴黎）。
+      「分类少 ≠ 内容干净」——必须实测内容。
+
+    做法（照豆包 09 文档 1.3）：
+      1. 对每个命中成人词表的分类，取其前 N 条片名
+      2. rate = 命中成人词的条数 / 抽样条数
+      3. 取所有成人分类里的 max_rate
+
+    注意：分类必须按**名称**识别，不能用 type_id ——
+    实测同一个「伦理片」，金鹰是 47、红牛是 21+50、光速是 51、虎牙是 49，
+    type_id 在镜像间会漂移。
+
+    返回 (max_rate, detail) ；取不到返回 (None, "")。
+    """
+    try:
+        url = make_probe_url(api, ac="list")
+        req = urllib.request.Request(url, headers=UA, method="GET")
+        with urllib.request.urlopen(req, timeout=timeout or TIMEOUT) as r:
+            data = json.loads(r.read(3 * 1024 * 1024).decode("utf-8", "replace"))
+    except Exception:  # noqa: BLE001
+        return None, ""
+    if not isinstance(data, dict):
+        return None, ""
+
+    all_cats = [c for c in (data.get("class") or []) if isinstance(c, dict)]
+    # 按名称识别成人分类（含三级词表，因为三级片也属成人内容）
+    adult_cats = []
+    for cl in all_cats:
+        nm = str(cl.get("type_name") or "")
+        if not nm:
+            continue
+        if any(k in nm for k in CAT_ADULT) or any(k in nm for k in TRIPLE_CATS):
+            adult_cats.append(cl)
+    if not adult_cats:
+        return 0.0, "无成人分类"
+
+    n = sample_n if sample_n is not None else int(
+        os.environ.get("PROBE_ADULT_SAMPLE", "20"))
+    # 2026-12-03 核验：默认从 3 提到 5。
+    # 源可能有 10+ 个成人分类，最脏的常在后几个（如「写真热舞」排在「伦理片」后面），
+    # 只查前 3 个会漏检。每源多 2 次请求，代价可接受。
+    limit = max_cats if max_cats is not None else int(
+        os.environ.get("PROBE_ADULT_MAXCATS", "5"))
+    p = urllib.parse.urlsplit(api)
+    base_q = [(k, v) for k, v in urllib.parse.parse_qsl(p.query)
+              if k.lower() not in ("ac", "t", "pg")]
+
+    best_rate, best_detail = 0.0, ""
+    for cl in adult_cats[:limit]:
+        nm = str(cl.get("type_name") or "")
+        q = base_q + [("ac", "videolist"), ("t", str(cl.get("type_id"))),
+                      ("pg", "1")]
+        u = urllib.parse.urlunsplit((p.scheme, p.netloc, p.path,
+                                     urllib.parse.urlencode(q), ""))
+        try:
+            req2 = urllib.request.Request(u, headers=UA, method="GET")
+            with urllib.request.urlopen(req2, timeout=timeout or TIMEOUT) as r2:
+                d2 = json.loads(r2.read(3 * 1024 * 1024).decode("utf-8", "replace"))
+            entries = (d2.get("list") or [])[:n]
+        except Exception:  # noqa: BLE001
+            continue
+        if not entries:
+            continue
+        names = [str(x.get("vod_name") or "") for x in entries]
+        hits = sum(1 for x in names if any(k in x for k in CONTENT_ADULT))
+        rate = hits / len(entries)
+        if rate > best_rate:
+            best_rate = rate
+            best_detail = "%s 命中 %d/%d" % (nm, hits, len(entries))
+    return best_rate, best_detail
+
+
 def _parse_class_list(data):
     """从接口返回里抽取分类名列表。"""
     if not isinstance(data, dict):
@@ -1572,6 +1810,14 @@ def refine_adult_by_category(status):
             eth = check_ethnic_category(api)
             if eth == "adult":
                 verdict, how = "adult", "伦理内容"
+        # 2026-12-03 新增（豆包实测反证）：「分类少 ≠ 内容干净」。
+        # 巨量 72 个分类里仅 4 个成人分类（5.6%，低于阈值 → 判 normal），
+        # 但定向抽那 4 个分类，命中率高达 65%。
+        # 所以只要存在成人分类，就抽样实测内容；命中率 ≥50% 判成人。
+        if verdict == "normal" and cats and a > 0 and a < 3:
+            rate, detail = check_adult_cats_content(api)
+            if rate is not None and rate >= ADULT_HIT_RATE:
+                verdict, how = "adult", "内容命中%.0f%%（%s）" % (rate * 100, detail)
         # 分类判不了（或干脆取不到分类）：退回按片名抽样判定
         # 2026-12-03 严格口径：内容抽样「命中成人」是明确证据，可以判成人；
         # 但「没命中」不等于确认干净（只抽 10 条，可能恰好都是普通片），
@@ -1763,6 +2009,28 @@ def build_status(updated, results, previous, grace_keys=None):
     for e in entries:
         if not e["ok"]:
             layers[e["layer"] or "UNKNOWN"] += 1
+    # 2026-12-03 三分记账（依据豆包 09 文档 2.4）：
+    # 失败分三类，处置完全不同 ——
+    #   net_blocked  网络层失败（DNS/连接/超时）：**不判死**，换网络大概率复活
+    #   api_incompat 接口能连但结构不认（HTML/无 list/json.php 型）：修解析，不是源的错
+    #   stream_fail  接口正常但取流失败（m3u8/分片拉不下）：重试，多为抖动
+    NET_LAYERS = {"DNS", "CONN_REFUSED", "CONN_RESET", "TIMEOUT", "TLS",
+                  "NET", "NETWORK", "SSL"}
+    API_LAYERS = {"HTML", "INVALID_JSON", "EMPTY", "NO_PLAYABLE", "NOT_CMS",
+                  "SCHEMA"}
+    tri = defaultdict(int)
+    for e in entries:
+        if e["ok"]:
+            continue
+        lay = str(e["layer"] or "UNKNOWN").upper()
+        if lay in NET_LAYERS:
+            tri["net_blocked"] += 1
+        elif lay in API_LAYERS or lay == "LIST":
+            tri["api_incompat"] += 1
+        elif lay in ("DETAIL", "M3U8", "SEGMENT", "STREAM"):
+            tri["stream_fail"] += 1
+        else:
+            tri["other"] += 1
     return {
         "generated_at": now.isoformat(),
         "generated_at_text": now.strftime("%Y-%m-%d %H:%M:%S"),
@@ -1777,6 +2045,9 @@ def build_status(updated, results, previous, grace_keys=None):
         # 验活版实际可用源 = 实测通过 + 兜底保留
         "effective": ok_count + grace_count,
         "failure_layers": dict(sorted(layers.items(), key=lambda kv: -kv[1])),
+        # 三分记账（2026-12-03）：net_blocked 不判死 / api_incompat 修解析 /
+        # stream_fail 重试。只有 api_incompat 与源质量有关，其余多是环境问题。
+        "failure_triage": dict(tri),
         "quality": {
             "latency": dict(tiers),          # fast / normal / slow
             "stability": dict(stability),     # steady / flaky / poor
@@ -1873,6 +2144,15 @@ def rank_sites(sites, activity=None):
     PLAY_RANK = {"流畅": 0, "偶卡": 1, "卡顿": 2, "卡": 3, "不能播": 3,
                  "可播": 3, "境外通": 3}
 
+    # 稳定性排序（2026-12-03 P1）：同一判定档内，稳定的源排前面。
+    # 依据 playback_probe 的 stability 字段（跨 3 部不同剧的码率波动）：
+    #   steady   < 2 倍   → 0
+    #   jittery  2-5 倍   → 1
+    #   volatile ≥ 5 倍   → 2
+    # 理由：实测「★电影天堂」三部剧码率差 7.2 倍，给它「卡顿」标签没错，
+    # 但用户点这部剧流畅、点那部掉速 —— 这种源该排在同档稳定源之后。
+    STAB_RANK = {"steady": 0, "jittery": 1, "volatile": 2}
+
     # 四档顺序（2026-12-03 用户指定）：普通 → 未确定 → 三级 → 成人
     # 成人内容始终排在普通之后；三级排在成人之前。
     KIND_ORDER = {"normal": 0, "unknown": 1, "triple": 2, "adult": 3}
@@ -1894,6 +2174,8 @@ def rank_sites(sites, activity=None):
         # 播放判定优先级：已验证能播的排最前，未知排最后
         pe = play_map.get(api)
         play_rank = PLAY_RANK.get(pe.get("verdict"), 4) if pe else 4
+        # 稳定性：同判定档内，steady 排在 volatile 之前（P1，2026-12-03）
+        stab_rank = STAB_RANK.get(pe.get("stability"), 0) if pe else 0
         # 本轮实测状态（2026-12-03 用户要求「本轮探测失败降权，紧随本轮流畅之后」）：
         #   0 = 本轮实测通过（有 verdict）
         #   1 = 本轮探测失败（有记录但无 verdict）—— 排在本轮通过的源之后
@@ -1905,7 +2187,8 @@ def rank_sites(sites, activity=None):
         return (
             kind_rank,                                    # ★ 普通(0) → 未确定(1) → 三级(2) → 成人(3)
             fresh_rank,                                   # ★ 本轮通过 → 本轮失败 → 本轮未测
-            play_rank,                                    # 流畅 > 偶卡 > 未知
+            play_rank,                                    # 流畅 > 偶卡 > 卡顿 > 卡
+            stab_rank,                                    # ★ 稳定 > 抖动 > 剧烈波动（同档内）
             ok_rank,                                      # 本轮可用优先
             -(e.get("ok_rate") or 0),                     # 历史可用率高优先
             int(e.get("fail_streak") or 0),               # 连续失败少优先
@@ -2005,6 +2288,16 @@ def save_links(status, results, previously_ok):
     if status["failure_layers"]:
         lines.append("失败分层：" + "　".join(
             "`%s` %d" % kv for kv in status["failure_layers"].items()))
+        lines.append("")
+    tri = status.get("failure_triage") or {}
+    if tri:
+        # 三分记账：net_blocked 换网络可复活，不算源死；api_incompat 需修解析
+        lines.append("失败归类：" + "　".join(
+            "%s %d" % kv for kv in sorted(tri.items(), key=lambda kv: -kv[1])))
+        lines.append("")
+        lines.append("> `net_blocked` 是网络层失败（DNS/连接/超时），换网络大概率复活，"
+                     "不计入源质量；`api_incompat` 是接口结构不兼容，需修解析；"
+                     "`stream_fail` 多为抖动，重试可恢复。")
         lines.append("")
 
     lines.extend([
@@ -2259,7 +2552,107 @@ def main():
     # ---- 轮换验活：每轮只测一半，未测的一半沿用上一轮结论 ----
     # ROTATE_GROUP 为 A/B 时启用；为空或 all 时全量验活。
     rotate = (ROTATE_GROUP or "").upper()
-    if rotate in ("A", "B"):
+    # 2026-12-03 增量模式（用户要求）：只验活「新源」，已验活过的直接沿用结论。
+    #
+    # 什么算「已验活」（2026-12-03 核验后修正）：
+    #   初版只判断 `old.get("status")` 是否存在 —— 这会把**上轮失败的源**
+    #   也当成「已验活」，于是网络抖动导致的失败源永远不会被重试，
+    #   与「网络失败不等于源死亡」的原则直接冲突。
+    #   现在只认成功态；失败态重新进 fresh 队列。
+    #
+    # 但失败源每天重测会让请求量回升，所以再加 fail_streak 上限：
+    #   连续失败 ≥PROBE_INCR_MAX_FAIL 轮的源不再重测（等每周全量兜底）。
+    SUCCESS_STATUS = {"OK", "JSON", "XML", "RSS", "TXT"}
+    incr_max_fail = int(os.environ.get("PROBE_INCR_MAX_FAIL", "3"))
+    incremental = os.environ.get("PROBE_INCREMENTAL", "0") in ("1", "true", "True")
+    if incremental and rotate not in ("A", "B"):
+        fresh, known, given_up = [], [], []
+        for s in sites:
+            key = normalize_api(s["api"])
+            old = previous.get(key)
+            st_old = str((old or {}).get("status") or "").upper()
+            if old and st_old in SUCCESS_STATUS:
+                # 上轮成功 → 沿用结论（等下面轮换抽样可能挑中它）
+                known.append(s)
+            elif old and int(old.get("fail_streak") or 0) >= incr_max_fail:
+                # 连续失败太多次 → 本轮跳过（每周全量会重测兜底）
+                given_up.append(s)
+            else:
+                # 新源，或上轮失败但还没到放弃阈值 → 重测
+                fresh.append(s)
+
+        # ---- 每日轮换抽样（2026-12-03 用户要求）----
+        # 为什么要这个：增量模式只测新源，老源只要上轮成功就永远不重测 ——
+        # 源会「渐渐死去」（域名没变、接口还在，但内容/线路慢慢失效），
+        # 只靠每周全量兜底会让死源在配置里挂一整周。
+        # 现在每天额外抽 N 个老源复检，让「慢死」在一周内被发现。
+        #
+        # 数量：PROBE_ROTATE_N 默认 20。
+        #   133 个 ok 源 ÷ 20 ≈ 7 天轮完一遍，与「每周全量」节奏对齐；
+        #   每天额外开销 20 × 约 0.5s ≈ 10 秒，可以忽略。
+        #
+        # 挑选优先级（最需要复查的排前面）：
+        #   1. 上次检查时间最早的（last_checked 升序）—— 最久没看过的先看
+        #   2. fail_streak > 0 的 —— 曾经失败过的优先
+        #   3. 历史 ok_rate 低的 —— 本来就摇摇欲坠的
+        # 轮换选中的源从 known 移到 targets，本轮会真的发请求。
+        rotate_n = int(os.environ.get("PROBE_ROTATE_N", "20"))
+        rotate_picked = []
+        if rotate_n > 0 and known:
+            def recheck_rank(s):
+                old = previous.get(normalize_api(s["api"])) or {}
+                # status 里的字段名是 last_checked（不是 checked_at）
+                # 2026-12-03 核验（问题 14）：用 datetime 解析而非字符串比较，
+                # 避免「带/不带时区偏移」等格式差异导致排序错乱。
+                last_txt = str(old.get("last_checked") or "")
+                try:
+                    from datetime import datetime as _dt
+                    last = _dt.fromisoformat(last_txt) if last_txt else _dt.min.replace(tzinfo=None)
+                    if last.tzinfo is not None:
+                        last = last.replace(tzinfo=None)
+                except (ValueError, TypeError):
+                    last = _dt.min.replace(tzinfo=None)
+                fs = int(old.get("fail_streak") or 0)
+                rate = float(old.get("ok_rate") or 0)
+                return (last, -fs, rate)
+
+            candidates = sorted(known, key=recheck_rank)
+            rotate_picked = candidates[:rotate_n]
+            picked_keys = {normalize_api(s["api"]) for s in rotate_picked}
+            known = [s for s in known
+                     if normalize_api(s["api"]) not in picked_keys]
+            fresh.extend(rotate_picked)
+            print("[轮换] 每日复检抽取 %d 个老源（最久未检查优先，"
+                  "%.0f 天可轮完全部）"
+                  % (len(rotate_picked),
+                     (len(rotate_picked) and len(sites) / rotate_n) or 0))
+
+        # 落盘轮换名单，供段一判断「这些源本轮也要重测播放」
+        # 2026-12-03 核验（问题 13）：**每次运行都重写**，即使名单为空。
+        # 否则今天的名单会残留到明天，段一会把昨天的源再测一遍。
+        # 放在 if 外面，保证「今天没轮换」时也会把旧名单清空。
+        try:
+            rot_path = os.path.join(OUT_DIR, "rotate-picked.json")
+            with open(rot_path, "w", encoding="utf-8", newline="\n") as f:
+                json.dump({"at": time.strftime("%Y-%m-%d %H:%M:%S"),
+                           "apis": [s["api"] for s in rotate_picked]},
+                          f, ensure_ascii=False, indent=1)
+        except OSError:
+            pass
+
+        if fresh:
+            targets = fresh
+            skipped_group = known + given_up
+            print("[增量] 待验活 %d 个（新源/上轮失败/轮换复检）、"
+                  "沿用旧结论 %d 个、连续失败跳过 %d 个"
+                  % (len(fresh), len(known), len(given_up)))
+        else:
+            # 没有待验活源：不发任何验活请求
+            targets = []
+            skipped_group = known + given_up
+            print("[增量] 无新源且轮换为空，跳过验活（沿用全部 %d 个旧结论）"
+                  % len(known))
+    elif rotate in ("A", "B"):
         group_a, group_b, load = balanced_groups(sites, previous)
         targets = group_a if rotate == "A" else group_b
         skipped_group = group_b if rotate == "A" else group_a
@@ -2274,7 +2667,7 @@ def main():
         skipped_group = []
         print("[全量] 本轮测全部 %d 个源" % len(sites))
 
-    results = probe_all(targets)
+    results = probe_all(targets) if targets else []
     print("[验证] 本组完成，用时 %.1fs" % (time.monotonic() - started))
 
     # 未测组：构造「沿用上一轮」的结果，参与后续统一处理。
@@ -2388,6 +2781,9 @@ def main():
                       if e.get("adult")}
 
     # 普通源 / 成人源分开出档（含播放判定分档，见 write_tiers）
+    # 增量模式下，去重只需「新源 vs 旧库」：
+    #   library-truth.json 已含历史同库分组，dedupe_by_library 会按名称命中组，
+    #   新源若落在某个旧组里就会被合并掉；不在任何组里的视为新库，保留。
     write_tiers(ok_deduped, adult_keys, items_by_api, all_sites=sites)
 
     save_json(STATUS_OUT, status)
@@ -2502,6 +2898,22 @@ def write_tiers(ok_deduped, adult_keys, items_by_api, all_sites=None):
                   if all_kinds[normalize_api(s.get("api", ""))] == "normal"]
     unknown_sites = [s for s in ok_deduped
                      if all_kinds[normalize_api(s.get("api", ""))] == "unknown"]
+
+    # 2026-12-03 P0：按「同一片库」去重（依据 config/library-truth.json 实测真值）。
+    # 实测 68 个播放池源只有 32 个独立片库，同一库多前端会让配置里
+    # 同一部片重复刷屏（普通档前 12 条里金鹰系占 4 条）。
+    # TVBox 不做自动 failover，同库只保留一条最优的。
+    lib_dropped = 0
+    if os.environ.get("PROBE_LIB_DEDUPE", "1") not in ("0", "false", "False"):
+        before_lib = len(normal_all) + len(adult_sites) + len(triple_sites) + len(unknown_sites)
+        normal_all, d1 = dedupe_by_library(normal_all)
+        adult_sites, d2 = dedupe_by_library(adult_sites)
+        triple_sites, d3 = dedupe_by_library(triple_sites)
+        unknown_sites, d4 = dedupe_by_library(unknown_sites)
+        lib_dropped = d1 + d2 + d3 + d4
+        if lib_dropped:
+            print("[库去重] 同一片库的多前端合并 %d 条：%d → %d"
+                  % (lib_dropped, before_lib, before_lib - lib_dropped))
 
     # 在配置里给卡顿源打标记（另类源不做过滤，但也标出来）。
     # 注意：不能加自定义字段（如 degraded），部分壳对未知字段做严格校验
