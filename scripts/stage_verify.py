@@ -155,13 +155,25 @@ def main():
     sync = "--no-sync" not in sys.argv
     do_play = "--play-none" not in sys.argv
 
+    # 2026-12-03 模式判定提前（预算依赖它）。
+    #   日常（默认）  → 增量：只验活新源 + 每日轮换 20 个老源
+    #   每周全量      → STAGE_MODE=full 或 STAGE_FULL=1（周日定时任务用）
+    mode = os.environ.get("STAGE_MODE", "incremental").lower()
+    full_mode = mode == "full" or os.environ.get("STAGE_FULL", "0") in ("1", "true", "True")
+
     # 2026-12-03 总时限护栏：段一实测可能跑到 70-80 分钟（慢源主导），
     # 而凌晨还有段二定时任务，撞车会让两次运行同时读写 config/。
     # 这里给整段一个总预算，超时就跳过剩余可选项、照常出快照。
     #
-    # 取值依据：00:00 启动 + 100 分钟 = 01:40 结束，早于段二的 02:00。
+    # 取值依据（2026-12-03 核验修正）：
+    #   增量模式 100 分钟：00:00 启动 → 01:40 结束，早于段二 02:00
+    #   全量模式 150 分钟：验活 10 + 同库校验 32 + 播放测速 71 ≈ 113 分钟，
+    #                       原 100 分钟护栏会把播放测速截断（实测会超时）。
+    #                       周日 00:00 启动 → 02:30 结束，会与段二撞车，
+    #                       因此全量模式下段二需自行容错（段二零网络、可重入）。
     # 可用 STAGE_BUDGET_MIN 覆盖。
-    budget_min = float(os.environ.get("STAGE_BUDGET_MIN", "100"))
+    default_budget = "150" if full_mode else "100"
+    budget_min = float(os.environ.get("STAGE_BUDGET_MIN", default_budget))
     deadline = started + budget_min * 60
 
     def left_min():
@@ -183,16 +195,21 @@ def main():
     # 先有一份排名（供验活排序），段二会用本轮播放结果重建
     run("build_play_rank.py", limit=120)
 
-    # 验活：全量。ROTATE=0 关闭 A/B 轮换
-    # 预算按剩余时间给，但至少留 10 分钟给后续环节。
-    # 下限 20 分钟：验活是段一的核心，被强制中断会让整段作废，
-    # 宁可超出总时限也要让它跑完（后续播放探测会自动跳过）。
+    # 验活模式（2026-12-03 用户要求）：
+    #   日常（默认）  → 增量：只验活新源，已验活过的沿用旧结论；
+    #                    没有新源就不发请求，几分钟跑完。
+    #   每周全量      → STAGE_FULL=1 或环境变量 STAGE_MODE=full（周日的定时任务用）
+    # 验证频率与测速频率都按这个开关走：全量模式才做全量播放测速。
+    # （mode / full_mode 已在上方预算计算前判定）
+    probe_env = {"ROTATE": "0", "ROTATE_GROUP": ""}
+    if not full_mode:
+        probe_env["PROBE_INCREMENTAL"] = "1"
+
     probe_limit = int(os.environ.get("STAGE_PROBE_LIMIT", "3000"))
     probe_limit = max(1200, min(probe_limit, int((left_min() - 15) * 60)))
-    print("[段一] 验活时限 %d 分钟（剩余总预算 %.0f 分钟）"
-          % (probe_limit // 60, left_min()), flush=True)
-    rc = run("probe_sources.py", extra_env={"ROTATE": "0", "ROTATE_GROUP": ""},
-             limit=probe_limit)
+    print("[段一] 模式=%s，验活时限 %d 分钟（剩余总预算 %.0f 分钟）"
+          % ("全量" if full_mode else "增量", probe_limit // 60, left_min()), flush=True)
+    rc = run("probe_sources.py", extra_env=probe_env, limit=probe_limit)
     if rc != 0:
         print("[失败] 验活未完成，段一作废", file=sys.stderr)
         return 1
@@ -213,10 +230,25 @@ def main():
             skipped.append("播放探测（剩余 %.0f 分钟不足）" % (remain_s / 60))
             print("[段一] 跳过播放探测：剩余时间不足 3 分钟", flush=True)
         else:
-            # 2026-12-03：播放测速只做普通源（成人/三级不测），
-            # 池子计数也要同步排除，否则 PB_SAMPLE_N 会虚高。
+            # 2026-12-03：播放测速范围按模式走 ——
+            #   全量模式：测全部普通源（每周一次，SAMPLE_N=池子上限）
+            #   增量模式：只测「本轮新验活/从未测过」的源，没有就不测
+            # 池子计数要排除成人/三级，否则 PB_SAMPLE_N 会虚高。
             pool_n = 0
+            new_n = 0
             st = load(STATUS, {}) or {}
+            pb_prev = load(PLAYBACK, {}) or {}
+            measured = {r.get("api") for r in (pb_prev.get("results") or [])}
+            # 2026-12-03：每日轮换复检的源也要重测播放 ——
+            # 它们虽然"测过"，但复检的目的是发现"渐渐死去"，
+            # 只看接口活着不够，还要看内容还能不能流畅播。
+            rotate_apis = set()
+            try:
+                with open(os.path.join(CONFIG, "rotate-picked.json"),
+                          encoding="utf-8-sig") as f:
+                    rotate_apis = set(json.load(f).get("apis") or [])
+            except (OSError, ValueError):
+                pass
             for e in st.get("sites") or []:
                 if not (e.get("ok") and e.get("items")):
                     continue
@@ -226,17 +258,49 @@ def main():
                 if kind is None and e.get("adult"):
                     continue
                 pool_n += 1
-            # 留一点余量，脚本内部会按池子实际大小截断
-            sample_n = int(os.environ.get("STAGE_PLAY_N") or max(pool_n, 1))
-            print("[段一] 播放探测：普通源 %d 个，本轮全量（PB_SAMPLE_N=%d）"
-                  % (pool_n, sample_n), flush=True)
-            rc = run("playback_probe.py", limit=max(120, int(remain_s)),
-                     extra_env={"PB_SAMPLE_N": str(sample_n)})
-            if rc != 0:
-                skipped.append("播放探测（未跑完 rc=%d）" % rc)
+                if e.get("api") not in measured or e.get("api") in rotate_apis:
+                    new_n += 1
+            if full_mode:
+                sample_n = int(os.environ.get("STAGE_PLAY_N") or max(pool_n, 1))
+                print("[段一] 播放探测：全量模式，普通源 %d 个全测（PB_SAMPLE_N=%d）"
+                      % (pool_n, sample_n), flush=True)
+            else:
+                if new_n == 0:
+                    skipped.append("播放探测（无新源可测）")
+                    print("[段一] 播放探测：增量模式，无新源，跳过", flush=True)
+                    sample_n = 0
+                else:
+                    sample_n = int(os.environ.get("STAGE_PLAY_N") or new_n)
+                    print("[段一] 播放探测：增量模式，新源 %d 个（普通池 %d）"
+                          % (new_n, pool_n), flush=True)
+            if sample_n:
+                rc = run("playback_probe.py", limit=max(120, int(remain_s)),
+                         extra_env={"PB_SAMPLE_N": str(sample_n)})
+                if rc != 0:
+                    skipped.append("播放探测（未跑完 rc=%d）" % rc)
 
     # 重建排名，让本轮播放结果立即生效
     run("build_play_rank.py", limit=120)
+
+    # 2026-12-03：同库校验（library-truth）。
+    #   全量模式：全部 ok 源两两比对（133 源约 32 分钟，只在周日跑）
+    #   增量模式：只比新源 vs 已有库代表（--only-new，几分钟）
+    # 没有这一步，配置里同一片库会被多个前端重复占位（实测 133 源仅 66 库）。
+    if os.environ.get("STAGE_LIB_VERIFY", "1") not in ("0", "false", "False"):
+        remain_s = deadline - time.monotonic()
+        need_s = 2000 if full_mode else 400
+        if remain_s >= need_s:
+            print("[段一] 同库校验（%s）…"
+                  % ("全量" if full_mode else "增量"), flush=True)
+            # 两种模式都覆盖全部 ok 源（含成人），增量模式再加 --only-new
+            args = ["--all"] + ([] if full_mode else ["--only-new"])
+            rc = run("verify_duplicates.py", *args, limit=max(300, int(remain_s)))
+            if rc != 0:
+                skipped.append("同库校验（rc=%d）" % rc)
+        else:
+            skipped.append("同库校验（剩余时间不足）")
+            print("[段一] 跳过同库校验：剩余 %.0f 分钟"
+                  % (remain_s / 60), flush=True)
 
     # 2026-12-03：掺假检测接入段一。
     # 检测「不同视频是否指向同一播放资源」，能发现分类名/片名都发现不了的
