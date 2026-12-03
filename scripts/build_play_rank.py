@@ -127,6 +127,9 @@ def main():
                 "kbps": int(r.get("avg_kbps") or 0),
                 "min_kbps": int(r.get("min_kbps") or 0),
                 "stalls": int(r.get("stalls") or 0),
+                # 2026-12-03 P1：把稳定性带进排名，供 probe_sources 排序用
+                "stability": r.get("stability") or "",
+                "stability_ratio": r.get("stability_ratio") or 0,
                 "rank": RANK.get(v, 3),
             }
             n += 1
