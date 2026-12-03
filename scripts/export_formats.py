@@ -85,8 +85,7 @@ def main():
     # 2026-12-03 用户要求：不再输出源列表（体积大、含敏感信息），
     # 只给出档位规模与质量分布，供看板/脚本判断整体健康度。
     tiers = [
-        ("normal", "tvbox-ok-normal.json", "普通（实测流畅）"),
-        ("degraded", "tvbox-ok-degraded.json", "降级（普通类·播放不佳）"),
+        ("normal", "tvbox-ok-normal.json", "普通（全集·按流畅度排序）"),
         ("adult", "tvbox-ok-adult.json", "成人"),
         ("triple", "tvbox-ok-triple.json", "三级"),
         ("uncertain", "tvbox-uncertain.json", "未确定"),
