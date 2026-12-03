@@ -51,6 +51,7 @@ FILES = [
     "config/play-rank.json",
     "config/hot-rank.json",            # 热播统计（片库规模/跨源热度/更新及时度）
     "config/library-truth.json",       # 同库真值（三层判据实测，配置去重依据）
+    "config/blacklist.json",           # 源黑名单（按组拉黑，同库成员一起进）
     "config/latest-summary.json",
     "LINKS.md",
     "cmstv.json",
@@ -73,6 +74,7 @@ FILES = [
     "scripts/detect_playurl_spoof.py",
     "scripts/build_hot_rank.py",
     "scripts/verify_duplicates.py",
+    "scripts/blacklist.py",
     # 2026-12-03 精简：不再推送一次性诊断脚本（本地保留，按需手动运行）
     #   check_playback / check_cms_playback / sample_playback / calibrate_playback
     #   test_playback_verify / diag_segment / check_quality / probe_cdn_concentration
