@@ -40,8 +40,7 @@ TOKEN_FILE = os.environ.get(
 # 合并完成前，Actions 仍可能覆盖它 —— 见 README 的「过渡期说明」。
 FILES = [
     # ---- 对外接口：五档配置 ----
-    "config/tvbox-ok-normal.json",     # 普通（实测流畅）
-    "config/tvbox-ok-degraded.json",   # 降级（普通类·播放不佳）
+    "config/tvbox-ok-normal.json",     # 普通（普通类全集，按流畅度排序）
     "config/tvbox-ok-adult.json",      # 成人
     "config/tvbox-ok-triple.json",     # 三级
     "config/tvbox-uncertain.json",     # 未确定
@@ -50,6 +49,7 @@ FILES = [
     # ---- 参考数据 ----
     "config/status.json",
     "config/play-rank.json",
+    "config/hot-rank.json",            # 热播统计（片库规模/跨源热度/更新及时度）
     "config/latest-summary.json",
     "LINKS.md",
     "cmstv.json",
@@ -70,6 +70,7 @@ FILES = [
     "scripts/stage_verify.py",
     "scripts/stage_publish.py",
     "scripts/detect_playurl_spoof.py",
+    "scripts/build_hot_rank.py",
     # 2026-12-03 精简：不再推送一次性诊断脚本（本地保留，按需手动运行）
     #   check_playback / check_cms_playback / sample_playback / calibrate_playback
     #   test_playback_verify / diag_segment / check_quality / probe_cdn_concentration
