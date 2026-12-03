@@ -56,7 +56,6 @@ CAP = 2 * 1024 * 1024
 
 TIER_FILES = {
     "normal": "tvbox-ok-normal.json",
-    "degraded": "tvbox-ok-degraded.json",
     "adult": "tvbox-ok-adult.json",
     "triple": "tvbox-ok-triple.json",
     "uncertain": "tvbox-uncertain.json",
