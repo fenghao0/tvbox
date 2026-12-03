@@ -122,14 +122,25 @@ def write_snapshot(extra=None):
         payload.update(extra)
     os.makedirs(SNAPSHOT_DIR, exist_ok=True)
     target = snapshot_path()
-    with open(target, "w", encoding="utf-8", newline="\n") as f:
-        json.dump(payload, f, ensure_ascii=False, indent=1)
-        f.write("\n")
+
+    # 2026-12-03 核验（问题 F）：快照必须原子写。
+    # 快照几十 MB，`json.dump` 直接写目标文件时，若段二（03:00 定时）恰好
+    # 并发读取，会读到半截 JSON → json.load 抛异常 → 段二本轮失败。
+    # 虽然正常时序不会撞（段一 02:00 前结束），但超时就会撞上。
+    # 做法：先写 .tmp，再 os.replace（POSIX/Windows 都是原子替换）。
+    def _atomic_write(path, data):
+        tmp = path + ".tmp"
+        with open(tmp, "w", encoding="utf-8", newline="\n") as f:
+            json.dump(data, f, ensure_ascii=False, indent=1)
+            f.write("\n")
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, path)
+
+    _atomic_write(target, payload)
     # 同时写一份 latest 指针，段二默认读它
     latest = os.path.join(SNAPSHOT_DIR, "verified-latest.json")
-    with open(latest, "w", encoding="utf-8", newline="\n") as f:
-        json.dump(payload, f, ensure_ascii=False, indent=1)
-        f.write("\n")
+    _atomic_write(latest, payload)
     return target
 
 
@@ -194,6 +205,27 @@ def main():
 
     # 先有一份排名（供验活排序），段二会用本轮播放结果重建
     run("build_play_rank.py", limit=120)
+
+    # 2026-12-03 核验（问题 42）：同库校验必须在 probe_sources **之前**。
+    # 原来放在验活之后（第 314 行），导致：
+    #   probe_sources 用**旧的** library-truth 分档 → 写出配置
+    #   verify_duplicates 才更新真值 → 新分组要等下一轮才生效
+    # 实测因此残留 9 条同库源（金鹰/虎牙/光速/极速系）没被合并。
+    # 现在提前：先算真值，probe_sources 分档时就能用上。
+    if os.environ.get("STAGE_LIB_VERIFY", "1") not in ("0", "false", "False"):
+        remain_s = deadline - time.monotonic()
+        need_s = 2000 if full_mode else 400
+        if remain_s >= need_s + 1200:
+            print("[段一] 同库校验（%s，验活前）…"
+                  % ("全量" if full_mode else "增量"), flush=True)
+            args = ["--all"] + ([] if full_mode else ["--only-new"])
+            rc = run("verify_duplicates.py", *args,
+                     limit=min(need_s, int(remain_s - 1200)))
+            if rc != 0:
+                print("[警告] 同库校验失败，沿用现有 library-truth")
+        else:
+            print("[段一] 跳过同库校验：剩余 %.0f 分钟不足"
+                  % (remain_s / 60), flush=True)
 
     # 验活模式（2026-12-03 用户要求）：
     #   日常（默认）  → 增量：只验活新源，已验活过的沿用旧结论；
@@ -274,33 +306,21 @@ def main():
                     print("[段一] 播放探测：增量模式，新源 %d 个（普通池 %d）"
                           % (new_n, pool_n), flush=True)
             if sample_n:
+                # 2026-12-03 核验：把测速模式传给 playback_probe。
+                # 全量模式 → full（做轮询/AES/解码全套，约 39 请求/源）
+                # 增量模式 → standard（新源 19 请求；轮换源由脚本内部降到 quick 8 请求）
+                # 不传的话一律用脚本默认 standard，全量模式就少了深度检测。
+                play_env = {"PB_SAMPLE_N": str(sample_n),
+                            "PB_MODE": "full" if full_mode else "standard"}
                 rc = run("playback_probe.py", limit=max(120, int(remain_s)),
-                         extra_env={"PB_SAMPLE_N": str(sample_n)})
+                         extra_env=play_env)
                 if rc != 0:
                     skipped.append("播放探测（未跑完 rc=%d）" % rc)
 
     # 重建排名，让本轮播放结果立即生效
     run("build_play_rank.py", limit=120)
 
-    # 2026-12-03：同库校验（library-truth）。
-    #   全量模式：全部 ok 源两两比对（133 源约 32 分钟，只在周日跑）
-    #   增量模式：只比新源 vs 已有库代表（--only-new，几分钟）
-    # 没有这一步，配置里同一片库会被多个前端重复占位（实测 133 源仅 66 库）。
-    if os.environ.get("STAGE_LIB_VERIFY", "1") not in ("0", "false", "False"):
-        remain_s = deadline - time.monotonic()
-        need_s = 2000 if full_mode else 400
-        if remain_s >= need_s:
-            print("[段一] 同库校验（%s）…"
-                  % ("全量" if full_mode else "增量"), flush=True)
-            # 两种模式都覆盖全部 ok 源（含成人），增量模式再加 --only-new
-            args = ["--all"] + ([] if full_mode else ["--only-new"])
-            rc = run("verify_duplicates.py", *args, limit=max(300, int(remain_s)))
-            if rc != 0:
-                skipped.append("同库校验（rc=%d）" % rc)
-        else:
-            skipped.append("同库校验（剩余时间不足）")
-            print("[段一] 跳过同库校验：剩余 %.0f 分钟"
-                  % (remain_s / 60), flush=True)
+    # 同库校验已提前到验活之前（见上方问题 42 的说明），此处不再重复执行。
 
     # 2026-12-03：掺假检测接入段一。
     # 检测「不同视频是否指向同一播放资源」，能发现分类名/片名都发现不了的
