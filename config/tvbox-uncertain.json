@@ -4,10 +4,21 @@
   "wallpaper": "",
   "sites": [
     {
+      "name": "★红牛m3u8",
+      "api": "https://www.hongniuzy2.com/api.php/provide/vod/ac/detail",
+      "group": "采集源",
+      "key": "c001",
+      "type": 1,
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "ext": ""
+    },
+    {
       "name": "★电影天堂",
       "api": "https://api.dyttcj.com/api.php/provide/vod/at/json/ac/detail",
       "group": "采集源",
-      "key": "c001",
+      "key": "c002",
       "type": 1,
       "searchable": 1,
       "quickSearch": 1,
@@ -17,19 +28,8 @@
       "resolution": "1920x1080"
     },
     {
-      "name": "★红牛m3u8",
-      "api": "https://www.hongniuzy2.com/api.php/provide/vod/ac/detail",
-      "group": "采集源",
-      "key": "c002",
-      "type": 1,
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "ext": ""
-    },
-    {
-      "name": "★360m3u8",
-      "api": "https://360zy.com/api.php/provide/vod/from/360zy/ac/detail",
+      "name": "★魔都m3u8",
+      "api": "https://www.mdzyapi.com/api.php/provide/vod/from/modum3u8/ac/detail",
       "group": "采集源",
       "key": "c003",
       "type": 1,
@@ -37,8 +37,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "ext": "",
-      "orientation": "竖屏",
-      "resolution": "1080x1920"
+      "orientation": "横屏",
+      "resolution": "1920x1080"
     },
     {
       "name": "★非凡www",
@@ -54,8 +54,8 @@
       "resolution": "1920x1080"
     },
     {
-      "name": "★魔都m3u8",
-      "api": "https://www.mdzyapi.com/api.php/provide/vod/from/modum3u8/ac/detail",
+      "name": "★360m3u8",
+      "api": "https://360zy.com/api.php/provide/vod/from/360zy/ac/detail",
       "group": "采集源",
       "key": "c005",
       "type": 1,
@@ -78,8 +78,8 @@
       "ext": ""
     },
     {
-      "name": "★则奇资源",
-      "api": "https://api.zeqaht.com/api.php/provide/vod/ac/detail",
+      "name": "★百度资源",
+      "api": "https://api.apibdzy.com/api.php/provide/vod/ac/detail",
       "group": "采集源",
       "key": "c007",
       "type": 1,
@@ -89,21 +89,10 @@
       "ext": ""
     },
     {
-      "name": "★百度资源",
-      "api": "https://api.apibdzy.com/api.php/provide/vod/ac/detail",
+      "name": "★则奇资源",
+      "api": "https://api.zeqaht.com/api.php/provide/vod/ac/detail",
       "group": "采集源",
       "key": "c008",
-      "type": 1,
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1,
-      "ext": ""
-    },
-    {
-      "name": "api.1080zyku.com┃采集",
-      "api": "http://api.1080zyku.com/inc/api.php/provide/vod/",
-      "group": "采集源",
-      "key": "c009",
       "type": 1,
       "searchable": 1,
       "quickSearch": 1,
