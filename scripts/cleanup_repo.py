@@ -54,7 +54,6 @@ MUST_KEEP = [
     "config/status.json",
     "config/tvbox-ok.json",
     "config/tvbox-ok-normal.json",
-    "config/tvbox-ok-degraded.json",
     "config/tvbox-ok-adult.json",
     "config/tvbox-ok-triple.json",
     "config/tvbox-uncertain.json",
