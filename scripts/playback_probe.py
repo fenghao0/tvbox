@@ -91,14 +91,21 @@ def resolve_m3u8(m3u8, text, depth=0):
     里面列出各清晰度的子 playlist（.m3u8），真正的分片在子 playlist 里。
     只解析一层会拿不到分片，误判成「无分片」。
 
-    返回 (真实地址, 该层文本, 分片列表)。最多钻 2 层，避免无限递归。
+    2026-12-03 修复：旧版返回的第三个元素（分片列表）永远是 [] ——
+    递归基线 `return m3u8, text, []` 导致所有层的分片都被丢弃，
+    调用方 `if real_segs:` 判断失效，segs_of 拿到的还是 master 层文本，
+    用 master 的 base 拼分片 URL → 大量 404（实测 57 个源因此误判失败）。
+    现在正确返回最深层的文本，分片由调用方用 segs_of() 提取。
+
+    返回 (最终 m3u8 地址, 对应文本, 分片相对路径列表)。
+    最多钻 3 层，避免无限递归。
     """
-    if depth >= 2:
-        return m3u8, text, []
+    if depth >= 3:
+        return m3u8, text, segs_of(text)
     lines = [l.strip() for l in text.splitlines() if l.strip()]
     has_stream_inf = any(l.startswith("#EXT-X-STREAM-INF") for l in lines)
     if not has_stream_inf:
-        return m3u8, text, []
+        return m3u8, text, segs_of(text)
     # 找出 master 里的子 playlist 地址（STREAM-INF 后第一个非注释行）
     children = []
     for i, l in enumerate(lines):
@@ -111,7 +118,7 @@ def resolve_m3u8(m3u8, text, depth=0):
                 children.append(nxt)
             break
     if not children:
-        return m3u8, text, []
+        return m3u8, text, segs_of(text)
     # 取第一个子 playlist 继续钻
     child = children[0]
     if not child.startswith("http"):
@@ -119,7 +126,7 @@ def resolve_m3u8(m3u8, text, depth=0):
     try:
         body, _ = get(child, cap=64 * 1024)
     except Exception:  # noqa: BLE001
-        return m3u8, text, []
+        return m3u8, text, segs_of(text)
     child_text = body.decode("utf-8", "replace")
     return resolve_m3u8(child, child_text, depth + 1)
 
@@ -195,7 +202,9 @@ def sustained(m3u8, seconds, segs_hint=None):
                           if l.strip() and not l.startswith("#")]
     if not segs:
         return None
-    base = m3u8.rsplit("/", 1)[0]
+    # 2026-12-03：分片路径可能是根相对（/xxx/yyy.ts）或子目录相对，
+    # 字符串拼接会拼出错误 URL（实测大量 404）。urljoin 正确处理两者。
+    base = m3u8
     rates, total_bytes = [], 0
     t_start = time.monotonic()
     t_end = t_start + seconds
@@ -203,7 +212,7 @@ def sustained(m3u8, seconds, segs_hint=None):
     seg_timeout = min(TIMEOUT, 5)
     while time.monotonic() < t_end:
         seg = segs[i % len(segs)]
-        url = seg if seg.startswith("http") else base + "/" + seg
+        url = seg if seg.startswith("http") else urllib.parse.urljoin(base, seg)
         t1 = time.monotonic()
         try:
             data, _ = get(url, cap=CAP, timeout=seg_timeout)
@@ -356,8 +365,8 @@ def _probe_one_play(api, sample):
             rec["stage"] = "segment"
             rec["note"] = "m3u8 无分片"
             continue
-        base = m3u8.rsplit("/", 1)[0]
-        seg = segs[0] if segs[0].startswith("http") else base + "/" + segs[0]
+        base = m3u8
+        seg = segs[0] if segs[0].startswith("http") else urllib.parse.urljoin(base, segs[0])
         try:
             sbody, sctype = get(seg)
         except Exception as e:  # noqa: BLE001
@@ -403,7 +412,9 @@ def main():
     # 2026-12-03 用户口径：播放测速只做「验活通过的普通源」，成人/三级/未确定源不测。
     # adult_kind 由 probe_sources 的分类复核写入；缺失时退化为只排除 adult=True 的源。
     # 设 PB_TEST_ADULT=1 可恢复「所有可用源都测」的旧行为。
-    test_adult = os.environ.get("PB_TEST_ADULT", "0") not in ("0", "false", "False")
+    # PB_ALL_SCOPE=1 时放开范围（全量可用源都测）。
+    all_scope = os.environ.get("PB_ALL_SCOPE", "0") in ("1", "true", "True")
+    test_adult = all_scope or os.environ.get("PB_TEST_ADULT", "0") not in ("0", "false", "False")
     if not test_adult:
         before = len(pool)
         kept = []
@@ -417,10 +428,29 @@ def main():
         pool = kept
         print("[范围] 只测普通源（含未确定）：%d -> %d 个（跳过成人/三级 %d 个）"
               % (before, len(pool), before - len(pool)), flush=True)
+    elif all_scope:
+        print("[范围] 全量模式：%d 个可用源全部测" % len(pool), flush=True)
 
     if not pool:
         print("[结束] 没有可抽样的源")
         return 0
+
+    # ---- PB_FRESH=1：完全重测，忽略历史数据，普通源优先 ----
+    if os.environ.get("PB_FRESH", "0") in ("1", "true", "True"):
+        KIND_ORDER = {"normal": 0, "unknown": 1, "adult": 2, "triple": 3}
+
+        def kind_key(e):
+            k = e.get("adult_kind")
+            if not k:
+                k = "adult" if e.get("adult") else "normal"
+            return KIND_ORDER.get(k, 1)
+
+        pool.sort(key=kind_key)
+        picked = pool[:]     # 全部重测
+        print("[重测] PB_FRESH=1：忽略历史记录，全部 %d 个重测（普通优先）"
+              % len(picked), flush=True)
+    else:
+        picked = None        # 走正常抽样路径
 
     # ---- 抽样：按双网络对照结论定向（P1）----
     # 之前是「一半给上次能播的 + 一半给没测过的」，这是随机覆盖。
@@ -439,51 +469,53 @@ def main():
     for r in dual.get("sites") or []:
         play_verdict_map[r.get("api")] = r.get("play_verdict", "")
 
-    need_check = []      # play_none / play_offshore：最该确认的
-    untested = []        # 从没测过的
-    proven = []          # 已确认能播的
-    for e in pool:
-        api = e["api"]
-        pv = play_verdict_map.get(api, "")
-        if pv in ("play_none", "play_offshore"):
-            need_check.append(e)
-        elif not prev_play.get(api):
-            untested.append(e)
-        else:
-            proven.append(e)
+    if picked is None:
+        # 正常抽样路径（PB_FRESH 未开启）
+        need_check = []      # play_none / play_offshore：最该确认的
+        untested = []        # 从没测过的
+        proven = []          # 已确认能播的
+        for e in pool:
+            api = e["api"]
+            pv = play_verdict_map.get(api, "")
+            if pv in ("play_none", "play_offshore"):
+                need_check.append(e)
+            elif not prev_play.get(api):
+                untested.append(e)
+            else:
+                proven.append(e)
 
-    random.shuffle(need_check)
-    random.shuffle(untested)
-    random.shuffle(proven)
-    # 名额分配：4 : 5 : 3（12 个时）—— 偏向「待确认」和「未覆盖」
-    n1 = max(1, SAMPLE_N // 3)
-    n2 = max(1, SAMPLE_N // 2)
-    # 2026-12-03 修复：A 方案（全量，SAMPLE_N≈池子大小）下，
-    # 原来的 picked = need_a + untested_b + proven_c 会重复选源 ——
-    # proven 里包含已被 need_check/untested 抽走的源，且各段切片长度
-    # 之和可能超过实际可用数量，导致同一个源被测两次、结果互相覆盖。
-    # 现在按 api 去重，并按池子实际规模动态分配名额。
-    picked, seen = [], set()
+        random.shuffle(need_check)
+        random.shuffle(untested)
+        random.shuffle(proven)
+        # 名额分配：4 : 5 : 3（12 个时）—— 偏向「待确认」和「未覆盖」
+        n1 = max(1, SAMPLE_N // 3)
+        n2 = max(1, SAMPLE_N // 2)
+        # 2026-12-03 修复：A 方案（全量，SAMPLE_N≈池子大小）下，
+        # 原来的 picked = need_a + untested_b + proven_c 会重复选源 ——
+        # proven 里包含已被 need_check/untested 抽走的源，且各段切片长度
+        # 之和可能超过实际可用数量，导致同一个源被测两次、结果互相覆盖。
+        # 现在按 api 去重，并按池子实际规模动态分配名额。
+        picked, seen = [], set()
 
-    def take(bucket, limit):
-        for e in bucket:
-            if len(picked) >= SAMPLE_N or limit <= 0:
-                break
-            key = e["api"]
-            if key in seen:
-                continue
-            seen.add(key)
-            picked.append(e)
-            limit -= 1
+        def take(bucket, limit):
+            for e in bucket:
+                if len(picked) >= SAMPLE_N or limit <= 0:
+                    break
+                key = e["api"]
+                if key in seen:
+                    continue
+                seen.add(key)
+                picked.append(e)
+                limit -= 1
 
-    take(need_check, n1)
-    take(untested, n2)
-    # 剩余名额：先补未覆盖，再补已能播（全量模式下会把池子吃满）
-    take(untested, SAMPLE_N)
-    take(need_check, SAMPLE_N)
-    take(proven, SAMPLE_N)
-    print("[抽样] %d 个（池子 %d）：待确认候选 %d，未覆盖候选 %d，已能播候选 %d"
-          % (len(picked), len(pool), len(need_check), len(untested), len(proven)))
+        take(need_check, n1)
+        take(untested, n2)
+        # 剩余名额：先补未覆盖，再补已能播（全量模式下会把池子吃满）
+        take(untested, SAMPLE_N)
+        take(need_check, SAMPLE_N)
+        take(proven, SAMPLE_N)
+        print("[抽样] %d 个（池子 %d）：待确认候选 %d，未覆盖候选 %d，已能播候选 %d"
+              % (len(picked), len(pool), len(need_check), len(untested), len(proven)))
 
     print("[抽样] %d / %d 个可用源（每源 %ds，间隔 %.0fs）"
           % (len(picked), len(pool), PLAY_SECONDS, GAP), flush=True)
