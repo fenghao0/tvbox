@@ -12,21 +12,21 @@
 ```
 https://raw.githubusercontent.com/fenghao0/tvbox/main/config/tvbox-ok.json
 ```
-**55 条 · 无成人内容 · 全部实测可播**
+**25 条 · 无成人内容 · 全部实测可播**
 
 ### 全部档 —— 普通 + 成人
 
 ```
 https://raw.githubusercontent.com/fenghao0/tvbox/main/config/tvbox-all.json
 ```
-**97 条 · 普通 55 在前 + 成人 42 在后**
+**59 条 · 普通 25 在前 + 成人 34 在后**
 
 ### 成人档 —— 仅成人
 
 ```
 https://raw.githubusercontent.com/fenghao0/tvbox/main/config/tvbox-ok-adult.json
 ```
-**42 条 · 首片已验证（MPEG-TS 0x47）**
+**34 条 · 首片+中片已验证（MPEG-TS 0x47）**
 
 ---
 
