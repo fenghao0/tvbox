@@ -1,0 +1,17 @@
+{
+ "note": "人工判定档位名单：凡是在此列出的源，一律按 target 指定的档位处理，\n覆盖 status.json 里分类器给出的 adult_kind。\n用途：分类器取不到分类树、或者判错时，由人工拍板。\n默认 target=adult（成人档）。",
+ "updated": "2026-12-05",
+ "entries": [
+  {
+   "key": "huangguo",
+   "reason": "用户人工判定为成人内容。status.json 里 adult_kind=normal 是错的（该源连不上，分类器没能取到分类树）。2026-12-05 用户明确要求把它放进成人档。",
+   "added": "2026-12-05",
+   "members": [
+    "🎬黄果短剧"
+   ],
+   "apis": [
+    "https://huangguo-cms.jiahua151526.workers.dev/"
+   ]
+  }
+ ]
+}
