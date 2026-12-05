@@ -1,19 +1,15 @@
 {
- "generated_at": "2026-12-04 03:00:26",
+ "generated_at": "2026-12-05 20:46:30",
  "note": "档位规模与质量分布统计（不含源明细）。要具体源请用各档位配置文件。",
  "tiers": {
-  "normal": 57,
+  "normal": 137,
   "adult": 41,
-  "triple": 2,
-  "uncertain": 8,
-  "all": 137
+  "all": 252
  },
  "tier_labels": {
-  "normal": "普通（全集·按流畅度排序）",
-  "adult": "成人",
-  "triple": "三级",
-  "uncertain": "未确定",
-  "all": "全量（仅验活通过）"
+  "normal": "普通档（无成人）",
+  "adult": "成人档",
+  "all": "全部档（普通 + 成人）"
  },
  "verify_status": {
   "available": 183,
@@ -22,10 +18,10 @@
   "grace_kept": 2
  },
  "play_verdict": {
-  "流畅": 30,
-  "偶卡": 45,
+  "流畅": 24,
+  "偶卡": 42,
   "卡顿": 68,
-  "卡": 2
+  "未知": 45
  },
  "total_sources": 252
 }
