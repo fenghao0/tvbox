@@ -20,6 +20,9 @@ import sys
 import urllib.error
 import urllib.parse
 import urllib.request
+# 2026-12-04：统一网络出口（必须直连，见 scripts/net.py）
+import net  # noqa: E402
+
 from datetime import datetime, timedelta, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -80,7 +83,7 @@ def normalize_api(api):
 
 def fetch(url):
     req = urllib.request.Request(url, headers=UA, method="GET")
-    with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:
+    with net.open_direct(req, timeout=TIMEOUT) as resp:
         if getattr(resp, "status", 200) != 200:
             raise RuntimeError("HTTP %s" % resp.status)
         return resp.read().decode("utf-8-sig", errors="replace")
@@ -349,8 +352,8 @@ def main():
     print()
     print("[完成] 聚合 %d 个 type=1 源（来源成功 %d / 失败 %d，纯 spider 跳过 %d）"
           % (len(sites), ok_src, fail_src, spider_only))
-    print("[输出] %s" % OUT)
-    print("[输出] %s（%d 个多仓地址）" % (multi_out, len(multi_repos)))
+    print("输出：%s" % OUT)
+    print("输出：%s（%d 个多仓地址）" % (multi_out, len(multi_repos)))
 
     # 失败来源清单：供 refresh_sources 判断「连续拉取失败」并自动剔除。
     # 不写这个文件的话，refresh 无法知道某个来源是「这轮临时失败」还是
@@ -362,9 +365,12 @@ def main():
                    "failed_count": len(failed_labels)},
                   f, ensure_ascii=False, indent=1)
         f.write("\n")
-    print("[输出] %s（%d 个失败来源）" % (fail_out, len(failed_labels)))
+    print("输出：%s（%d 个失败来源）" % (fail_out, len(failed_labels)))
     return 0
 
+
+# 2026-12-04：确认本批从国内直连视角跑（非 CN 出口直接中止）
+net.assert_direct()
 
 if __name__ == "__main__":
     sys.exit(main())
