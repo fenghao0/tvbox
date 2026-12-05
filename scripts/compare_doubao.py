@@ -109,7 +109,7 @@ def main():
         json.dump(payload, f, ensure_ascii=False, indent=1)
         f.write("\n")
     print()
-    print("[输出] %s" % OUT)
+    print("输出：%s" % OUT)
 
 
 if __name__ == "__main__":
