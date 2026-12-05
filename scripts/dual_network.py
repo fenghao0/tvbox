@@ -264,8 +264,8 @@ def main():
     if stale:
         print("  ⚠ 境外数据已过期（%.1f 小时 > %.0f 小时），对照结论仅供参考"
               % (offshore_age_h, OFFSHORE_MAX_AGE_H))
-    print("[输出] %s" % OUT)
-    print("[输出] %s" % slim_out)
+    print("输出：%s" % OUT)
+    print("输出：%s" % slim_out)
     return 0
 
 
