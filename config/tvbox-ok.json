@@ -1,135 +1,121 @@
 {
  "info": {
-  "title": "TVBox 普通档",
-  "count": 25,
-  "note": "2026-12-05 按 api 判归属 + 去重，无成人内容；流畅在前",
+  "title": "TVBox 普通档（无成人）",
+  "count": 22,
+  "generated_at": "2026-12-05 21:17:48",
+  "note": "非成人 + 实测可播；按 api 判归属，同库已去重；流畅在前",
   "rule": "用户硬规则：宁可误伤，不让成人内容进普通档"
  },
  "sites": [
   {
    "key": "n001",
-   "name": "360zy.com",
-   "api": "https://360zy.com/api.php/provide/vod/?ac=list"
-  },
-  {
-   "key": "n002",
-   "name": "zuida.xyz",
-   "api": "https://zuida.xyz/api.php/provide/vod/"
-  },
-  {
-   "key": "n003",
-   "name": "zuidazy.me",
-   "api": "http://zuidazy.me/api.php/provide/vod"
-  },
-  {
-   "key": "n004",
-   "name": "sdzyapi.com",
-   "api": "http://sdzyapi.com/api.php/provide/vod/?ac=list"
-  },
-  {
-   "key": "n005",
-   "name": "360zyzz.com",
-   "api": "https://360zyzz.com/api.php/provide/vod"
-  },
-  {
-   "key": "n006",
-   "name": "yayazy2.com",
-   "api": "https://yayazy2.com/api.php/provide/vod/"
-  },
-  {
-   "key": "n007",
-   "name": "yutuzy3.com",
-   "api": "https://yutuzy3.com/api.php/provide/vod/"
-  },
-  {
-   "key": "n008",
-   "name": "suonizy.net",
+   "name": "索尼",
    "api": "https://suonizy.net/api.php/provide/vod"
   },
   {
+   "key": "n002",
+   "name": "最大",
+   "api": "http://zuidazy.me/api.php/provide/vod"
+  },
+  {
+   "key": "n003",
+   "name": "牛牛",
+   "api": "https://api.niuniuzy.me/api.php/provide/vod"
+  },
+  {
+   "key": "n004",
+   "name": "大众影视",
+   "api": "https://cdn.dzzyapi.com/api.php/provide/vod/"
+  },
+  {
+   "key": "n005",
+   "name": "采集影视",
+   "api": "https://dy.7772888.xyz/api.php/tvbox"
+  },
+  {
+   "key": "n006",
+   "name": "丫丫资源",
+   "api": "https://cj.yayazy.net/api.php/provide/vod/?ac=list"
+  },
+  {
+   "key": "n007",
+   "name": "🎬黄果短剧",
+   "api": "https://huangguo-cms.jiahua151526.workers.dev"
+  },
+  {
+   "key": "n008",
+   "name": "光速资源┃采集",
+   "api": "https://api.guangsuapi.com/api.php/provide/vod/"
+  },
+  {
    "key": "n009",
-   "name": "suoniapi.com",
+   "name": "🐉┃索尼┃高清",
    "api": "https://suoniapi.com/api.php/provide/vod/?ac=list"
   },
   {
    "key": "n010",
-   "name": "api.wsyzy.net",
-   "api": "https://api.wsyzy.net/api.php/provide/vod"
-  },
-  {
-   "key": "n011",
-   "name": "cj.yayazy.net",
-   "api": "https://cj.yayazy.net/api.php/provide/vod/?ac=list"
-  },
-  {
-   "key": "n012",
-   "name": "iqiyizyapi.com",
-   "api": "https://iqiyizyapi.com/api.php/provide/vod"
-  },
-  {
-   "key": "n013",
-   "name": "taopianapi.com",
+   "name": "🕹️淘片┃采集",
    "api": "https://taopianapi.com/cjapi/mc/vod/json.html"
   },
   {
-   "key": "n014",
-   "name": "dy.7772888.xyz",
-   "api": "https://dy.7772888.xyz/api.php/tvbox"
+   "key": "n011",
+   "name": "闪电资源(切)",
+   "api": "http://sdzyapi.com/api.php/provide/vod/"
   },
   {
-   "key": "n015",
-   "name": "xsd.sdzyapi.com",
-   "api": "https://xsd.sdzyapi.com/api.php/provide/vod"
-  },
-  {
-   "key": "n016",
-   "name": "api.zuidapi.com",
-   "api": "https://api.zuidapi.com/api.php/provide/vod/?ac=list"
-  },
-  {
-   "key": "n017",
-   "name": "api.yyzy-tv.vip",
+   "key": "n012",
+   "name": "优质 | 采集",
    "api": "https://api.yyzy-tv.vip/inc/apijson.php"
   },
   {
+   "key": "n013",
+   "name": "· 最大｜采集",
+   "api": "https://zuida.xyz/api.php/provide/vod/"
+  },
+  {
+   "key": "n014",
+   "name": "· 丫丫｜采集",
+   "api": "https://yayazy2.com/api.php/provide/vod/"
+  },
+  {
+   "key": "n015",
+   "name": "360资源┃采集",
+   "api": "https://360zy.com/api.php/provide/vod/"
+  },
+  {
+   "key": "n016",
+   "name": "360zyzz.com┃采集",
+   "api": "https://360zyzz.com/api.php/provide/vod/"
+  },
+  {
+   "key": "n017",
+   "name": "👖裤佬丨采集 「tvyuan」",
+   "api": "https://api.wsyzy.net/api.php/provide/vod"
+  },
+  {
    "key": "n018",
-   "name": "cdn.dzzyapi.com",
-   "api": "https://cdn.dzzyapi.com/api.php/provide/vod/"
+   "name": "最大 (api.zuidapi.com 2)",
+   "api": "https://api.zuidapi.com/api.php/provide/vod"
   },
   {
    "key": "n019",
-   "name": "api.niuniuzy.me",
-   "api": "https://api.niuniuzy.me/api.php/provide/vod"
-  },
-  {
-   "key": "n020",
-   "name": "api.wujinapi.net",
-   "api": "https://api.wujinapi.net/api.php/provide/vod/"
-  },
-  {
-   "key": "n021",
-   "name": "api.guangsuapi.com",
-   "api": "https://api.guangsuapi.com/api.php/provide/vod/"
-  },
-  {
-   "key": "n022",
-   "name": "caiji.kuaichezy.org",
+   "name": "快车 (caiji.kuaichezy.org 2)",
    "api": "https://caiji.kuaichezy.org/api.php/provide/vod"
   },
   {
-   "key": "n023",
-   "name": "mdzyapi.com",
-   "api": "https://www.mdzyapi.com/api.php/provide/vod/?ac=list"
-  },
-  {
-   "key": "n024",
-   "name": "ikunzyapi.com",
-   "api": "https://ikunzyapi.com/api.php/provide/vod"
-  },
-  {
-   "key": "n025",
-   "name": "caiji.moduapi.cc",
+   "key": "n020",
+   "name": "魔都动漫",
    "api": "https://caiji.moduapi.cc/api.php/provide/vod"
+  },
+  {
+   "key": "n021",
+   "name": "魔都资源┃采集",
+   "api": "https://www.mdzyapi.com/api.php/provide/vod/"
+  },
+  {
+   "key": "n022",
+   "name": "iKun资源┃采集",
+   "api": "https://ikunzyapi.com/api.php/provide/vod/"
   }
  ]
 }
