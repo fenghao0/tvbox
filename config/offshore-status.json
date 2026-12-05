@@ -1,7 +1,7 @@
 {
- "at": "2026-12-03T19:52:41Z",
+ "at": "2026-12-05T01:14:56Z",
  "total": 252,
- "ok": 186,
+ "ok": 183,
  "results": [
   {
    "api": "https://ys.cxkjg.cn/api/provide/vod/",
@@ -1115,9 +1115,9 @@
   },
   {
    "api": "https://hsckzy.xyz/api.php/provide/vod",
-   "ok": true,
-   "status": "JSON",
-   "layer": ""
+   "ok": false,
+   "status": "HTTP_523",
+   "layer": "HTTP"
   },
   {
    "api": "https://hsckzy888.com/api.php/provide/vod",
@@ -1145,9 +1145,9 @@
   },
   {
    "api": "https://api.souavzy.vip/api.php/provide/vod/?ac=list",
-   "ok": true,
-   "status": "JSON",
-   "layer": ""
+   "ok": false,
+   "status": "ERROR",
+   "layer": "NET"
   },
   {
    "api": "https://api.ddapi.cc/api.php/provide/vod/?ac=list",
@@ -1319,9 +1319,9 @@
   },
   {
    "api": "https://api.souavzy.vip/api.php/provide/vod/at/json",
-   "ok": true,
-   "status": "JSON",
-   "layer": ""
+   "ok": false,
+   "status": "ERROR",
+   "layer": "NET"
   },
   {
    "api": "https://aosikazy.com/api.php/provide/vod/?ac=list",
