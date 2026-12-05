@@ -1,10 +1,10 @@
 {
- "generated_at": "2026-12-05 20:46:30",
+ "generated_at": "2026-12-05 21:10:10",
  "note": "档位规模与质量分布统计（不含源明细）。要具体源请用各档位配置文件。",
  "tiers": {
-  "normal": 137,
-  "adult": 41,
-  "all": 252
+  "normal": 23,
+  "adult": 33,
+  "all": 56
  },
  "tier_labels": {
   "normal": "普通档（无成人）",
