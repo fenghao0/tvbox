@@ -1,8 +1,8 @@
 {
  "info": {
   "title": "TVBox 成人档",
-  "count": 34,
-  "generated_at": "2026-12-06 00:14:22",
+  "count": 36,
+  "generated_at": "2026-12-06 00:16:11",
   "note": "成人/三级/手动指定 + 首中尾已验证；按 api 判归属，同库已去重",
   "source": "2026-12-05 下午成果（FongMi 格式补全）"
  },
@@ -344,6 +344,26 @@
    "name": "火速 | 采集",
    "type": 1,
    "api": "https://api.huosuapi.cc/api.php/provide/vod/",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1,
+   "ext": ""
+  },
+  {
+   "key": "a035",
+   "name": "· 玉兔资源",
+   "type": 1,
+   "api": "https://yutuzy3.com/api.php/provide/vod/",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1,
+   "ext": ""
+  },
+  {
+   "key": "a036",
+   "name": "无尽 | 采集",
+   "type": 1,
+   "api": "https://api.wujinapi.net/api.php/provide/vod/",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1,
