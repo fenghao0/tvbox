@@ -1,135 +1,278 @@
 {
  "info": {
-  "title": "TVBox 普通档",
+  "title": "TVBox 普通档（无成人）",
   "count": 25,
-  "note": "2026-12-05 按 api 判归属 + 去重，无成人内容；流畅在前",
-  "rule": "用户硬规则：宁可误伤，不让成人内容进普通档"
+  "generated_at": "2026-12-06 00:04:03",
+  "note": "非成人 + 实测可播；按 api 判归属，同库已去重；流畅在前",
+  "source": "2026-12-05 下午成果（FongMi 格式补全）"
  },
+ "spider": "",
+ "wallpaper": "",
  "sites": [
   {
    "key": "n001",
    "name": "360zy.com",
-   "api": "https://360zy.com/api.php/provide/vod/?ac=list"
+   "type": 1,
+   "api": "https://360zy.com/api.php/provide/vod/?ac=list",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1,
+   "ext": ""
   },
   {
    "key": "n002",
    "name": "zuida.xyz",
-   "api": "https://zuida.xyz/api.php/provide/vod/"
+   "type": 1,
+   "api": "https://zuida.xyz/api.php/provide/vod/",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1,
+   "ext": ""
   },
   {
    "key": "n003",
    "name": "zuidazy.me",
-   "api": "http://zuidazy.me/api.php/provide/vod"
+   "type": 1,
+   "api": "http://zuidazy.me/api.php/provide/vod",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1,
+   "ext": ""
   },
   {
    "key": "n004",
    "name": "sdzyapi.com",
-   "api": "http://sdzyapi.com/api.php/provide/vod/?ac=list"
+   "type": 1,
+   "api": "http://sdzyapi.com/api.php/provide/vod/?ac=list",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1,
+   "ext": ""
   },
   {
    "key": "n005",
    "name": "360zyzz.com",
-   "api": "https://360zyzz.com/api.php/provide/vod"
+   "type": 1,
+   "api": "https://360zyzz.com/api.php/provide/vod",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1,
+   "ext": ""
   },
   {
    "key": "n006",
    "name": "yayazy2.com",
-   "api": "https://yayazy2.com/api.php/provide/vod/"
+   "type": 1,
+   "api": "https://yayazy2.com/api.php/provide/vod/",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1,
+   "ext": ""
   },
   {
    "key": "n007",
    "name": "yutuzy3.com",
-   "api": "https://yutuzy3.com/api.php/provide/vod/"
+   "type": 1,
+   "api": "https://yutuzy3.com/api.php/provide/vod/",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1,
+   "ext": ""
   },
   {
    "key": "n008",
    "name": "suonizy.net",
-   "api": "https://suonizy.net/api.php/provide/vod"
+   "type": 1,
+   "api": "https://suonizy.net/api.php/provide/vod",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1,
+   "ext": ""
   },
   {
    "key": "n009",
    "name": "suoniapi.com",
-   "api": "https://suoniapi.com/api.php/provide/vod/?ac=list"
+   "type": 1,
+   "api": "https://suoniapi.com/api.php/provide/vod/?ac=list",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1,
+   "ext": ""
   },
   {
    "key": "n010",
    "name": "api.wsyzy.net",
-   "api": "https://api.wsyzy.net/api.php/provide/vod"
+   "type": 1,
+   "api": "https://api.wsyzy.net/api.php/provide/vod",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1,
+   "ext": ""
   },
   {
    "key": "n011",
    "name": "cj.yayazy.net",
-   "api": "https://cj.yayazy.net/api.php/provide/vod/?ac=list"
+   "type": 1,
+   "api": "https://cj.yayazy.net/api.php/provide/vod/?ac=list",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1,
+   "ext": ""
   },
   {
    "key": "n012",
    "name": "iqiyizyapi.com",
-   "api": "https://iqiyizyapi.com/api.php/provide/vod"
+   "type": 1,
+   "api": "https://iqiyizyapi.com/api.php/provide/vod",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1,
+   "ext": ""
   },
   {
    "key": "n013",
    "name": "taopianapi.com",
-   "api": "https://taopianapi.com/cjapi/mc/vod/json.html"
+   "type": 1,
+   "api": "https://taopianapi.com/cjapi/mc/vod/json.html",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1,
+   "ext": ""
   },
   {
    "key": "n014",
    "name": "dy.7772888.xyz",
-   "api": "https://dy.7772888.xyz/api.php/tvbox"
+   "type": 1,
+   "api": "https://dy.7772888.xyz/api.php/tvbox",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1,
+   "ext": ""
   },
   {
    "key": "n015",
    "name": "xsd.sdzyapi.com",
-   "api": "https://xsd.sdzyapi.com/api.php/provide/vod"
+   "type": 1,
+   "api": "https://xsd.sdzyapi.com/api.php/provide/vod",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1,
+   "ext": ""
   },
   {
    "key": "n016",
    "name": "api.zuidapi.com",
-   "api": "https://api.zuidapi.com/api.php/provide/vod/?ac=list"
+   "type": 1,
+   "api": "https://api.zuidapi.com/api.php/provide/vod/?ac=list",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1,
+   "ext": ""
   },
   {
    "key": "n017",
    "name": "api.yyzy-tv.vip",
-   "api": "https://api.yyzy-tv.vip/inc/apijson.php"
+   "type": 1,
+   "api": "https://api.yyzy-tv.vip/inc/apijson.php",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1,
+   "ext": ""
   },
   {
    "key": "n018",
    "name": "cdn.dzzyapi.com",
-   "api": "https://cdn.dzzyapi.com/api.php/provide/vod/"
+   "type": 1,
+   "api": "https://cdn.dzzyapi.com/api.php/provide/vod/",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1,
+   "ext": ""
   },
   {
    "key": "n019",
    "name": "api.niuniuzy.me",
-   "api": "https://api.niuniuzy.me/api.php/provide/vod"
+   "type": 1,
+   "api": "https://api.niuniuzy.me/api.php/provide/vod",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1,
+   "ext": ""
   },
   {
    "key": "n020",
    "name": "api.wujinapi.net",
-   "api": "https://api.wujinapi.net/api.php/provide/vod/"
+   "type": 1,
+   "api": "https://api.wujinapi.net/api.php/provide/vod/",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1,
+   "ext": ""
   },
   {
    "key": "n021",
    "name": "api.guangsuapi.com",
-   "api": "https://api.guangsuapi.com/api.php/provide/vod/"
+   "type": 1,
+   "api": "https://api.guangsuapi.com/api.php/provide/vod/",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1,
+   "ext": ""
   },
   {
    "key": "n022",
    "name": "caiji.kuaichezy.org",
-   "api": "https://caiji.kuaichezy.org/api.php/provide/vod"
+   "type": 1,
+   "api": "https://caiji.kuaichezy.org/api.php/provide/vod",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1,
+   "ext": ""
   },
   {
    "key": "n023",
    "name": "mdzyapi.com",
-   "api": "https://www.mdzyapi.com/api.php/provide/vod/?ac=list"
+   "type": 1,
+   "api": "https://www.mdzyapi.com/api.php/provide/vod/?ac=list",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1,
+   "ext": ""
   },
   {
    "key": "n024",
    "name": "ikunzyapi.com",
-   "api": "https://ikunzyapi.com/api.php/provide/vod"
+   "type": 1,
+   "api": "https://ikunzyapi.com/api.php/provide/vod",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1,
+   "ext": ""
   },
   {
    "key": "n025",
    "name": "caiji.moduapi.cc",
-   "api": "https://caiji.moduapi.cc/api.php/provide/vod"
+   "type": 1,
+   "api": "https://caiji.moduapi.cc/api.php/provide/vod",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1,
+   "ext": ""
   }
+ ],
+ "lives": [],
+ "parses": [],
+ "flags": [
+  "youku",
+  "qq",
+  "iqiyi",
+  "qiyi",
+  "letv",
+  "sohu",
+  "tudou",
+  "pptv",
+  "mgtv",
+  "wasu",
+  "bilibili"
  ]
 }
