@@ -117,11 +117,24 @@ def main():
     pb = load_json(PB_LOCAL)
     if pb:
         n = 0
+        n_stage = 0
         for r in pb.get("results") or []:
             v = r.get("verdict")
-            if not v:
-                continue
             api = normalize_api(r.get("api", ""))
+            if not v:
+                # 2026-12-04 失败阶段降权：以前无判定的源在这里被 continue 跳过，
+                # 完全没进 play-rank，导致 probe_sources 排序时看不到「它卡在哪」。
+                # 现在保留记录（verdict 留空）+ 带上 stage，供排序降权。
+                stage = str(r.get("stage") or "")
+                if stage:
+                    merged[api] = {
+                        "verdict": "", "source": "本机",
+                        "stage": stage,
+                        "note": str(r.get("note") or "")[:80],
+                        "rank": 9,          # 无判定 → 最低优先级
+                    }
+                    n_stage += 1
+                continue
             merged[api] = {
                 "verdict": v, "source": "本机",
                 "kbps": int(r.get("avg_kbps") or 0),
@@ -130,10 +143,13 @@ def main():
                 # 2026-12-03 P1：把稳定性带进排名，供 probe_sources 排序用
                 "stability": r.get("stability") or "",
                 "stability_ratio": r.get("stability_ratio") or 0,
+                "stage": "ok",
                 "rank": RANK.get(v, 3),
             }
             n += 1
         stats["本机"] = n
+        if n_stage:
+            print("  无判定但记录了失败阶段：%d 个（供排序降权）" % n_stage)
 
     payload = {
         "at": __import__("time").strftime("%Y-%m-%d %H:%M:%S"),
@@ -157,7 +173,7 @@ def main():
     print("  来源:", stats)
     print("  判定:", dict(c))
     print("  境外仅参考（不进 sorted_sites 排序依据）: %d 个" % len(offshore_only))
-    print("[输出] %s" % OUT)
+    print("输出：%s" % OUT)
     return 0
 
 
