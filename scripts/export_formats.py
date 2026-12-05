@@ -56,7 +56,8 @@ def write(path, text):
 
 
 def main():
-    normal = load("tvbox-ok-normal.json")
+    # 2026-12-05 三档模型：普通 ok / 成人 ok-adult / 全部 all
+    # 旧的 tvbox-ok-normal.json 已废弃，不再读
     adult = load("tvbox-ok-adult.json")
     merged = load("tvbox-ok.json")
     status = load("status.json") or {}
@@ -84,12 +85,11 @@ def main():
     # ---- 2) healthy.json：只统计各档位数量，不列出源明细 ----
     # 2026-12-03 用户要求：不再输出源列表（体积大、含敏感信息），
     # 只给出档位规模与质量分布，供看板/脚本判断整体健康度。
+    # 2026-12-05 改为三档模型：ok / ok-adult / all。
     tiers = [
-        ("normal", "tvbox-ok-normal.json", "普通（全集·按流畅度排序）"),
-        ("adult", "tvbox-ok-adult.json", "成人"),
-        ("triple", "tvbox-ok-triple.json", "三级"),
-        ("uncertain", "tvbox-uncertain.json", "未确定"),
-        ("all", "tvbox-ok.json", "全量（仅验活通过）"),
+        ("normal", "tvbox-ok.json", "普通档（无成人）"),
+        ("adult", "tvbox-ok-adult.json", "成人档"),
+        ("all", "tvbox-all.json", "全部档（普通 + 成人）"),
     ]
     tier_counts = {}
     for key, fname, _label in tiers:
@@ -121,15 +121,17 @@ def main():
           }, ensure_ascii=False, indent=1) + "\n")
 
     # ---- 3) mirrors.json：多镜像地址 ----
+    # 2026-12-05 指向 tvbox-ok.json（普通档，推荐日常用），
+    # 不再用已废弃的 tvbox-ok-normal.json。
     mirrors = []
     for name, tpl in MIRRORS:
-        mirrors.append({"node": name, "url": tpl % "tvbox-ok-normal.json"})
+        mirrors.append({"node": name, "url": tpl % "tvbox-ok.json"})
     write(os.path.join(OUT, "mirrors.json"),
           json.dumps({
               "generated_at": now,
               "note": "同一份配置的多个镜像地址，按可用性排序。"
                       "国内 raw 常被拦，优先用前面的代理。",
-              "config": "tvbox-ok-normal.json",
+              "config": "tvbox-ok.json",
               "mirrors": mirrors,
           }, ensure_ascii=False, indent=1) + "\n")
 
