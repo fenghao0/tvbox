@@ -42,7 +42,7 @@
  "note": "本机可达率：只代表从本机网络出口能否取到数据，不代表源站全球可用性",
  "sites": [
   {
-   "name": "[93ms|apple] 黑料 「tvyuan」 [1.6s]",
+   "name": "黑料 「tvyuan」",
    "api": "https://www.heiliaozyapi.com/api.php/provide/vod/",
    "group": "采集源",
    "source": "islikai/tvbox-aggregator",
@@ -1366,7 +1366,7 @@
    "stability": "flaky"
   },
   {
-   "name": "[476ms|直播] 👖裤佬丨采集 「tvyuan」 [0.8s]",
+   "name": "👖裤佬丨采集 「tvyuan」",
    "api": "https://api.wsyzy.net/api.php/provide/vod",
    "group": "采集源",
    "source": "islikai/tvbox-aggregator",
@@ -1394,7 +1394,7 @@
    "adult_kind": "normal"
   },
   {
-   "name": "[335ms|我的] 闪电API 「tvyuan」 [1.3s]",
+   "name": "闪电API 「tvyuan」",
    "api": "https://sdzyapi.com/api.php/provide/vod",
    "group": "采集源",
    "source": "islikai/tvbox-aggregator",
@@ -1422,7 +1422,7 @@
    "adult_kind": "normal"
   },
   {
-   "name": "[476ms|直播] 🐝量子资源 「tvyuan」 [0.2s]",
+   "name": "🐝量子资源 「tvyuan」",
    "api": "http://cj.lziapi.com/api.php/provide/vod/?ac=list",
    "group": "采集源",
    "source": "islikai/tvbox-aggregator",
@@ -1450,7 +1450,7 @@
    "adult_kind": "normal"
   },
   {
-   "name": "[476ms|直播] 🐝非凡资源 「tvyuan」 [1.2s]",
+   "name": "🐝非凡资源 「tvyuan」",
    "api": "http://cj.ffzyapi.com/api.php/provide/vod/?ac=list",
    "group": "采集源",
    "source": "islikai/tvbox-aggregator",
@@ -1478,7 +1478,7 @@
    "adult_kind": "normal"
   },
   {
-   "name": "[498ms|123] 电影天堂 「tvyuan」 [0.0s]",
+   "name": "电影天堂 「tvyuan」",
    "api": "http://caiji.dyttzyapi.com/api.php/provide/vod/?ac=list",
    "group": "采集源",
    "source": "islikai/tvbox-aggregator",
