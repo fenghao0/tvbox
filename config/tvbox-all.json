@@ -1,9 +1,9 @@
 {
  "info": {
   "title": "TVBox 全部档（普通+成人）",
-  "count": 97,
+  "count": 102,
   "note": "2026-12-05 全部直连、只放可播；普通流畅→普通偶卡→成人流畅→成人偶卡",
-  "composition": "普通 55 + 成人 42"
+  "composition": "普通 55 + 成人 47"
  },
  "sites": [
   {
@@ -292,13 +292,13 @@
    "key": "c057"
   },
   {
-   "name": "番茄",
-   "api": "https://fqzy.me/api.php/provide/vod",
+   "name": "百花",
+   "api": "https://bhziyuan.com/api.php/provide/vod",
    "key": "c058"
   },
   {
-   "name": "🔞奥斯卡",
-   "api": "https://aosikazy.com/api.php/provide/vod/?ac=list",
+   "name": "番茄",
+   "api": "https://fqzy.me/api.php/provide/vod",
    "key": "c059"
   },
   {
@@ -312,184 +312,209 @@
    "key": "c061"
   },
   {
-   "name": "❤ckzy",
-   "api": "https://ckzy.me/api.php/provide/vod/?ac=list",
+   "name": "🔞奥斯卡",
+   "api": "https://aosikazy.com/api.php/provide/vod/?ac=list",
    "key": "c062"
   },
   {
-   "name": "🔞滴滴资源",
-   "api": "https://api.ddapi.cc/api.php/provide/vod/?ac=list",
+   "name": "❤ckzy",
+   "api": "https://ckzy.me/api.php/provide/vod/?ac=list",
    "key": "c063"
+  },
+  {
+   "name": "🎬黄果短剧",
+   "api": "https://huangguo-cms.jiahua151526.workers.dev",
+   "key": "c064"
   },
   {
    "name": "艾旦 | 采集",
    "api": "https://www.lovedan.net/api.php/provide/vod/",
-   "key": "c064"
+   "key": "c065"
   },
   {
    "name": "精品 | 采集",
    "api": "https://www.jingpinx.com/api.php/provide/vod/",
-   "key": "c065"
+   "key": "c066"
   },
   {
    "name": "奶香 | 采集",
    "api": "https://naixxzy.com/api.php/provide/vod/",
-   "key": "c066"
+   "key": "c067"
   },
   {
-   "name": "奥斯卡 | 采集",
-   "api": "https://aosikazy.com/api.php/provide/vod/",
-   "key": "c067"
+   "name": "鸡坤 | 采集",
+   "api": "https://jkunzyapi.com/api.php/provide/vod/",
+   "key": "c068"
+  },
+  {
+   "name": "嘿嘿 | 采集",
+   "api": "https://api.heiapi.cc/api.php/provide/vod/",
+   "key": "c069"
   },
   {
    "name": "★精品下(直连)",
    "api": "http://www.jingpinx.com/api.php/provide/vod/?ac=list",
-   "key": "c068"
+   "key": "c070"
   },
   {
    "name": "♾️┃无尽┃采集",
    "api": "https://api.wujinapi.com/api.php/provide/vod/",
-   "key": "c069"
+   "key": "c071"
+  },
+  {
+   "name": "奥斯卡 | 采集",
+   "api": "https://aosikazy.com/api.php/provide/vod/",
+   "key": "c072"
+  },
+  {
+   "name": "💕jkun(直连)",
+   "api": "https://jkunzyapi.com/api.php/provide/vod/?ac=list",
+   "key": "c073"
   },
   {
    "name": "桃花 - NSFW",
    "api": "https://thzy1.me/api.php/provide/vod",
-   "key": "c070"
+   "key": "c074"
+  },
+  {
+   "name": "豆豆 - NSFW",
+   "api": "https://api.douapi.cc/api.php/provide/vod",
+   "key": "c075"
   },
   {
    "name": "wujinapi无尽",
    "api": "https://api.wujinapi.cc/api.php/provide/vod",
-   "key": "c071"
-  },
-  {
-   "name": "🔞玉兔",
-   "api": "https://apiyutu.com/api.php/provide/vod/?ac=list",
-   "key": "c072"
+   "key": "c076"
   },
   {
    "name": "清水源",
    "api": "https://www.xrbsp.com/api/json.php",
-   "key": "c073"
+   "key": "c077"
   },
   {
    "name": "香系源",
    "api": "https://www.gdlsp.com/api/json.php",
-   "key": "c074"
+   "key": "c078"
   },
   {
    "name": "新极品",
    "api": "https://jipinvip1.com/api.php/provide/vod",
-   "key": "c075"
+   "key": "c079"
+  },
+  {
+   "name": "🔞玉兔",
+   "api": "https://apiyutu.com/api.php/provide/vod/?ac=list",
+   "key": "c080"
   },
   {
    "name": "🔞老色逼",
    "api": "https://apilsbzy1.com/api.php/provide/vod/?ac=list",
-   "key": "c076"
+   "key": "c081"
   },
   {
    "name": "🔞155",
    "api": "https://155api.com/api.php/provide/vod/?ac=list",
-   "key": "c077"
+   "key": "c082"
   },
   {
    "name": "· 91md",
    "api": "https://91md.me/api.php/provide/vod/from/mdm3u8/",
-   "key": "c078"
-  },
-  {
-   "name": "沙鱼 | 采集",
-   "api": "https://shayuapi.com/api.php/provide/vod/",
-   "key": "c079"
+   "key": "c083"
   },
   {
    "name": "麻豆 | 采集",
    "api": "https://91md.me/api.php/provide/vod/",
-   "key": "c080"
+   "key": "c084"
+  },
+  {
+   "name": "沙鱼 | 采集",
+   "api": "https://shayuapi.com/api.php/provide/vod/",
+   "key": "c085"
   },
   {
    "name": "番号 | 采集",
    "api": "http://fhapi9.com/api.php/provide/vod/",
-   "key": "c081"
+   "key": "c086"
   },
   {
    "name": "辣椒 | 采集",
    "api": "https://apilj.com/api.php/provide/vod/",
-   "key": "c082"
+   "key": "c087"
   },
   {
    "name": "玉兔 | 采集",
    "api": "https://apiyutu.com/api.php/provide/vod/",
-   "key": "c083"
+   "key": "c088"
   },
   {
    "name": "森林 | 采集",
    "api": "https://slapibf.com/api.php/provide/vod/",
-   "key": "c084"
+   "key": "c089"
   },
   {
    "name": "· *辣椒资源",
    "api": "https://apilj.com/api.php/provide/vod/at/json/",
-   "key": "c085"
+   "key": "c090"
   },
   {
    "name": "乐播 | 采集",
    "api": "https://lbapi9.com/api.php/provide/vod/",
-   "key": "c086"
+   "key": "c091"
   },
   {
    "name": "💕乐播(直连)",
    "api": "https://lbapi9.com/api.php/provide/vod/?ac=list",
-   "key": "c087"
+   "key": "c092"
   },
   {
    "name": "★废柴(直连)",
    "api": "http://fhapi9.com/api.php/provide/vod/?ac=list",
-   "key": "c088"
-  },
-  {
-   "name": "大奶子 | 采集",
-   "api": "https://apidanaizi.com/api.php/provide/vod",
-   "key": "c089"
-  },
-  {
-   "name": "🔞slapibf",
-   "api": "https://slapibf.com/api.php/provide/vod/?ac=list",
-   "key": "c090"
+   "key": "c093"
   },
   {
    "name": "· *麻豆视频2",
    "api": "https://madouse.la/api.php/provide/vod/",
-   "key": "c091"
+   "key": "c094"
+  },
+  {
+   "name": "大奶子 | 采集",
+   "api": "https://apidanaizi.com/api.php/provide/vod",
+   "key": "c095"
+  },
+  {
+   "name": "🔞slapibf",
+   "api": "https://slapibf.com/api.php/provide/vod/?ac=list",
+   "key": "c096"
   },
   {
    "name": "155 | 采集",
    "api": "https://155api.com/api.php/provide/vod/",
-   "key": "c092"
+   "key": "c097"
   },
   {
    "name": "白嫖 - NSFW",
    "api": "https://www.kxgav.com/api/json.php",
-   "key": "c093"
+   "key": "c098"
   },
   {
    "name": "森林 - NSFW",
    "api": "https://beiyong.slapibf.com/api.php/provide/vod",
-   "key": "c094"
-  },
-  {
-   "name": "老色逼 - NSFW",
-   "api": "https://apilsbzy1.com/api.php/provide/vod",
-   "key": "c095"
+   "key": "c099"
   },
   {
    "name": "美少女 - NSFW",
    "api": "https://www.msnii.com/api/json.php",
-   "key": "c096"
+   "key": "c100"
+  },
+  {
+   "name": "老色逼 - NSFW",
+   "api": "https://apilsbzy1.com/api.php/provide/vod",
+   "key": "c101"
   },
   {
    "name": "黄AVZY - NSFW",
    "api": "https://www.pgxdy.com/api/json.php",
-   "key": "c097"
+   "key": "c102"
   }
  ]
 }
