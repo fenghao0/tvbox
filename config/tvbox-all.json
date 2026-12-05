@@ -2,7 +2,7 @@
  "info": {
   "title": "TVBox 全部档（普通 + 成人）",
   "count": 59,
-  "generated_at": "2026-12-06 00:04:03",
+  "generated_at": "2026-12-06 00:14:22",
   "note": "普通段在前、成人段在后，各段流畅在前；无重复",
   "source": "2026-12-05 下午成果（FongMi 格式补全）",
   "composition": "普通 25 + 成人 34"
@@ -12,7 +12,7 @@
  "sites": [
   {
    "key": "c001",
-   "name": "360zy.com",
+   "name": "360资源",
    "type": 1,
    "api": "https://360zy.com/api.php/provide/vod/?ac=list",
    "searchable": 1,
@@ -22,7 +22,7 @@
   },
   {
    "key": "c002",
-   "name": "zuida.xyz",
+   "name": "· 最大｜采集",
    "type": 1,
    "api": "https://zuida.xyz/api.php/provide/vod/",
    "searchable": 1,
@@ -32,7 +32,7 @@
   },
   {
    "key": "c003",
-   "name": "zuidazy.me",
+   "name": "最大",
    "type": 1,
    "api": "http://zuidazy.me/api.php/provide/vod",
    "searchable": 1,
@@ -42,7 +42,7 @@
   },
   {
    "key": "c004",
-   "name": "sdzyapi.com",
+   "name": "闪电资源",
    "type": 1,
    "api": "http://sdzyapi.com/api.php/provide/vod/?ac=list",
    "searchable": 1,
@@ -52,7 +52,7 @@
   },
   {
    "key": "c005",
-   "name": "360zyzz.com",
+   "name": "360zyzz",
    "type": 1,
    "api": "https://360zyzz.com/api.php/provide/vod",
    "searchable": 1,
@@ -62,7 +62,7 @@
   },
   {
    "key": "c006",
-   "name": "yayazy2.com",
+   "name": "· 丫丫｜采集",
    "type": 1,
    "api": "https://yayazy2.com/api.php/provide/vod/",
    "searchable": 1,
@@ -72,7 +72,7 @@
   },
   {
    "key": "c007",
-   "name": "yutuzy3.com",
+   "name": "· 玉兔资源",
    "type": 1,
    "api": "https://yutuzy3.com/api.php/provide/vod/",
    "searchable": 1,
@@ -82,7 +82,7 @@
   },
   {
    "key": "c008",
-   "name": "suonizy.net",
+   "name": "索尼",
    "type": 1,
    "api": "https://suonizy.net/api.php/provide/vod",
    "searchable": 1,
@@ -92,7 +92,7 @@
   },
   {
    "key": "c009",
-   "name": "suoniapi.com",
+   "name": "🐉┃索尼┃高清",
    "type": 1,
    "api": "https://suoniapi.com/api.php/provide/vod/?ac=list",
    "searchable": 1,
@@ -102,7 +102,7 @@
   },
   {
    "key": "c010",
-   "name": "api.wsyzy.net",
+   "name": "👖裤佬丨采集 「tvyuan」",
    "type": 1,
    "api": "https://api.wsyzy.net/api.php/provide/vod",
    "searchable": 1,
@@ -112,7 +112,7 @@
   },
   {
    "key": "c011",
-   "name": "cj.yayazy.net",
+   "name": "鸭鸭",
    "type": 1,
    "api": "https://cj.yayazy.net/api.php/provide/vod/?ac=list",
    "searchable": 1,
@@ -122,7 +122,7 @@
   },
   {
    "key": "c012",
-   "name": "iqiyizyapi.com",
+   "name": "爱奇艺┃采集",
    "type": 1,
    "api": "https://iqiyizyapi.com/api.php/provide/vod",
    "searchable": 1,
@@ -132,7 +132,7 @@
   },
   {
    "key": "c013",
-   "name": "taopianapi.com",
+   "name": "🕹️淘片┃采集",
    "type": 1,
    "api": "https://taopianapi.com/cjapi/mc/vod/json.html",
    "searchable": 1,
@@ -142,7 +142,7 @@
   },
   {
    "key": "c014",
-   "name": "dy.7772888.xyz",
+   "name": "采集影视",
    "type": 1,
    "api": "https://dy.7772888.xyz/api.php/tvbox",
    "searchable": 1,
@@ -152,7 +152,7 @@
   },
   {
    "key": "c015",
-   "name": "xsd.sdzyapi.com",
+   "name": "闪电",
    "type": 1,
    "api": "https://xsd.sdzyapi.com/api.php/provide/vod",
    "searchable": 1,
@@ -162,7 +162,7 @@
   },
   {
    "key": "c016",
-   "name": "api.zuidapi.com",
+   "name": "最大资源",
    "type": 1,
    "api": "https://api.zuidapi.com/api.php/provide/vod/?ac=list",
    "searchable": 1,
@@ -172,7 +172,7 @@
   },
   {
    "key": "c017",
-   "name": "api.yyzy-tv.vip",
+   "name": "优质 | 采集",
    "type": 1,
    "api": "https://api.yyzy-tv.vip/inc/apijson.php",
    "searchable": 1,
@@ -182,7 +182,7 @@
   },
   {
    "key": "c018",
-   "name": "cdn.dzzyapi.com",
+   "name": "大众影视",
    "type": 1,
    "api": "https://cdn.dzzyapi.com/api.php/provide/vod/",
    "searchable": 1,
@@ -192,7 +192,7 @@
   },
   {
    "key": "c019",
-   "name": "api.niuniuzy.me",
+   "name": "牛牛",
    "type": 1,
    "api": "https://api.niuniuzy.me/api.php/provide/vod",
    "searchable": 1,
@@ -202,7 +202,7 @@
   },
   {
    "key": "c020",
-   "name": "api.wujinapi.net",
+   "name": "无尽 | 采集",
    "type": 1,
    "api": "https://api.wujinapi.net/api.php/provide/vod/",
    "searchable": 1,
@@ -212,7 +212,7 @@
   },
   {
    "key": "c021",
-   "name": "api.guangsuapi.com",
+   "name": "光速资源┃采集",
    "type": 1,
    "api": "https://api.guangsuapi.com/api.php/provide/vod/",
    "searchable": 1,
@@ -222,7 +222,7 @@
   },
   {
    "key": "c022",
-   "name": "caiji.kuaichezy.org",
+   "name": "快车",
    "type": 1,
    "api": "https://caiji.kuaichezy.org/api.php/provide/vod",
    "searchable": 1,
@@ -232,7 +232,7 @@
   },
   {
    "key": "c023",
-   "name": "mdzyapi.com",
+   "name": "魔都资源",
    "type": 1,
    "api": "https://www.mdzyapi.com/api.php/provide/vod/?ac=list",
    "searchable": 1,
@@ -242,7 +242,7 @@
   },
   {
    "key": "c024",
-   "name": "ikunzyapi.com",
+   "name": "iKun资源┃采集",
    "type": 1,
    "api": "https://ikunzyapi.com/api.php/provide/vod",
    "searchable": 1,
@@ -252,7 +252,7 @@
   },
   {
    "key": "c025",
-   "name": "caiji.moduapi.cc",
+   "name": "魔都动漫",
    "type": 1,
    "api": "https://caiji.moduapi.cc/api.php/provide/vod",
    "searchable": 1,
