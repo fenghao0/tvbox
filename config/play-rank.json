@@ -1,6 +1,6 @@
 {
- "at": "2026-12-04 03:00:25",
- "total": 145,
+ "at": "2026-12-05 20:46:28",
+ "total": 179,
  "by_source": {
   "境外(仅参考)": 27,
   "豆包": 82,
@@ -9,7 +9,6 @@
  "note": "播放判定合并：本机 > 豆包 > 境外(仅参考)。「境外通」只表示境外能取到分片，不参与排序与分档；rank 越小越靠前。",
  "offshore_only": [
   "http://91md.me/api.php/provide/vod",
-  "http://cj.rycjapi.com/api.php/provide/vod",
   "http://hongniuzy2.com/api.php/provide/vod",
   "http://jinyingzy.com/provide/vod",
   "http://madouse.la/api.php/provide/vod",
@@ -19,6 +18,7 @@
   "https://cj.rycjapi.com/api.php/provide/vod",
   "https://cj.rycjapi.com/api.php/provide/vod/at/json",
   "https://cj.rycjapi.com/api.php/provide/vod?ac=list",
+  "https://hsckzy.xyz/api.php/provide/vod",
   "https://jinyingzy.com/api.php/provide/vod",
   "https://jyzyapi.com/api.php/provide/vod",
   "https://jyzyapi.com/provide/vod",
@@ -27,7 +27,7 @@
   "https://taopianapi.com/cjapi/mc/vod/json.html",
   "https://www.gdlsp.com/api/json.php",
   "https://www.hongniuzy2.com/api.php/provide/vod",
-  "https://www.hongniuzy2.com/api.php/provide/vod/from/hnm3u8",
+  "https://www.hongniuzy2.com/api.php/provide/vod/ac/detail",
   "https://www.hongniuzy2.com/api.php/provide/vod?ac=list",
   "https://www.hongniuzy3.com/api.php/provide/vod",
   "https://www.kxgav.com/api/json.php",
@@ -46,15 +46,7 @@
    "stalls": 3,
    "stability": "",
    "stability_ratio": 0,
-   "rank": 0
-  },
-  {
-   "api": "http://apilj.com/api.php/provide/vod/at/json",
-   "verdict": "流畅",
-   "source": "豆包",
-   "kbps": 2948,
-   "min_kbps": 2455,
-   "stalls": 0,
+   "stage": "ok",
    "rank": 0
   },
   {
@@ -66,6 +58,7 @@
    "stalls": 1,
    "stability": "jittery",
    "stability_ratio": 2.44,
+   "stage": "ok",
    "rank": 0
   },
   {
@@ -77,15 +70,7 @@
    "stalls": 0,
    "stability": "steady",
    "stability_ratio": 1.0,
-   "rank": 0
-  },
-  {
-   "api": "https://api.apibdzy.com/api.php/provide/vod",
-   "verdict": "流畅",
-   "source": "豆包",
-   "kbps": 1902,
-   "min_kbps": 893,
-   "stalls": 3,
+   "stage": "ok",
    "rank": 0
   },
   {
@@ -97,6 +82,7 @@
    "stalls": 2,
    "stability": "jittery",
    "stability_ratio": 2.3,
+   "stage": "ok",
    "rank": 0
   },
   {
@@ -108,6 +94,7 @@
    "stalls": 2,
    "stability": "jittery",
    "stability_ratio": 2.3,
+   "stage": "ok",
    "rank": 0
   },
   {
@@ -119,6 +106,7 @@
    "stalls": 0,
    "stability": "steady",
    "stability_ratio": 1.0,
+   "stage": "ok",
    "rank": 0
   },
   {
@@ -130,6 +118,7 @@
    "stalls": 0,
    "stability": "steady",
    "stability_ratio": 1.0,
+   "stage": "ok",
    "rank": 0
   },
   {
@@ -141,6 +130,7 @@
    "stalls": 0,
    "stability": "steady",
    "stability_ratio": 1.0,
+   "stage": "ok",
    "rank": 0
   },
   {
@@ -152,6 +142,7 @@
    "stalls": 1,
    "stability": "steady",
    "stability_ratio": 1.04,
+   "stage": "ok",
    "rank": 0
   },
   {
@@ -163,6 +154,7 @@
    "stalls": 2,
    "stability": "steady",
    "stability_ratio": 1.52,
+   "stage": "ok",
    "rank": 0
   },
   {
@@ -174,6 +166,7 @@
    "stalls": 0,
    "stability": "steady",
    "stability_ratio": 1.32,
+   "stage": "ok",
    "rank": 0
   },
   {
@@ -185,6 +178,7 @@
    "stalls": 0,
    "stability": "jittery",
    "stability_ratio": 2.28,
+   "stage": "ok",
    "rank": 0
   },
   {
@@ -196,6 +190,7 @@
    "stalls": 0,
    "stability": "jittery",
    "stability_ratio": 2.35,
+   "stage": "ok",
    "rank": 0
   },
   {
@@ -207,6 +202,7 @@
    "stalls": 0,
    "stability": "jittery",
    "stability_ratio": 2.35,
+   "stage": "ok",
    "rank": 0
   },
   {
@@ -218,6 +214,7 @@
    "stalls": 1,
    "stability": "steady",
    "stability_ratio": 1.0,
+   "stage": "ok",
    "rank": 0
   },
   {
@@ -229,6 +226,7 @@
    "stalls": 0,
    "stability": "steady",
    "stability_ratio": 1.81,
+   "stage": "ok",
    "rank": 0
   },
   {
@@ -240,6 +238,7 @@
    "stalls": 0,
    "stability": "steady",
    "stability_ratio": 1.99,
+   "stage": "ok",
    "rank": 0
   },
   {
@@ -251,33 +250,7 @@
    "stalls": 1,
    "stability": "steady",
    "stability_ratio": 1.26,
-   "rank": 0
-  },
-  {
-   "api": "https://jszyapi.com/api.php/provide/vod",
-   "verdict": "流畅",
-   "source": "豆包",
-   "kbps": 3469,
-   "min_kbps": 2832,
-   "stalls": 0,
-   "rank": 0
-  },
-  {
-   "api": "https://jszyapi.com/api.php/provide/vod/at/json",
-   "verdict": "流畅",
-   "source": "豆包",
-   "kbps": 3273,
-   "min_kbps": 2202,
-   "stalls": 0,
-   "rank": 0
-  },
-  {
-   "api": "https://tyyszyapi.com/api.php/provide/vod",
-   "verdict": "流畅",
-   "source": "豆包",
-   "kbps": 1742,
-   "min_kbps": 847,
-   "stalls": 2,
+   "stage": "ok",
    "rank": 0
   },
   {
@@ -289,6 +262,7 @@
    "stalls": 1,
    "stability": "jittery",
    "stability_ratio": 2.63,
+   "stage": "ok",
    "rank": 0
   },
   {
@@ -300,15 +274,7 @@
    "stalls": 1,
    "stability": "jittery",
    "stability_ratio": 2.97,
-   "rank": 0
-  },
-  {
-   "api": "https://www.iqiyizyapi.com/api.php/provide/vod/ac/detail",
-   "verdict": "流畅",
-   "source": "豆包",
-   "kbps": 3373,
-   "min_kbps": 1917,
-   "stalls": 1,
+   "stage": "ok",
    "rank": 0
   },
   {
@@ -320,6 +286,7 @@
    "stalls": 0,
    "stability": "steady",
    "stability_ratio": 1.42,
+   "stage": "ok",
    "rank": 0
   },
   {
@@ -331,6 +298,7 @@
    "stalls": 0,
    "stability": "steady",
    "stability_ratio": 1.01,
+   "stage": "ok",
    "rank": 0
   },
   {
@@ -342,6 +310,7 @@
    "stalls": 0,
    "stability": "jittery",
    "stability_ratio": 2.35,
+   "stage": "ok",
    "rank": 0
   },
   {
@@ -353,6 +322,7 @@
    "stalls": 0,
    "stability": "",
    "stability_ratio": 0,
+   "stage": "ok",
    "rank": 0
   },
   {
@@ -364,6 +334,7 @@
    "stalls": 3,
    "stability": "jittery",
    "stability_ratio": 2.58,
+   "stage": "ok",
    "rank": 2
   },
   {
@@ -375,6 +346,7 @@
    "stalls": 3,
    "stability": "jittery",
    "stability_ratio": 2.79,
+   "stage": "ok",
    "rank": 2
   },
   {
@@ -386,6 +358,7 @@
    "stalls": 0,
    "stability": "volatile",
    "stability_ratio": 7.23,
+   "stage": "ok",
    "rank": 2
   },
   {
@@ -397,6 +370,7 @@
    "stalls": 0,
    "stability": "volatile",
    "stability_ratio": 7.23,
+   "stage": "ok",
    "rank": 2
   },
   {
@@ -408,6 +382,7 @@
    "stalls": 0,
    "stability": "volatile",
    "stability_ratio": 7.23,
+   "stage": "ok",
    "rank": 2
   },
   {
@@ -419,6 +394,7 @@
    "stalls": 0,
    "stability": "steady",
    "stability_ratio": 1.02,
+   "stage": "ok",
    "rank": 2
   },
   {
@@ -430,6 +406,7 @@
    "stalls": 0,
    "stability": "steady",
    "stability_ratio": 1.02,
+   "stage": "ok",
    "rank": 2
   },
   {
@@ -441,6 +418,7 @@
    "stalls": 1,
    "stability": "jittery",
    "stability_ratio": 2.52,
+   "stage": "ok",
    "rank": 2
   },
   {
@@ -452,6 +430,7 @@
    "stalls": 3,
    "stability": "jittery",
    "stability_ratio": 2.78,
+   "stage": "ok",
    "rank": 2
   },
   {
@@ -463,6 +442,7 @@
    "stalls": 0,
    "stability": "volatile",
    "stability_ratio": 7.23,
+   "stage": "ok",
    "rank": 2
   },
   {
@@ -474,15 +454,7 @@
    "stalls": 0,
    "stability": "steady",
    "stability_ratio": 1.43,
-   "rank": 2
-  },
-  {
-   "api": "https://api.wujinapi.me/api.php/provide/vod",
-   "verdict": "偶卡",
-   "source": "豆包",
-   "kbps": 1468,
-   "min_kbps": 779,
-   "stalls": 2,
+   "stage": "ok",
    "rank": 2
   },
   {
@@ -494,6 +466,7 @@
    "stalls": 3,
    "stability": "jittery",
    "stability_ratio": 2.58,
+   "stage": "ok",
    "rank": 2
   },
   {
@@ -505,6 +478,7 @@
    "stalls": 0,
    "stability": "volatile",
    "stability_ratio": 7.23,
+   "stage": "ok",
    "rank": 2
   },
   {
@@ -516,6 +490,7 @@
    "stalls": 0,
    "stability": "volatile",
    "stability_ratio": 7.23,
+   "stage": "ok",
    "rank": 2
   },
   {
@@ -527,6 +502,7 @@
    "stalls": 2,
    "stability": "jittery",
    "stability_ratio": 2.31,
+   "stage": "ok",
    "rank": 2
   },
   {
@@ -538,6 +514,7 @@
    "stalls": 1,
    "stability": "steady",
    "stability_ratio": 1.16,
+   "stage": "ok",
    "rank": 2
   },
   {
@@ -549,6 +526,7 @@
    "stalls": 1,
    "stability": "jittery",
    "stability_ratio": 3.99,
+   "stage": "ok",
    "rank": 2
   },
   {
@@ -560,15 +538,7 @@
    "stalls": 1,
    "stability": "jittery",
    "stability_ratio": 3.99,
-   "rank": 2
-  },
-  {
-   "api": "https://cdn.dzzyapi.com/api.php/provide/vod",
-   "verdict": "偶卡",
-   "source": "豆包",
-   "kbps": 1622,
-   "min_kbps": 1004,
-   "stalls": 0,
+   "stage": "ok",
    "rank": 2
   },
   {
@@ -580,6 +550,7 @@
    "stalls": 0,
    "stability": "steady",
    "stability_ratio": 1.65,
+   "stage": "ok",
    "rank": 2
   },
   {
@@ -591,6 +562,7 @@
    "stalls": 0,
    "stability": "steady",
    "stability_ratio": 1.65,
+   "stage": "ok",
    "rank": 2
   },
   {
@@ -602,6 +574,7 @@
    "stalls": 3,
    "stability": "jittery",
    "stability_ratio": 2.79,
+   "stage": "ok",
    "rank": 2
   },
   {
@@ -613,6 +586,7 @@
    "stalls": 3,
    "stability": "jittery",
    "stability_ratio": 2.79,
+   "stage": "ok",
    "rank": 2
   },
   {
@@ -624,6 +598,7 @@
    "stalls": 3,
    "stability": "jittery",
    "stability_ratio": 2.79,
+   "stage": "ok",
    "rank": 2
   },
   {
@@ -635,6 +610,7 @@
    "stalls": 2,
    "stability": "volatile",
    "stability_ratio": 5.76,
+   "stage": "ok",
    "rank": 2
   },
   {
@@ -646,6 +622,7 @@
    "stalls": 3,
    "stability": "jittery",
    "stability_ratio": 2.79,
+   "stage": "ok",
    "rank": 2
   },
   {
@@ -657,6 +634,7 @@
    "stalls": 0,
    "stability": "steady",
    "stability_ratio": 1.42,
+   "stage": "ok",
    "rank": 2
   },
   {
@@ -668,6 +646,7 @@
    "stalls": 0,
    "stability": "steady",
    "stability_ratio": 1.42,
+   "stage": "ok",
    "rank": 2
   },
   {
@@ -679,6 +658,7 @@
    "stalls": 1,
    "stability": "steady",
    "stability_ratio": 1.0,
+   "stage": "ok",
    "rank": 2
   },
   {
@@ -690,6 +670,7 @@
    "stalls": 0,
    "stability": "volatile",
    "stability_ratio": 7.23,
+   "stage": "ok",
    "rank": 2
   },
   {
@@ -701,6 +682,7 @@
    "stalls": 0,
    "stability": "steady",
    "stability_ratio": 1.17,
+   "stage": "ok",
    "rank": 2
   },
   {
@@ -712,6 +694,7 @@
    "stalls": 0,
    "stability": "steady",
    "stability_ratio": 1.17,
+   "stage": "ok",
    "rank": 2
   },
   {
@@ -723,6 +706,7 @@
    "stalls": 0,
    "stability": "jittery",
    "stability_ratio": 2.48,
+   "stage": "ok",
    "rank": 2
   },
   {
@@ -734,6 +718,7 @@
    "stalls": 0,
    "stability": "jittery",
    "stability_ratio": 2.48,
+   "stage": "ok",
    "rank": 2
   },
   {
@@ -745,6 +730,7 @@
    "stalls": 0,
    "stability": "jittery",
    "stability_ratio": 2.18,
+   "stage": "ok",
    "rank": 2
   },
   {
@@ -756,6 +742,7 @@
    "stalls": 0,
    "stability": "steady",
    "stability_ratio": 1.92,
+   "stage": "ok",
    "rank": 2
   },
   {
@@ -767,6 +754,7 @@
    "stalls": 0,
    "stability": "steady",
    "stability_ratio": 1.65,
+   "stage": "ok",
    "rank": 2
   },
   {
@@ -778,15 +766,7 @@
    "stalls": 1,
    "stability": "steady",
    "stability_ratio": 1.0,
-   "rank": 2
-  },
-  {
-   "api": "https://tyyszy.com/api.php/provide/vod?ac=list",
-   "verdict": "偶卡",
-   "source": "豆包",
-   "kbps": 1522,
-   "min_kbps": 731,
-   "stalls": 2,
+   "stage": "ok",
    "rank": 2
   },
   {
@@ -798,6 +778,7 @@
    "stalls": 1,
    "stability": "volatile",
    "stability_ratio": 9.72,
+   "stage": "ok",
    "rank": 2
   },
   {
@@ -809,6 +790,7 @@
    "stalls": 2,
    "stability": "jittery",
    "stability_ratio": 3.17,
+   "stage": "ok",
    "rank": 2
   },
   {
@@ -820,6 +802,7 @@
    "stalls": 2,
    "stability": "jittery",
    "stability_ratio": 3.17,
+   "stage": "ok",
    "rank": 2
   },
   {
@@ -831,6 +814,7 @@
    "stalls": 0,
    "stability": "steady",
    "stability_ratio": 1.87,
+   "stage": "ok",
    "rank": 2
   },
   {
@@ -842,6 +826,7 @@
    "stalls": 0,
    "stability": "volatile",
    "stability_ratio": 7.23,
+   "stage": "ok",
    "rank": 2
   },
   {
@@ -853,6 +838,7 @@
    "stalls": 1,
    "stability": "volatile",
    "stability_ratio": 7.07,
+   "stage": "ok",
    "rank": 3
   },
   {
@@ -864,6 +850,7 @@
    "stalls": 1,
    "stability": "steady",
    "stability_ratio": 1.64,
+   "stage": "ok",
    "rank": 3
   },
   {
@@ -875,6 +862,7 @@
    "stalls": 1,
    "stability": "volatile",
    "stability_ratio": 7.07,
+   "stage": "ok",
    "rank": 3
   },
   {
@@ -886,6 +874,7 @@
    "stalls": 2,
    "stability": "jittery",
    "stability_ratio": 3.79,
+   "stage": "ok",
    "rank": 3
   },
   {
@@ -897,6 +886,7 @@
    "stalls": 2,
    "stability": "jittery",
    "stability_ratio": 3.79,
+   "stage": "ok",
    "rank": 3
   },
   {
@@ -908,6 +898,7 @@
    "stalls": 0,
    "stability": "",
    "stability_ratio": 0,
+   "stage": "ok",
    "rank": 3
   },
   {
@@ -919,6 +910,7 @@
    "stalls": 3,
    "stability": "jittery",
    "stability_ratio": 3.24,
+   "stage": "ok",
    "rank": 3
   },
   {
@@ -930,6 +922,7 @@
    "stalls": 1,
    "stability": "jittery",
    "stability_ratio": 3.17,
+   "stage": "ok",
    "rank": 3
   },
   {
@@ -941,6 +934,7 @@
    "stalls": 3,
    "stability": "jittery",
    "stability_ratio": 3.24,
+   "stage": "ok",
    "rank": 3
   },
   {
@@ -952,6 +946,7 @@
    "stalls": 3,
    "stability": "jittery",
    "stability_ratio": 3.24,
+   "stage": "ok",
    "rank": 3
   },
   {
@@ -963,6 +958,7 @@
    "stalls": 0,
    "stability": "steady",
    "stability_ratio": 1.9,
+   "stage": "ok",
    "rank": 3
   },
   {
@@ -974,6 +970,7 @@
    "stalls": 0,
    "stability": "steady",
    "stability_ratio": 1.9,
+   "stage": "ok",
    "rank": 3
   },
   {
@@ -985,6 +982,7 @@
    "stalls": 2,
    "stability": "volatile",
    "stability_ratio": 9.19,
+   "stage": "ok",
    "rank": 3
   },
   {
@@ -996,6 +994,7 @@
    "stalls": 2,
    "stability": "volatile",
    "stability_ratio": 5.41,
+   "stage": "ok",
    "rank": 3
   },
   {
@@ -1007,6 +1006,7 @@
    "stalls": 10,
    "stability": "volatile",
    "stability_ratio": 6.54,
+   "stage": "ok",
    "rank": 3
   },
   {
@@ -1018,6 +1018,7 @@
    "stalls": 2,
    "stability": "volatile",
    "stability_ratio": 5.41,
+   "stage": "ok",
    "rank": 3
   },
   {
@@ -1029,6 +1030,7 @@
    "stalls": 2,
    "stability": "volatile",
    "stability_ratio": 5.41,
+   "stage": "ok",
    "rank": 3
   },
   {
@@ -1040,6 +1042,7 @@
    "stalls": 2,
    "stability": "volatile",
    "stability_ratio": 5.41,
+   "stage": "ok",
    "rank": 3
   },
   {
@@ -1051,6 +1054,7 @@
    "stalls": 1,
    "stability": "volatile",
    "stability_ratio": 5.9,
+   "stage": "ok",
    "rank": 3
   },
   {
@@ -1062,6 +1066,7 @@
    "stalls": 1,
    "stability": "volatile",
    "stability_ratio": 5.9,
+   "stage": "ok",
    "rank": 3
   },
   {
@@ -1073,6 +1078,7 @@
    "stalls": 2,
    "stability": "jittery",
    "stability_ratio": 2.92,
+   "stage": "ok",
    "rank": 3
   },
   {
@@ -1084,6 +1090,7 @@
    "stalls": 2,
    "stability": "jittery",
    "stability_ratio": 2.92,
+   "stage": "ok",
    "rank": 3
   },
   {
@@ -1095,6 +1102,7 @@
    "stalls": 3,
    "stability": "volatile",
    "stability_ratio": 11.46,
+   "stage": "ok",
    "rank": 3
   },
   {
@@ -1106,6 +1114,7 @@
    "stalls": 2,
    "stability": "steady",
    "stability_ratio": 1.25,
+   "stage": "ok",
    "rank": 3
   },
   {
@@ -1117,6 +1126,7 @@
    "stalls": 2,
    "stability": "steady",
    "stability_ratio": 1.54,
+   "stage": "ok",
    "rank": 3
   },
   {
@@ -1128,6 +1138,7 @@
    "stalls": 0,
    "stability": "jittery",
    "stability_ratio": 2.89,
+   "stage": "ok",
    "rank": 3
   },
   {
@@ -1139,6 +1150,7 @@
    "stalls": 3,
    "stability": "jittery",
    "stability_ratio": 3.24,
+   "stage": "ok",
    "rank": 3
   },
   {
@@ -1150,6 +1162,7 @@
    "stalls": 3,
    "stability": "volatile",
    "stability_ratio": 7.54,
+   "stage": "ok",
    "rank": 3
   },
   {
@@ -1161,6 +1174,7 @@
    "stalls": 2,
    "stability": "jittery",
    "stability_ratio": 4.16,
+   "stage": "ok",
    "rank": 3
   },
   {
@@ -1172,6 +1186,7 @@
    "stalls": 1,
    "stability": "jittery",
    "stability_ratio": 4.04,
+   "stage": "ok",
    "rank": 3
   },
   {
@@ -1183,6 +1198,7 @@
    "stalls": 1,
    "stability": "steady",
    "stability_ratio": 1.28,
+   "stage": "ok",
    "rank": 3
   },
   {
@@ -1194,6 +1210,7 @@
    "stalls": 1,
    "stability": "jittery",
    "stability_ratio": 3.81,
+   "stage": "ok",
    "rank": 3
   },
   {
@@ -1205,6 +1222,7 @@
    "stalls": 2,
    "stability": "steady",
    "stability_ratio": 1.82,
+   "stage": "ok",
    "rank": 3
   },
   {
@@ -1216,6 +1234,7 @@
    "stalls": 1,
    "stability": "jittery",
    "stability_ratio": 4.6,
+   "stage": "ok",
    "rank": 3
   },
   {
@@ -1227,6 +1246,7 @@
    "stalls": 1,
    "stability": "steady",
    "stability_ratio": 1.04,
+   "stage": "ok",
    "rank": 3
   },
   {
@@ -1238,6 +1258,7 @@
    "stalls": 1,
    "stability": "steady",
    "stability_ratio": 1.04,
+   "stage": "ok",
    "rank": 3
   },
   {
@@ -1249,6 +1270,7 @@
    "stalls": 1,
    "stability": "steady",
    "stability_ratio": 1.36,
+   "stage": "ok",
    "rank": 3
   },
   {
@@ -1260,6 +1282,7 @@
    "stalls": 3,
    "stability": "jittery",
    "stability_ratio": 4.12,
+   "stage": "ok",
    "rank": 3
   },
   {
@@ -1271,15 +1294,7 @@
    "stalls": 2,
    "stability": "jittery",
    "stability_ratio": 3.79,
-   "rank": 3
-  },
-  {
-   "api": "https://cj.lziapi.com/api.php/provide/vod?ac=list",
-   "verdict": "卡",
-   "source": "豆包",
-   "kbps": 8848,
-   "min_kbps": 2851,
-   "stalls": 7,
+   "stage": "ok",
    "rank": 3
   },
   {
@@ -1291,6 +1306,7 @@
    "stalls": 1,
    "stability": "steady",
    "stability_ratio": 1.17,
+   "stage": "ok",
    "rank": 3
   },
   {
@@ -1302,6 +1318,7 @@
    "stalls": 5,
    "stability": "steady",
    "stability_ratio": 1.06,
+   "stage": "ok",
    "rank": 3
   },
   {
@@ -1313,6 +1330,7 @@
    "stalls": 5,
    "stability": "steady",
    "stability_ratio": 1.06,
+   "stage": "ok",
    "rank": 3
   },
   {
@@ -1324,6 +1342,7 @@
    "stalls": 2,
    "stability": "jittery",
    "stability_ratio": 2.42,
+   "stage": "ok",
    "rank": 3
   },
   {
@@ -1335,6 +1354,7 @@
    "stalls": 3,
    "stability": "jittery",
    "stability_ratio": 3.24,
+   "stage": "ok",
    "rank": 3
   },
   {
@@ -1346,6 +1366,7 @@
    "stalls": 3,
    "stability": "jittery",
    "stability_ratio": 3.24,
+   "stage": "ok",
    "rank": 3
   },
   {
@@ -1357,6 +1378,7 @@
    "stalls": 0,
    "stability": "volatile",
    "stability_ratio": 5.01,
+   "stage": "ok",
    "rank": 3
   },
   {
@@ -1368,6 +1390,7 @@
    "stalls": 1,
    "stability": "jittery",
    "stability_ratio": 3.84,
+   "stage": "ok",
    "rank": 3
   },
   {
@@ -1379,15 +1402,7 @@
    "stalls": 1,
    "stability": "volatile",
    "stability_ratio": 8.36,
-   "rank": 3
-  },
-  {
-   "api": "https://iqiyizyapi.com/api.php/provide/vod",
-   "verdict": "卡",
-   "source": "豆包",
-   "kbps": 16801,
-   "min_kbps": 6031,
-   "stalls": 6,
+   "stage": "ok",
    "rank": 3
   },
   {
@@ -1399,6 +1414,7 @@
    "stalls": 3,
    "stability": "volatile",
    "stability_ratio": 6.07,
+   "stage": "ok",
    "rank": 3
   },
   {
@@ -1410,6 +1426,7 @@
    "stalls": 2,
    "stability": "jittery",
    "stability_ratio": 2.83,
+   "stage": "ok",
    "rank": 3
   },
   {
@@ -1421,6 +1438,7 @@
    "stalls": 1,
    "stability": "jittery",
    "stability_ratio": 3.99,
+   "stage": "ok",
    "rank": 3
   },
   {
@@ -1432,6 +1450,7 @@
    "stalls": 2,
    "stability": "volatile",
    "stability_ratio": 8.19,
+   "stage": "ok",
    "rank": 3
   },
   {
@@ -1443,6 +1462,7 @@
    "stalls": 2,
    "stability": "volatile",
    "stability_ratio": 9.19,
+   "stage": "ok",
    "rank": 3
   },
   {
@@ -1454,6 +1474,7 @@
    "stalls": 1,
    "stability": "jittery",
    "stability_ratio": 4.66,
+   "stage": "ok",
    "rank": 3
   },
   {
@@ -1465,6 +1486,7 @@
    "stalls": 1,
    "stability": "jittery",
    "stability_ratio": 4.66,
+   "stage": "ok",
    "rank": 3
   },
   {
@@ -1476,6 +1498,7 @@
    "stalls": 2,
    "stability": "jittery",
    "stability_ratio": 3.56,
+   "stage": "ok",
    "rank": 3
   },
   {
@@ -1487,6 +1510,7 @@
    "stalls": 2,
    "stability": "volatile",
    "stability_ratio": 9.19,
+   "stage": "ok",
    "rank": 3
   },
   {
@@ -1498,6 +1522,7 @@
    "stalls": 2,
    "stability": "volatile",
    "stability_ratio": 9.19,
+   "stage": "ok",
    "rank": 3
   },
   {
@@ -1509,6 +1534,7 @@
    "stalls": 2,
    "stability": "volatile",
    "stability_ratio": 9.19,
+   "stage": "ok",
    "rank": 3
   },
   {
@@ -1520,6 +1546,7 @@
    "stalls": 1,
    "stability": "steady",
    "stability_ratio": 1.0,
+   "stage": "ok",
    "rank": 3
   },
   {
@@ -1531,6 +1558,7 @@
    "stalls": 3,
    "stability": "jittery",
    "stability_ratio": 4.12,
+   "stage": "ok",
    "rank": 3
   },
   {
@@ -1542,6 +1570,7 @@
    "stalls": 0,
    "stability": "jittery",
    "stability_ratio": 4.6,
+   "stage": "ok",
    "rank": 3
   },
   {
@@ -1553,6 +1582,7 @@
    "stalls": 3,
    "stability": "jittery",
    "stability_ratio": 4.12,
+   "stage": "ok",
    "rank": 3
   },
   {
@@ -1564,6 +1594,7 @@
    "stalls": 2,
    "stability": "jittery",
    "stability_ratio": 3.56,
+   "stage": "ok",
    "rank": 3
   },
   {
@@ -1575,6 +1606,7 @@
    "stalls": 2,
    "stability": "volatile",
    "stability_ratio": 9.19,
+   "stage": "ok",
    "rank": 3
   },
   {
@@ -1586,6 +1618,7 @@
    "stalls": 1,
    "stability": "volatile",
    "stability_ratio": 21.07,
+   "stage": "ok",
    "rank": 3
   },
   {
@@ -1597,6 +1630,7 @@
    "stalls": 0,
    "stability": "steady",
    "stability_ratio": 1.07,
+   "stage": "ok",
    "rank": 3
   },
   {
@@ -1608,7 +1642,368 @@
    "stalls": 2,
    "stability": "jittery",
    "stability_ratio": 2.47,
+   "stage": "ok",
    "rank": 3
+  },
+  {
+   "api": "http://110.42.66.100:12678/api.php",
+   "verdict": "",
+   "source": "本机",
+   "stage": "list",
+   "note": "HTTPError: HTTP Error 502: Bad Gateway",
+   "rank": 9
+  },
+  {
+   "api": "http://154.219.117.232:9981/jacloudapi.php/provide/vod",
+   "verdict": "",
+   "source": "本机",
+   "stage": "detail",
+   "note": "多片源全部失败：无 m3u8 直链",
+   "rank": 9
+  },
+  {
+   "api": "http://apilj.com/api.php/provide/vod/at/json",
+   "verdict": "",
+   "source": "本机",
+   "stage": "segment",
+   "note": "HTTPError: HTTP Error 404: Not Found",
+   "rank": 9
+  },
+  {
+   "api": "http://cj.lziapi.com/api.php/provide/vod",
+   "verdict": "",
+   "source": "本机",
+   "stage": "m3u8",
+   "note": "多片源全部失败：HTTPError: HTTP Error 404: Not Found",
+   "rank": 9
+  },
+  {
+   "api": "http://cj.lziapi.com/api.php/provide/vod?ac=list",
+   "verdict": "",
+   "source": "本机",
+   "stage": "m3u8",
+   "note": "多片源全部失败：HTTPError: HTTP Error 404: Not Found",
+   "rank": 9
+  },
+  {
+   "api": "http://so.yinpai.xyz/wanpan.php?type=quark|uc|baidu|tianyi|xunlei|123",
+   "verdict": "",
+   "source": "本机",
+   "stage": "detail",
+   "note": "无 m3u8 直链",
+   "rank": 9
+  },
+  {
+   "api": "http://tyyszy.com/api.php/provide/vod",
+   "verdict": "",
+   "source": "本机",
+   "stage": "m3u8",
+   "note": "多片源全部失败：URLError: <urlopen error _ssl.c:993: The",
+   "rank": 9
+  },
+  {
+   "api": "https://api.apibdzy.com/api.php/provide/vod",
+   "verdict": "",
+   "source": "本机",
+   "stage": "m3u8",
+   "note": "多片源全部失败：HTTPError: HTTP Error 403: Forbidden",
+   "rank": 9
+  },
+  {
+   "api": "https://api.apibdzy.com/api.php/provide/vod/ac/detail",
+   "verdict": "",
+   "source": "本机",
+   "stage": "m3u8",
+   "note": "多片源全部失败：HTTPError: HTTP Error 403: Forbidden",
+   "rank": 9
+  },
+  {
+   "api": "https://api.apibdzy.com/api.php/provide/vod?ac=list",
+   "verdict": "",
+   "source": "本机",
+   "stage": "m3u8",
+   "note": "多片源全部失败：HTTPError: HTTP Error 403: Forbidden",
+   "rank": 9
+  },
+  {
+   "api": "https://api.juliang.live/api/provide/vod",
+   "verdict": "",
+   "source": "本机",
+   "stage": "m3u8",
+   "note": "多片源全部失败：HTTPError: HTTP Error 403: Forbidden",
+   "rank": 9
+  },
+  {
+   "api": "https://api.ukuapi.com/api.php/provide/vod?ac=list",
+   "verdict": "",
+   "source": "本机",
+   "stage": "segment",
+   "note": "HTTPError: HTTP Error 404: Not Found",
+   "rank": 9
+  },
+  {
+   "api": "https://api.vnzyz.com/api.php/provide/vod",
+   "verdict": "",
+   "source": "本机",
+   "stage": "m3u8",
+   "note": "多片源全部失败：HTTPError: HTTP Error 404: Not Found",
+   "rank": 9
+  },
+  {
+   "api": "https://api.wujinapi.me/api.php/provide/vod",
+   "verdict": "",
+   "source": "本机",
+   "stage": "list",
+   "note": "URLError: <urlopen error _ssl.c:993: The handshake",
+   "rank": 9
+  },
+  {
+   "api": "https://api.wujinapi.me/api.php/provide/vod?ac=list",
+   "verdict": "",
+   "source": "本机",
+   "stage": "list",
+   "note": "URLError: <urlopen error _ssl.c:993: The handshake",
+   "rank": 9
+  },
+  {
+   "api": "https://api.xiaojizy.live/provide/vod",
+   "verdict": "",
+   "source": "本机",
+   "stage": "m3u8",
+   "note": "多片源全部失败：TimeoutError: The read operation timed o",
+   "rank": 9
+  },
+  {
+   "api": "https://api.zeqaht.com/api.php/provide/vod/ac/detail",
+   "verdict": "",
+   "source": "本机",
+   "stage": "m3u8",
+   "note": "多片源全部失败：URLError: <urlopen error [SSL: UNEXPECTE",
+   "rank": 9
+  },
+  {
+   "api": "https://apibfzy.com/api.php/provide/vod/ac/detail",
+   "verdict": "",
+   "source": "本机",
+   "stage": "m3u8",
+   "note": "多片源全部失败：HTTPError: HTTP Error 404: Not Found",
+   "rank": 9
+  },
+  {
+   "api": "https://apilj.com/api.php/provide/vod/at/json",
+   "verdict": "",
+   "source": "本机",
+   "stage": "segment",
+   "note": "HTTPError: HTTP Error 404: Not Found",
+   "rank": 9
+  },
+  {
+   "api": "https://app.bfzyapi.com/api.php/provide/vod",
+   "verdict": "",
+   "source": "本机",
+   "stage": "m3u8",
+   "note": "多片源全部失败：HTTPError: HTTP Error 404: Not Found",
+   "rank": 9
+  },
+  {
+   "api": "https://bfzyapi.com/api.php/provide/vod",
+   "verdict": "",
+   "source": "本机",
+   "stage": "m3u8",
+   "note": "多片源全部失败：HTTPError: HTTP Error 404: Not Found",
+   "rank": 9
+  },
+  {
+   "api": "https://bfzyapi.com/api.php/provide/vod?ac=list",
+   "verdict": "",
+   "source": "本机",
+   "stage": "m3u8",
+   "note": "多片源全部失败：HTTPError: HTTP Error 404: Not Found",
+   "rank": 9
+  },
+  {
+   "api": "https://caiji.maotaizy.cc/api.php/provide/vod",
+   "verdict": "",
+   "source": "本机",
+   "stage": "m3u8",
+   "note": "多片源全部失败：URLError: <urlopen error [WinError 10053",
+   "rank": 9
+  },
+  {
+   "api": "https://caiji.maotaizy.cc/api.php/provide/vod?ac=list",
+   "verdict": "",
+   "source": "本机",
+   "stage": "m3u8",
+   "note": "多片源全部失败：URLError: <urlopen error [WinError 10053",
+   "rank": 9
+  },
+  {
+   "api": "https://cdn.dzzyapi.com/api.php/provide/vod",
+   "verdict": "",
+   "source": "本机",
+   "stage": "duration",
+   "note": "多片源全部失败：单集仅 122s（< 300s，疑似假播放地址）",
+   "rank": 9
+  },
+  {
+   "api": "https://cj.lzcaiji.com/api.php/provide/vod",
+   "verdict": "",
+   "source": "本机",
+   "stage": "m3u8",
+   "note": "多片源全部失败：HTTPError: HTTP Error 404: Not Found",
+   "rank": 9
+  },
+  {
+   "api": "https://cj.lziapi.com/api.php/provide/vod",
+   "verdict": "",
+   "source": "本机",
+   "stage": "m3u8",
+   "note": "多片源全部失败：HTTPError: HTTP Error 404: Not Found",
+   "rank": 9
+  },
+  {
+   "api": "https://cj.lziapi.com/api.php/provide/vod?ac=list",
+   "verdict": "",
+   "source": "本机",
+   "stage": "m3u8",
+   "note": "多片源全部失败：HTTPError: HTTP Error 404: Not Found",
+   "rank": 9
+  },
+  {
+   "api": "https://iqiyizyapi.com/api.php/provide/vod",
+   "verdict": "",
+   "source": "本机",
+   "stage": "m3u8",
+   "note": "多片源全部失败：URLError: <urlopen error [SSL: UNEXPECTE",
+   "rank": 9
+  },
+  {
+   "api": "https://jszyapi.com/api.php/provide/vod",
+   "verdict": "",
+   "source": "本机",
+   "stage": "m3u8",
+   "note": "多片源全部失败：RemoteDisconnected: Remote end closed co",
+   "rank": 9
+  },
+  {
+   "api": "https://jszyapi.com/api.php/provide/vod/at/json",
+   "verdict": "",
+   "source": "本机",
+   "stage": "m3u8",
+   "note": "多片源全部失败：RemoteDisconnected: Remote end closed co",
+   "rank": 9
+  },
+  {
+   "api": "https://jszyapi.com/api.php/provide/vod?ac=list",
+   "verdict": "",
+   "source": "本机",
+   "stage": "m3u8",
+   "note": "多片源全部失败：RemoteDisconnected: Remote end closed co",
+   "rank": 9
+  },
+  {
+   "api": "https://lbapi9.com/api.php/provide/vod",
+   "verdict": "",
+   "source": "本机",
+   "stage": "segment",
+   "note": "多片源全部失败：HTTPError: HTTP Error 404: Not Found",
+   "rank": 9
+  },
+  {
+   "api": "https://lbapi9.com/api.php/provide/vod?ac=list",
+   "verdict": "",
+   "source": "本机",
+   "stage": "segment",
+   "note": "HTTPError: HTTP Error 404: Not Found",
+   "rank": 9
+  },
+  {
+   "api": "https://lzizy1.com/api.php/provide/vod",
+   "verdict": "",
+   "source": "本机",
+   "stage": "m3u8",
+   "note": "多片源全部失败：HTTPError: HTTP Error 404: Not Found",
+   "rank": 9
+  },
+  {
+   "api": "https://mtzy5.com/api.php/provide/vod",
+   "verdict": "",
+   "source": "本机",
+   "stage": "m3u8",
+   "note": "多片源全部失败：URLError: <urlopen error [WinError 10053",
+   "rank": 9
+  },
+  {
+   "api": "https://naixxzy.com/api.php/provide/vod",
+   "verdict": "",
+   "source": "本机",
+   "stage": "segment",
+   "note": "HTTPError: HTTP Error 404: file not found",
+   "rank": 9
+  },
+  {
+   "api": "https://tyyszy.com/api.php/provide/vod",
+   "verdict": "",
+   "source": "本机",
+   "stage": "m3u8",
+   "note": "多片源全部失败：URLError: <urlopen error _ssl.c:993: The",
+   "rank": 9
+  },
+  {
+   "api": "https://tyyszy.com/api.php/provide/vod?ac=list",
+   "verdict": "",
+   "source": "本机",
+   "stage": "m3u8",
+   "note": "多片源全部失败：URLError: <urlopen error _ssl.c:993: The",
+   "rank": 9
+  },
+  {
+   "api": "https://tyyszyapi.com/api.php/provide/vod",
+   "verdict": "",
+   "source": "本机",
+   "stage": "m3u8",
+   "note": "多片源全部失败：URLError: <urlopen error _ssl.c:993: The",
+   "rank": 9
+  },
+  {
+   "api": "https://vnzyz.com/api.php/provide/vod?ac=list",
+   "verdict": "",
+   "source": "本机",
+   "stage": "m3u8",
+   "note": "多片源全部失败：HTTPError: HTTP Error 404: Not Found",
+   "rank": 9
+  },
+  {
+   "api": "https://www.heiliaozyapi.com/api.php/provide/vod",
+   "verdict": "",
+   "source": "本机",
+   "stage": "segment",
+   "note": "多片源全部失败：分片非视频（image 545275B）",
+   "rank": 9
+  },
+  {
+   "api": "https://www.iqiyizyapi.com/api.php/provide/vod",
+   "verdict": "",
+   "source": "本机",
+   "stage": "m3u8",
+   "note": "多片源全部失败：URLError: <urlopen error [SSL: UNEXPECTE",
+   "rank": 9
+  },
+  {
+   "api": "https://www.iqiyizyapi.com/api.php/provide/vod/ac/detail",
+   "verdict": "",
+   "source": "本机",
+   "stage": "segment",
+   "note": "多片源全部失败：分片非视频（image 514631B）",
+   "rank": 9
+  },
+  {
+   "api": "https://www.jingpinx.com/api.php/provide/vod",
+   "verdict": "",
+   "source": "本机",
+   "stage": "segment",
+   "note": "HTTPError: HTTP Error 404: Not Found",
+   "rank": 9
   }
  ]
 }
