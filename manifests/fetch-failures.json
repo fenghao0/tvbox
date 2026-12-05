@@ -1,9 +1,0 @@
-{
- "at": "2026-12-04 11:19 UTC+8",
- "failed": [
-  "qist/tvbox/99188.json",
-  "wwen1333/tvbox-source-harvester/output/tvbox.json",
-  "zknjjjx/tvbox/tvbox.json"
- ],
- "failed_count": 3
-}
