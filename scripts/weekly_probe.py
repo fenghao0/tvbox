@@ -133,7 +133,7 @@ def main():
     print("  持续播放 %d 个（流畅 %d）"
           % (summary["play_tested"], summary["smooth"]))
     print("  分档: %s" % " ".join("%s=%d" % kv for kv in sorted(tiers.items())))
-    print("[输出] %s" % sp)
+    print("输出：%s" % sp)
     return 0
 
 
