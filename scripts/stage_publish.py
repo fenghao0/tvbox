@@ -161,10 +161,14 @@ def main():
 
     # 合并排名：本机 > 豆包 > 境外（仅参考）
     run("build_play_rank.py")
-    # 重新分档：零网络入口
-    rc = run("probe_sources.py", extra_env={"PROBE_REGROUP_ONLY": "1"})
+
+    # 2026-12-05 改为调用 build_tiers.py（三档模型）。
+    # 不再调 probe_sources.py --regroup-only：
+    #   它用「按 name 匹配 + 四档模型」出配置，
+    #   会把 build_tiers.py 筛好的三档覆盖成 137/41/252。
+    rc = run("build_tiers.py", limit=300)
     if rc != 0:
-        print("[失败] 重新分档失败", file=sys.stderr)
+        print("[失败] 三档生成失败", file=sys.stderr)
         return 1
     # 多格式导出
     run("export_formats.py")
