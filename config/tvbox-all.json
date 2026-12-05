@@ -1,9 +1,9 @@
 {
  "info": {
   "title": "TVBox 全部档（普通+成人）",
-  "count": 102,
+  "count": 104,
   "note": "2026-12-05 全部直连、只放可播；普通流畅→普通偶卡→成人流畅→成人偶卡",
-  "composition": "普通 55 + 成人 47"
+  "composition": "普通 55 + 成人 49"
  },
  "sites": [
   {
@@ -515,6 +515,16 @@
    "name": "黄AVZY - NSFW",
    "api": "https://www.pgxdy.com/api/json.php",
    "key": "c102"
+  },
+  {
+   "name": "U酷影视",
+   "api": "https://api.ukuapi88.com/api.php/provide/vod",
+   "key": "c103"
+  },
+  {
+   "name": "黄色仓库",
+   "api": "https://hsckzy.xyz/api.php/provide/vod",
+   "key": "c104"
   }
  ]
 }
