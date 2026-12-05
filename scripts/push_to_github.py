@@ -52,7 +52,8 @@ FILES = [
     "config/status.json",              # 验活快照（归属判定依据）
     "config/play-rank.json",           # 播放排名（可播判定依据）
     "config/library-truth.json",       # 同库真值（去重依据）
-    "config/blacklist.json",           # 源黑名单（永久排除）
+    "config/blacklist.json",           # 黑名单：永不准入
+    "config/adult-override.json",      # 人工判定档位：强制归指定档
     "config/latest-summary.json",      # 段二汇报用的汇总
     "config/sub/healthy.json",         # 档位规模统计
     "config/sub/mirrors.json",         # 镜像地址
