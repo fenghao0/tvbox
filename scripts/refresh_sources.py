@@ -24,6 +24,9 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+# 2026-12-04：统一网络出口（必须直连，见 scripts/net.py）
+import net  # noqa: E402
+
 from datetime import datetime, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -110,7 +113,7 @@ def api(url):
 
     def _do():
         try:
-            with urllib.request.urlopen(req, timeout=API_TIMEOUT) as r:
+            with net.open_direct(req, timeout=API_TIMEOUT) as r:
                 box["data"] = json.loads(r.read().decode("utf-8"))
         except Exception as error:  # noqa: BLE001
             box["error"] = error
@@ -132,7 +135,7 @@ def fetch_text(repo, branch, path):
         url = base % (repo, branch, urllib.parse.quote(path))
         try:
             req = urllib.request.Request(url, headers={"User-Agent": "tvbox"})
-            with urllib.request.urlopen(req, timeout=FETCH_TIMEOUT) as r:
+            with net.open_direct(req, timeout=FETCH_TIMEOUT) as r:
                 if getattr(r, "status", 200) == 200:
                     return r.read().decode("utf-8-sig", errors="replace")
         except Exception:  # noqa: BLE001
@@ -532,6 +535,9 @@ def main():
     print("[完成] 保留 %d，剔除 %d，新增 %d" % (len(kept), len(removed), len(added)))
     return 0
 
+
+# 2026-12-04：确认本批从国内直连视角跑（非 CN 出口直接中止）
+net.assert_direct()
 
 if __name__ == "__main__":
     sys.exit(main())
