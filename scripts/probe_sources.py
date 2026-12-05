@@ -66,6 +66,11 @@ MAX_RESPONSE_BYTES = 8 * 1024 * 1024
 HOST_DELAY = float(os.environ.get("PROBE_HOST_DELAY", "0.5"))
 # 2026-12-03 限流防护①：不同域名并发上限 32 -> 8。
 # 实测涉及 176 个域名，32 并发对源站压力偏大。
+# 2026-12-04：统一网络出口。必须直连 —— 本机开着 Clash 系统代理，
+# urllib 会自动读注册表走代理，导致所有请求从东京出口发出。
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import net  # noqa: E402
+
 HOST_CONCURRENCY = int(os.environ.get("PROBE_HOST_CONCURRENCY", "8"))
 # 2026-12-03 限流防护③：多形态变体只在首个形态失败时启用。
 # 设为 0 可恢复「每个变体都试」的旧行为。
@@ -521,7 +526,7 @@ def probe_4k(site, url):
     """
     try:
         request = urllib.request.Request(url, headers=UA, method="GET")
-        with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
+        with net.open_direct(request, timeout=TIMEOUT) as response:
             body = response.read(MAX_RESPONSE_BYTES).decode("utf-8", errors="replace")
     except Exception:  # noqa: BLE001 - 4K 检测失败不影响主验活结论
         return None
@@ -539,7 +544,7 @@ def probe_4k(site, url):
         try:
             cat_url = "%s&t=%s" % (url, urllib.parse.quote(str(tid)))
             request = urllib.request.Request(cat_url, headers=UA, method="GET")
-            with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
+            with net.open_direct(request, timeout=TIMEOUT) as response:
                 cat_body = response.read(MAX_RESPONSE_BYTES).decode("utf-8", errors="replace")
             obj = json.loads(cat_body.lstrip("\ufeff \r\n\t"))
             page_items = obj.get("list") or []
@@ -800,7 +805,7 @@ def _probe_one_url(site, url, started, elapsed):
         attempts += 1
         try:
             request = urllib.request.Request(url, headers=UA, method="GET")
-            with urllib.request.urlopen(request, timeout=timeout) as response:
+            with net.open_direct(request, timeout=timeout) as response:
                 status = getattr(response, "status", 200)
                 if status != 200:
                     result = "HTTP_%s" % status
@@ -1247,12 +1252,46 @@ def dedupe_by_library(sites):
     PLAY_BETTER = {"流畅": 0, "偶卡": 1, "卡顿": 2, "卡": 3, "不能播": 4}
     STAB_BETTER = {"steady": 0, "jittery": 1, "volatile": 2}
 
+    # 2026-12-04（豆包 53 修法 B/C）：**硬闸**。
+    #
+    # 背景：play-rank.json 是 11:19 生成的，那时播放层还没测完，
+    # 用的是 extract_m3u8 逻辑，**把 HTML 播放页也当成能播**。
+    # 实测 36 个不可播源被判「流畅/偶卡/卡顿」。
+    #
+    # 后果（豆包 53 第四节）：13 人组「光速/索尼/红牛/豪华/金鹰」里有 5 个是
+    # html_player 被判「偶卡」，而真正可播的可能被判「卡顿」——
+    #   html_player 偶卡(1) < 可播但卡顿(2)
+    # **去重会保留一个播不了的源，把能播的删掉，比不去重更糟。**
+    #
+    # 所以这里不信 play-rank，直接按本轮 m3u8 实测结果压：
+    # 不可播的一律返回 (9, 9, 9, 9, 99)，排到最后，不参与代表竞争。
+    _BAD_VERDICTS = {"html_player", "html_junk", "dead_404", "dead_dns",
+                     "dead_http", "dead_api"}
+    _m3u8_verdict = {}
+    try:
+        _mp = os.path.join(OUT_DIR_ABS, "..", "data", "m3u8-tvbox-real-v2.json")
+        if not os.path.exists(_mp):
+            _mp = os.path.join(OUT_DIR_ABS, "m3u8-tvbox-real-v2.json")
+        if os.path.exists(_mp):
+            with open(_mp, encoding="utf-8") as _f:
+                for _nm, _v in (json.load(_f).get("sources") or {}).items():
+                    _k = normalize_api(_v.get("api", ""))
+                    if _k:
+                        _m3u8_verdict[_k] = _v.get("verdict")
+    except (OSError, ValueError):
+        _m3u8_verdict = {}
+
     def quality(s):
         """组内选代表的质量键：越小越好。
 
         顺序：流畅度 > 稳定性 > 本轮可用 > 条目多 > 名字短
+
+        2026-12-04（豆包 53）：m3u8 实测不可播的源直接排到最后。
         """
         k = normalize_api(s.get("api", ""))
+        # 硬闸：实测不可播 → 不参与代表竞争
+        if _m3u8_verdict.get(k) in _BAD_VERDICTS:
+            return (9, 9, 9, 9, 99)
         pe = play_rank.get(k) or {}
         return (
             PLAY_BETTER.get(pe.get("verdict"), 9),      # 播放判定
@@ -1638,7 +1677,7 @@ def classify_by_content(api, timeout=None):
              if k.lower() not in ("ac", "t", "pg")]
         url = make_probe_url(api, ac="list")
         req = urllib.request.Request(url, headers=UA, method="GET")
-        with urllib.request.urlopen(req, timeout=timeout or TIMEOUT) as r:
+        with net.open_direct(req, timeout=timeout or TIMEOUT) as r:
             data = json.loads(r.read(3 * 1024 * 1024).decode("utf-8", "replace"))
     except Exception:  # noqa: BLE001
         return None
@@ -1655,7 +1694,7 @@ def classify_by_content(api, timeout=None):
                                         urllib.parse.urlencode(q), ""))
         try:
             req2 = urllib.request.Request(url2, headers=UA, method="GET")
-            with urllib.request.urlopen(req2, timeout=timeout or TIMEOUT) as r2:
+            with net.open_direct(req2, timeout=timeout or TIMEOUT) as r2:
                 d2 = json.loads(r2.read(3 * 1024 * 1024).decode("utf-8", "replace"))
         except Exception:  # noqa: BLE001
             d2 = None
@@ -1685,7 +1724,7 @@ def check_ethnic_category(api, timeout=None):
     try:
         url = make_probe_url(api, ac="list")
         req = urllib.request.Request(url, headers=UA, method="GET")
-        with urllib.request.urlopen(req, timeout=timeout or TIMEOUT) as r:
+        with net.open_direct(req, timeout=timeout or TIMEOUT) as r:
             data = json.loads(r.read(3 * 1024 * 1024).decode("utf-8", "replace"))
     except Exception:  # noqa: BLE001
         return None
@@ -1706,7 +1745,7 @@ def check_ethnic_category(api, timeout=None):
                                      urllib.parse.urlencode(q), ""))
         try:
             req2 = urllib.request.Request(u, headers=UA, method="GET")
-            with urllib.request.urlopen(req2, timeout=timeout or TIMEOUT) as r2:
+            with net.open_direct(req2, timeout=timeout or TIMEOUT) as r2:
                 d2 = json.loads(r2.read(3 * 1024 * 1024).decode("utf-8", "replace"))
             names = [str(x.get("vod_name") or "")
                      for x in (d2.get("list") or [])][:8]
@@ -1759,7 +1798,7 @@ def check_adult_cats_content(api, timeout=None, sample_n=None, max_cats=None):
     try:
         url = make_probe_url(api, ac="list")
         req = urllib.request.Request(url, headers=UA, method="GET")
-        with urllib.request.urlopen(req, timeout=timeout or TIMEOUT) as r:
+        with net.open_direct(req, timeout=timeout or TIMEOUT) as r:
             data = json.loads(r.read(3 * 1024 * 1024).decode("utf-8", "replace"))
     except Exception:  # noqa: BLE001
         return None, ""
@@ -1798,7 +1837,7 @@ def check_adult_cats_content(api, timeout=None, sample_n=None, max_cats=None):
                                      urllib.parse.urlencode(q), ""))
         try:
             req2 = urllib.request.Request(u, headers=UA, method="GET")
-            with urllib.request.urlopen(req2, timeout=timeout or TIMEOUT) as r2:
+            with net.open_direct(req2, timeout=timeout or TIMEOUT) as r2:
                 d2 = json.loads(r2.read(3 * 1024 * 1024).decode("utf-8", "replace"))
             entries = (d2.get("list") or [])[:n]
         except Exception:  # noqa: BLE001
@@ -1854,7 +1893,7 @@ def fetch_categories(api, timeout=None, retries=None):
 
                 def _do():
                     try:
-                        with urllib.request.urlopen(
+                        with net.open_direct(
                                 req, timeout=min(timeout or TIMEOUT, 8)) as r:
                             box["data"] = json.loads(
                                 r.read(3 * 1024 * 1024).decode("utf-8", "replace"))
@@ -2258,6 +2297,25 @@ def rank_sites(sites, activity=None):
     # 但用户点这部剧流畅、点那部掉速 —— 这种源该排在同档稳定源之后。
     STAB_RANK = {"steady": 0, "jittery": 1, "volatile": 2}
 
+    # 失败阶段降权（2026-12-04）：无播放判定的源按「卡在哪一关」再分粗细。
+    # 实测全量 179 条记录里 45 条无判定，按 stage 分布：
+    #   m3u8   30  ← 占比最大。详情能拿到播放地址，但 m3u8 本身 403/404
+    #               （实测 api.apibdzy.com 系：list 200、detail 200 +
+    #                335 个播放地址，但 m3u8 域名 b2.bdzybf22.com 一律 403，
+    #                试过同域 Referer / 主站 Referer / 完整浏览器头全部无效，
+    #                判定为需要签名或已失效 —— 无法通过请求头救回）
+    #               → 用户点开就是「加载失败」，降权到底
+    #   segment 9  ← 分片 404，同样点开失败
+    #   list/detail 5 ← 接口层问题，可能只是瞬时抖动，轻微降权
+    #   duration 1 ← 内容可疑（假播放地址）
+    # 这些源本来 play_rank=4（无数据），与「本轮未测」同档；
+    # 现在把「测了但失败」排到「没测过」之后，让真正未知的源优先被探索。
+    STAGE_PENALTY = {
+        "m3u8": 3, "segment": 3, "decode": 2, "aes_key": 2,
+        "duration": 2, "rotation": 2,
+        "list": 1, "detail": 1,
+    }
+
     # 四档顺序（2026-12-03 用户指定）：普通 → 未确定 → 三级 → 成人
     # 成人内容始终排在普通之后；三级排在成人之前。
     KIND_ORDER = {"normal": 0, "unknown": 1, "triple": 2, "adult": 3}
@@ -2281,6 +2339,9 @@ def rank_sites(sites, activity=None):
         play_rank = PLAY_RANK.get(pe.get("verdict"), 4) if pe else 4
         # 稳定性：同判定档内，steady 排在 volatile 之前（P1，2026-12-03）
         stab_rank = STAB_RANK.get(pe.get("stability"), 0) if pe else 0
+        # 失败阶段降权（2026-12-04）：测了但卡在 m3u8/segment 的源排到
+        # 「完全没测过」的源之后 —— 前者已知不可用，后者只是未知。
+        stage_penalty = STAGE_PENALTY.get(str((pe or {}).get("stage") or ""), 0)
         # 本轮实测状态（2026-12-03 用户要求「本轮探测失败降权，紧随本轮流畅之后」）：
         #   0 = 本轮实测通过（有 verdict）
         #   1 = 本轮探测失败（有记录但无 verdict）—— 排在本轮通过的源之后
@@ -2294,6 +2355,7 @@ def rank_sites(sites, activity=None):
             fresh_rank,                                   # ★ 本轮通过 → 本轮失败 → 本轮未测
             play_rank,                                    # 流畅 > 偶卡 > 卡顿 > 卡
             stab_rank,                                    # ★ 稳定 > 抖动 > 剧烈波动（同档内）
+            stage_penalty,                                # ★ 卡在 m3u8/分片 的排到「没测过」之后
             ok_rank,                                      # 本轮可用优先
             -(e.get("ok_rate") or 0),                     # 历史可用率高优先
             int(e.get("fail_streak") or 0),               # 连续失败少优先
@@ -2315,8 +2377,89 @@ SHELL_SITE_FIELDS = ("key", "name", "type", "api", "searchable",
 SHELL_EXTRA_FIELDS = ("orientation", "resolution")
 
 
+def load_net_conditions():
+    """读源的使用条件标注（2026-12-04，用户要求）。
+
+    ## 为什么需要
+
+    实测发现 6 个源在国内直连 + 默认 TVBox 配置下**用不了**，但源本身是活的：
+
+    | 类别 | 数量 | 用户需要做什么 |
+    |---|---|---|
+    | 需代理 | 3 | 走代理/VPN（SNI 阻断 + DNS 污染双重封锁）|
+    | 需改 UA | 2 | 把客户端全局 UA 改成 Mozilla（CF challenge 只拦 okhttp）|
+    | 需 IP 绑定 | 1 | 用 DoH 查到的真实 IP + Host 头 |
+
+    **用户要求：不另起档，直接在现有资料里标注。**
+
+    所以这里给源名加前缀标记，让用户在播放失败时能立刻知道原因：
+      [需代理]  [需改UA]  [需IP绑定]
+
+    ## 数据来源
+
+    data/fail-classify.json（由实测生成，含 net_reason / ua_ok / ip_direct_ok）
+
+    注意：这个文件在 data/ 不在 config/ —— 它是探测过程的产物，不是配置。
+    """
+    # OUT_DIR 是 "config"（相对路径），fail-classify 在 data/ 下
+    path = os.path.join(os.path.dirname(OUT_DIR_ABS), "data",
+                        "fail-classify.json")
+    if not os.path.exists(path):
+        # 退化：尝试相对当前工作目录
+        path = os.path.join("data", "fail-classify.json")
+    if not os.path.exists(path):
+        return {}
+    out = {}
+    try:
+        with open(path, encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    r = json.loads(line)
+                except ValueError:
+                    continue
+                nm = str(r.get("name") or "")
+                if not nm:
+                    continue
+                # 2026-12-04（豆包 33 第一节 + 用户决定）：
+                # **所有需要额外网络条件的源统一标 [需代理]**。
+                #
+                # 原来把 ip_direct_ok 单列成 [需IP绑定]，但豆包指出
+                # TVBox 写 IP 时 SNI 会跟随 URL host → 证书不匹配；
+                # 站点配置也没有 Host/SNI/resolve 字段。实测三种方式全失败。
+                # 所以 IP 绑定对用户不可用，本质也是「需代理」。
+                #
+                # 用户决定：不做反代，输出时标记需代理即可。
+                #
+                # ⚠ 优先级很重要（2026-12-04 修）：
+                # ua_ok 必须**先判**，因为那 2 个源换 UA 就能直连用，
+                # 不需要代理。如果先判 proxy_ok，会把它们误标成 [需代理]，
+                # 让用户以为必须挂 VPN 才能用 —— 这是误导。
+                if r.get("ua_ok") is True and r.get("dns_polluted") is not True:
+                    # 只是 CF challenge，换全局 UA 就能直连
+                    out[nm] = ("[需改UA]",
+                               "CF challenge 只拦 okhttp，需改全局 UA")
+                elif r.get("proxy_ok") is True:
+                    # 细分原因只写进 info，标记统一用 [需代理]
+                    if r.get("ip_direct_ok") is True:
+                        why = "域名被 DNS 污染（IP 绑定对 TVBox 不可用），需走代理"
+                    elif r.get("dns_polluted") is True:
+                        why = "DNS 污染 + SNI 阻断，需走代理"
+                    elif r.get("sni_blocked") is True:
+                        why = "SNI 阻断，需走代理"
+                    else:
+                        why = "直连被阻断，需走代理"
+                    out[nm] = ("[需代理]", why)
+    except OSError:
+        return {}
+    return out
+
+
 def build(sites, name, activity=None):
     ordered = rank_sites(sites, activity)
+    net_cond = load_net_conditions()
     clean = []
     # 读分辨率/方向映射（由 detect_resolution.py 累积生成，缺失时不影响）
     res_map = {}
@@ -2346,6 +2489,16 @@ def build(sites, name, activity=None):
             item["orientation"] = r["orientation"]
             if r.get("max_w") and r.get("max_h"):
                 item["resolution"] = "%dx%d" % (r["max_w"], r["max_h"])
+        # 2026-12-04（用户要求）：给「需要额外条件才能用」的源加名称标记。
+        # 不另起档，就在现有配置里标注，用户点开播不了时能立刻知道原因。
+        cond = net_cond.get(str(s.get("name") or ""))
+        if cond:
+            mark, why = cond
+            nm = str(item.get("name") or "")
+            if not nm.startswith(mark):
+                item["name"] = mark + nm
+            # TVBox 会忽略 info，但生成器/排查工具能看到原因
+            item["info"] = why
         clean.append(item)
     return {"name": name, "spider": "", "wallpaper": "",
             "sites": clean, "lives": [], "parses": [], "flags": FLAGS}
@@ -2660,6 +2813,21 @@ def _write_rotate_picked(apis):
 
 
 def main():
+    # 2026-12-04（豆包 58/59）：全局出口开关。
+    #
+    # 项目里已经三次踩同一个坑：脚本写死直连，导致 net_restricted 的源
+    # （含义就是「直连不通、代理才通」）全部验活失败，被误判成死源。
+    #
+    #   第一次  verify_duplicates.py 强制直连 → 48/49 受限源失败
+    #   第二次  retest_deadapi.py 没带 proxy → 7 个受限源判死
+    #   第三次  probe_sources 18:49 那趟 → status.json 里 37 个受限源全灭
+    #
+    # 用环境变量 PROBE_ROUTE=proxy 让所有请求走代理，不需要改任何调用点。
+    _route = os.environ.get("PROBE_ROUTE", "").strip().lower()
+    if _route == "proxy":
+        net.set_route("proxy")
+        print("[出口] 全局代理模式（PROBE_ROUTE=proxy）", flush=True)
+
     if os.environ.get("PROBE_REGROUP_ONLY") in ("1", "true", "True"):
         # PROBE_CATEGORY_ONLY=1 时顺带补做分类复核（会发网络请求）
         want_cat = os.environ.get("PROBE_CATEGORY_ONLY") in ("1", "true", "True")
@@ -3225,6 +3393,9 @@ def write_tiers(ok_deduped, adult_keys, items_by_api, all_sites=None):
         "unknown_out": unknown_out,
     }
 
+
+# 2026-12-04：确认本批从国内直连视角跑（非 CN 出口直接中止）
+net.assert_direct()
 
 if __name__ == "__main__":
     try:
