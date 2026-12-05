@@ -196,10 +196,9 @@ def main():
     total = time.monotonic() - started
     print("\n" + "=" * 60)
     print("段二完成　用时 %.1f 秒" % total)
-    print("  普通 %d / 成人 %d / 三级 %d / 未确定 %d / 全量 %d"
-          % (count("tvbox-ok-normal.json"), count("tvbox-ok-adult.json"),
-             count("tvbox-ok-triple.json"),
-             count("tvbox-uncertain.json"), count("tvbox-ok.json")))
+    print("  普通 %d / 成人 %d / 全部 %d"
+          % (count("tvbox-ok.json"), count("tvbox-ok-adult.json"),
+             count("tvbox-all.json")))
     print("=" * 60)
     return 0
 
@@ -207,8 +206,13 @@ def main():
 def write_summary(snapshot):
     """刷新 config/latest-summary.json —— 定时任务读它做汇报。
 
-    两段式下由段二负责写（旧流程是 run_track.py 写的）。
-    内容取自当前各档位产物 + 快照里的验活/播放统计。
+    2026-12-05 改为三档模型：
+      tvbox-ok.json         普通档（无成人）
+      tvbox-ok-adult.json   成人档
+      tvbox-all.json        全部档（普通 + 成人）
+
+    旧的 normal / degraded / triple / uncertain 四档已废弃，
+    不再统计（文件还在是因为脚本仍能生成，但不进汇总）。
     """
     def count(name):
         d = load(os.path.join(CONFIG, name)) or {}
@@ -218,12 +222,9 @@ def write_summary(snapshot):
     pb = load(PLAYBACK) or {}
     ep = load(os.path.join(CONFIG, "endpoint-health.json")) or {}
     tiers = {
-        "normal": count("tvbox-ok-normal.json"),
-        "adult": count("tvbox-ok-adult.json"),
-        "triple": count("tvbox-ok-triple.json"),
-        "uncertain": count("tvbox-uncertain.json"),
-        "all": count("tvbox-ok.json"),
-        "full": count("tvbox-all.json"),
+        "normal": count("tvbox-ok.json"),        # 普通档
+        "adult": count("tvbox-ok-adult.json"),   # 成人档
+        "all": count("tvbox-all.json"),          # 全部档
     }
     summary = {
         "at": snapshot.get("at") or status.get("generated_at_text"),
@@ -239,8 +240,8 @@ def write_summary(snapshot):
             pb.get("sampled"), pb.get("playable"), pb.get("smooth")),
         "endpoint": ep.get("summary", ""),
         "endpoint_ok": bool(ep.get("healthy")),
-        "mode": "两段式（段一检测 + 段二出版）",
-        "raw_url": "https://raw.githubusercontent.com/%s/main/config/tvbox-ok-normal.json"
+        "mode": "两段式（段一检测 + 段二出版）·三档模型",
+        "raw_url": "https://raw.githubusercontent.com/%s/main/config/tvbox-ok.json"
                    % os.environ.get("TARGET_REPO", "fenghao0/tvbox"),
     }
     try:
