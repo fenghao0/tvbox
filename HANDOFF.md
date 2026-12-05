@@ -1,290 +1,318 @@
 # 新会话交接文档
 
-> 生成时间：2026-12-02 17:00（北京）
-> 用途：在本对话结束后于新会话继续工作。**先读完这份再动手。**
+> 最后更新：2026-12-05
+> 本文件给接手的人看：项目在做什么、代码在哪、判定口径是什么、别踩哪些坑。
 
 ---
 
 ## 一、一句话说明项目
 
-从多个上游 GitHub 仓库聚合影视壳（TVBox 类）采集源，在**本机**验活 + 测播放速度，
-产出多档配置并推送到 `fenghao0/tvbox`，供远程订阅使用。
+聚合多个 TVBox 采集源，**实测验证后**分档输出，供影视壳客户端订阅。
 
-**不是** GitHub Actions 自动跑，**是本机定时任务**跑（01:00 等，见第五节）。
+核心原则：**只放实测能播出画面的源**，不放死链、不放占位符、不靠接口「有返回」充数。
 
 ---
 
-## 二、环境与路径（必须准确）
+## 二、环境与路径
 
 | 项 | 值 |
 |---|---|
-| 项目目录 | `E:\AI数据\DeepSeekHarnessWorkspace\tvbox` |
+| 工作目录 | `E:\AI数据\DeepSeekHarnessWorkspace\tvbox` |
 | Python | `E:\AI数据\DeepSeekHarnessData\dot-dsh\dsh-runtimes\dsh-primary-runtime\dependencies\python\python.exe` |
-| Token | `E:\AI数据\DeepSeekHarnessWorkspace\.secrets\github-token.txt`（repo+workflow+actions 权限） |
-| 仓库 | `fenghao0/tvbox`（分支 `main`） |
-| 旧仓库 | `fenghao0/tvbox-jk` 已 **ARCHIVED**，不要再用 |
-
-**注意**：跑脚本必须用上面的绝对路径 Python，系统 `python` 可能不是同一个。
-`run_track.py` 内部用 `cwd=ROOT` 启动子进程，所以从任意目录调用都行。
-
-### 关键参数实测值（2026-12-02 核实）
-
-| 变量 | 值 | 位置 |
-|---|---|---|
-| `PROBE_HOST_DELAY` | **0.3** 秒 | probe_sources |
-| `PROBE_TIMEOUT` / `_MAX` | 10 / 25 秒 | probe_sources |
-| `PROBE_RETRIES` | 1 | probe_sources |
-| `DROP_STREAK` | 3 | probe_sources |
-| `DROP_MAX_OKRATE` | 0.3 | probe_sources |
-| `GRACE_MIN_OKRATE` | **0.5** | probe_sources |
-| `PB_PLAYS` | **2** | playback_probe |
-| `PB_SAMPLE_N` | 12 | playback_probe |
-| `PB_PLAY_SECONDS` | 8 | playback_probe |
-| `PB_GAP` | 2 | playback_probe |
-| `PB_WARMUP` | 3 | playback_probe |
-| `PB_PROBE_WORKERS` | 5 | playback_probe |
-
-> ⚠️ `probe_sources.py` 里另有一个 `HOST_DELAY = 1.0`（同 CDN 请求间隔），
-> 与上面的 `PROBE_HOST_DELAY` 是**两个不同变量**，别搞混。
+| 仓库 | `fenghao0/tvbox`（分支 `main`）|
+| 凭据 | `E:\AI数据\DeepSeekHarnessWorkspace\.secrets\github-token.txt`（不入库）|
+| 旧仓库 | `fenghao0/tvbox-jk` 已 ARCHIVED，不要再用 |
 
 ---
 
-## 三、当前数据状态（2026-12-02 17:00）
+## 三、当前数据状态（2026-12-05）
 
-```
-聚合源总数      254
-验活通过        137 (53.9%)
-兜底保留         47   ← 网络失败但 ok_rate≥0.5，保留观察
-受限(limited)    16   ← 主机应答但拿不到可用列表（反爬页）
-失败            54
+### 推送到仓库的三档
 
-失败分层：TCP 39 / TLS 29 / DNS 26 / CONTENT 17 / HTTP 5 / NET 1
-```
-
-### 各输出档
-
-| 文件 | 源数 | 说明 |
+| 文件 | 条数 | 说明 |
 |---|---|---|
-| `config/tvbox-ok-normal.json` | **83** | **纯流畅源（推荐日常用）** |
-| `config/tvbox-ok-degraded.json` | **21** | 卡顿源（偶卡/卡顿/卡） |
-| `config/tvbox-ok-adult.json` | 32 | 另一类源（不过滤，`group` 加`·降级`标记） |
-| `config/tvbox-ok.json` | 136 | 合并版 |
-| `config/tvbox-all.json` | 254 | 全量聚合（未验活） |
+| `config/tvbox-ok.json` | **55** | 普通档，无成人内容，**推荐日常用** |
+| `config/tvbox-all.json` | **97** | 普通 55 + 成人 42 |
+| `config/tvbox-ok-adult.json` | **42** | 仅成人，首片已验证 |
 
-### 播放判定数据
+### 只留在本地、不推送
 
-`config/play-rank.json`：**111 条**（本机 43 + 豆包 87 + 境外 27，去重后）
+| 文件 | 条数 | 说明 |
+|---|---|---|
+| `config/tvbox-main.json` | 35 | 直连可用的普通源 |
+| `config/tvbox-needs-vpn.json` | 9 | API 域名需代理 |
+| `config/tvbox-split.json` | 7 | 需 Clash 分流（API 代理 + CDN 直连）|
+| `config/tvbox-adult-verified.json` | 42 | 成人已验（与推送档内容一致）|
+| `config/tvbox-adult-unverified.json` | 8 | 成人未验（取不到分片/非 TS）|
 
-```
-流畅 48 / 可播 6 / 偶卡 19 / 卡 28 / 卡顿 10
-```
+**为什么不推代理/分流档**：仓库订阅是公开的，配了代理或分流规则的源在别人机器上播不了。
+这些源只在本机（有 Clash）有意义。
 
-覆盖率 **111/254 = 44%**，其余源无播放数据（按规则保留在普通档）。
+### 判定数据
+
+| 文件 | 内容 |
+|---|---|
+| `data/play-truth.json` | 普通源真播验证（69 条）|
+| `data/play-truth-adult.json` | 成人源真播验证（69 条）|
+| `data/adult-split-v2.json` | 成人源分档（verified 42 / unverified 8）|
+| `config/status.json` | 全量验活快照（214 条，含失败原因）|
 
 ---
 
 ## 四、代码架构
 
-### 主流程 `scripts/run_track.py`（10 个环节）
+### 两段式流程
 
 ```
-① refresh_sources.py    刷新上游清单（GitHub API 查提交时间）
-② aggregate_sources.py  下载 51 个来源文件，抽 type=1 源，去重
-③ build_play_rank.py    合并播放判定 → config/play-rank.json
-④ probe_sources.py      ★验活（重网络，约 430 秒）+ 排序 + 分档
-⑤ dual_network.py       双网络对照（纯本地计算）
-⑥ observe_spiders.py    读 MisaTV 日志（零请求）
-⑦ playback_probe.py     ★播放抽样（网络，约 100 秒）
-⑧ export_formats.py     转 6 种客户端格式（纯本地）
-⑨ push_to_github.py     推送（GitHub API）
-⑩ check_endpoints.py    查 CDN 节点一致性
+段一 stage_verify.py     有网络请求，产出快照
+段二 stage_publish.py    零网络，读快照出档推送
 ```
 
-### 关键脚本职责
+这样分开是为了：段一可以跑很久、可以失败重跑，段二几秒完成、可随时执行。
 
-| 脚本 | 关键参数 | 注意事项 |
+### 2026-12-05 这轮用到的脚本（按执行顺序）
+
+| 脚本 | 作用 |
+|---|---|
+| `play_truth.py` | 真播验证：取播放地址 → 验分片魔数 |
+| `layered_test.py` | 分层测法（API 走代理 + CDN 走直连）|
+| `verify_adult_playable.py` | 成人源真播验证 |
+| `split_adult_v2.py` | 成人源分 verified/unverified（**集数无关，只看首片**）|
+| `build_adult_tiers.py` | 生成成人档三个文件 |
+| `build_push_tiers_v3.py` | 生成普通档 / 全部档 |
+| `fix_all_order.py` | 修正全部档排序 |
+| `verify_segmented_order.py` | 验证分段排序 |
+| `check_adult_in_tiers.py` | 检查成人源有没有混进普通档 |
+| `validate_config.py` | 6 项配置校验 |
+| `test_wd.py` | `wd` 参数支持测试 |
+| `title_coverage.py` | 片名维度覆盖测试 |
+| `clean_placeholder.py` | 清理占位符 |
+| `push_tiers.py` | 推送到仓库 |
+
+### 关键脚本职责（常驻）
+
+| 脚本 | 职责 |
+|---|---|
+| `stage_verify.py` | 段一：刷新 → 聚合 → 验活 → 测速 → 写快照 |
+| `stage_publish.py` | 段二：读快照 → 分档 → 导出 → 推送 |
+| `probe_sources.py` | 验活主逻辑 |
+| `playback_probe.py` | 播放测速 |
+| `aggregate_sources.py` | 聚合上游源 |
+| `task_health.py` | 任务健康判定（含静默检测 + CPU/TCP 四信号）|
+
+---
+
+## 五、判定口径（重要，别改错）
+
+### 1. 可播判定 —— 看魔数，不看 HTTP 200
+
+```
+取 vod_play_url 第一条线路的前几个分片
+首片 512 字节取魔数，必须是 0x47（MPEG-TS 同步字节）
+HTTP 必须 200 或 206
+```
+
+**为什么要看魔数**：有源站用 JPEG 图片伪装成 `.ts`，HTTP 返回 200 但播不出画面
+（实测某源 920 行全是 `.jpeg`，首片 `ffd8ff`）。
+
+**为什么 206 也算通过**：`Range` 请求返回的是 206 不是 200。
+
+### 2. 成人源 —— 集数无关
+
+**成人剧绝大多数只有一集，这是正常形态，不是缺陷。**
+
+```
+单集源：验首片，0x47 就通过
+多集源：抽 3 集，全 0x47 才通过
+```
+
+**不要**因为「只有 1 集」就把它降级到未验证档——实测 69 条成人源里有 32 条是单集，
+把它们判成不可用会直接砍掉一半可用源。
+
+### 3. 成人/普通分档 —— 宁可误伤
+
+```
+status.json 里 adult_kind 为 adult / triple / 手动指定  →  成人档
+其余                                                     →  普通档
+关键字兜底：名字或域名含 NSFW / AV / 伦理 等            →  成人档
+```
+
+**用户的硬规则：宁可误伤，不让成人内容进普通档。**
+
+### 4. 同库去重 —— 用 total + pagecount
+
+```
+同一个后端常有多个域名入口，total 和 pagecount 完全相同的视为同库
+配置里只留 1 个（域名最短的）
+```
+
+**不要用 `first_id` 当指纹**：`ac=list` 默认按更新时间排序，首条一直在变。
+
+### 5. CDN 是按剧集轮换的，不是按域名
+
+```
+《万界独尊》506 集 → 8 个 CDN 域混排
+《我独自生活》206 集 → 6 个 CDN 域混排
+```
+
+所以收集 CDN 域必须抽「集数最多的那几部」，不能只抽最新的。
+**只测首片 = 只验证了 1/9 的路。**
+
+### 6. 直连失败 ≠ 源死
+
+```
+直连失败 ≠ 源死
+直连失败 + 代理失败 ≠ 源死
+直连失败 + 代理失败，但 API 走代理 / 播放走直连各测一次都通
+  → geo_blocked_playable（需分流，不是死）
+```
+
+### 7. 排序：分段单调，不是全局单调
+
+```
+tvbox-all.json 正确结构：
+[0, 55)   普通段：playable → playable_warn
+[55, 97)  成人段：playable → playable_warn
+```
+
+**这不是全局单调**（普通段末尾是 warn，成人段开头是 playable），
+验证时要按段检查，不要拿全局单调去判。
+
+---
+
+## 六、定时任务（本机，北京时间）
+
+| 任务 | 时间 | 内容 |
 |---|---|---|
-| `probe_sources.py` | `ROTATE=0` 全量 / 默认轮换；`HOST_DELAY=0.3`；`DROP_STREAK=3`；`GRACE_MIN_OKRATE=0.5` | **最大文件（67KB+）**，改动需谨慎 |
-| `playback_probe.py` | `PB_SAMPLE_N=12`、`PB_PLAYS=2`、`PB_PLAY_SECONDS=8`、`PB_GAP=2`、`PB_PROBE_WORKERS=5` | 判定四档，门槛按**短边** |
-| `build_play_rank.py` | 优先级：本机 > 豆包 > 境外 | 豆包数据只有 name，按名字归一化匹配 |
-| `export_formats.py` | 输出到 `config/sub/` | 6 种格式，见下 |
-
-### 判定口径（重要，别改错）
-
-**验活四态**：
-
-| effective | 含义 |
-|---|---|
-| `available` | 实测通过 |
-| `grace_kept` | 临时/网络失败但历史 ok_rate≥0.5 |
-| `limited` | 主机应答但拿不到可用列表（HTML/INVALID_JSON/NO_PLAYABLE/单次404等） |
-| `failed` | 明确拒绝或反复失败 |
-
-**播放四档**（阈值按分辨率短边 `min(w,h)`）：
-
-| 判定 | 条件 |
-|---|---|
-| 流畅 | `min_kbps ≥ 门槛` 且 `stalls ≤ 3` |
-| 偶卡 | `min_kbps ≥ 门槛×0.6` 且 `stalls ≤ 5` |
-| 卡顿 | 其余 |
-| 不能播 | 三关未过 |
-
-门槛：`≥1000→2500 / ≥700→1200 / ≥400→600 / 其他→800`
-（无分辨率时用 **800**，这是与豆包数据校准后的结论）
-
-**判定契约**：网络层失败（DNS/TCP/TLS）**永不判源死亡**。只有 HTTP 404/410
-或「连续多轮失败且 ok_rate<0.3」才真正剔除。
+| 段一增量 | 周一至六 00:30 | 只验新源 + 轮换 20 个 |
+| 段一全量 | 周日 00:00 | 全量验活 + 全量同库比对（约 2 小时）|
+| 段二出版 | 每日 03:00 | 读快照出档推送 |
+| 双网络对照 | 每日 04:00 | 本机 vs 境外 |
+| 跟踪补偿 | 每日 05:00 | 检查是否因休眠错过，超过 20 小时就补跑 |
+| 周度细测 | 周日 06:00 | 每源 3 条线路、六档分档 |
 
 ---
 
-## 五、定时任务（本机，北京时间）
-
-**已核实：5 个任务全部 active。**
-
-| 时间 | 任务 | 脚本/命令 | 任务 ID |
-|---|---|---|---|
-| **01:00** | 主流程 | `python scripts/run_track.py` | `schedule-191f2e6` |
-| **02:30** | 境外检测（接口+播放） | GitHub Actions `dual-network.yml` | — |
-| **03:00** | 双网络补跑 | `python scripts/catchup.py --dual-refresh` | `schedule-6067048` |
-| **04:00** | 补偿检查 | `python scripts/catchup.py --check` | `schedule-1df8f2d` |
-| **周日 06:00** | 周度全量细测 | `python scripts/weekly_probe.py` | `schedule-363ce88` |
-
-任务配置存在 `E:\AI数据\DeepSeekHarnessData\dot-dsh\storages\schedule.json`，
-结构是 `tables.tasks.<id>.record.{title,rrule,prompt}`。
-
-**GitHub Actions 只有一个 workflow**（`dual-network.yml`），只写两个文件：
-`config/offshore-status.json`、`config/offshore-playback.json`，不与本机抢写其他产物。
-
----
-
-## 六、输出接口（远程订阅地址）
+## 七、输出接口（远程订阅地址）
 
 ```
-纯流畅（推荐）  https://raw.githubusercontent.com/fenghao0/tvbox/main/config/tvbox-ok-normal.json
-卡顿备用        https://raw.githubusercontent.com/fenghao0/tvbox/main/config/tvbox-ok-degraded.json
-合并版          https://raw.githubusercontent.com/fenghao0/tvbox/main/config/tvbox-ok.json
-全量            https://raw.githubusercontent.com/fenghao0/tvbox/main/config/tvbox-all.json
+普通档（推荐）  https://raw.githubusercontent.com/fenghao0/tvbox/main/config/tvbox-ok.json
+全部档         https://raw.githubusercontent.com/fenghao0/tvbox/main/config/tvbox-all.json
+成人档         https://raw.githubusercontent.com/fenghao0/tvbox/main/config/tvbox-ok-adult.json
 ```
 
-### 6 种客户端格式（`config/sub/`）
-
-| 文件 | 用途 |
-|---|---|
-| `tvbox.txt` | 多仓 TVBox |
-| `list.json` | LibreTV / OuonnkiTV |
-| `sources.txt` | 纯文本「名称\|API」 |
-| `moontv.json` | MoonTV / LunaTV / KatelyaTV |
-| `healthy.json` | 机器可读（含延迟/播放判定/分辨率） |
-| `mirrors.json` | 4 个镜像地址（国内 raw 常被拦） |
-
----
-
-## 七、⏳ 待决定的方案（**新会话第一件事**）
-
-### 用户在问的：改成「两段式」流程
-
-**用户设想**：集中时间测活+测播放，然后其他脚本读资料判断输出，不要随时检测，防止限流。
-
-**现状问题**：
-- `probe_sources` 430 秒 + `playback_probe` 102 秒 = **532/558 秒都在发网络请求**
-- 播放只测 12 个/轮（覆盖率 44%），是**碎片化检测**
-- 加了多形态变体后，`probe_sources` 每源最多 3 次请求 = **最多 762 次/轮**
-
-**我提了三个方案，用户还没选**：
-
-| 方案 | 内容 | 检测时长 | 播放覆盖率 |
-|---|---|---|---|
-| **A** | 全量测播放 | 70 分钟 | 100% |
-| **B（推荐）** | 验活全量 + 播放测一半 | 40 分钟 | 50% |
-| **C** | 验活全量 + 播放测 1/4 | 25 分钟 | 25% |
-
-**两段式结构**：
+jsDelivr 加速（国内 raw 常被拦）：
 ```
-段一：集中检测（含 refresh/aggregate/验活/播放）→ 产出 verified-YYYYMMDD.json
-段二：纯本地产出（排序/分档/导出/推送）→ 零网络，随时可跑
+https://cdn.jsdelivr.net/gh/fenghao0/tvbox@main/config/tvbox-ok.json
 ```
 
-**限流防护措施（待实施）**：
-1. 域名间并发 32 → 8
-2. 每源间隔 0.3s → 0.5s
-3. 多形态变体只对「首个形态失败」的源启用（762 → 约 400 次）
+---
 
-**新会话应该**：先问用户选 A/B/C，再实施。
+## 八、踩过的坑（别重犯）
+
+### 1. 正则写死一种格式，其它写法静默漏掉
+
+同一天踩了 4 次：
+
+```
+[输出]  vs 输出：          →  批量改 67 个脚本
+[输出]（无空格）           →  export_final.py 漏掉
+新写的 9 个脚本用旧格式    →  批量替换在它们之前
+[ 1/52] 方括号带空格       →  PROGRESS_RE 匹配不上，误报 progress_broken
+```
+
+**对策：宽进严出。** 匹配时尽量宽松（多认几种写法），判定时再严格。
+
+### 2. 模块级 open 会在 import 时清空日志
+
+```python
+# 错：任何脚本 import 这个模块都会清空日志文件
+logf = open(LOG, "w", encoding="utf-8")
+
+# 对：延迟到 main() 里打开
+logf = None
+def open_log():
+    global logf
+    if logf is None:
+        logf = open(LOG, "w", encoding="utf-8")
+```
+
+### 3. 别用根路径测 CDN 通不通
+
+CDN 根路径一律 404/403，必须用**真实 m3u8 URL** 测。
+
+实测三个域根路径都不通但真实 m3u8 是 200：
+```
+jimaoys92.com / tyyszywvod2.com / svip.ryiplay18.com
+```
+
+### 4. PowerShell `*>` 重定向写 UTF-16 LE
+
+读日志必须先嗅探 BOM：
+```python
+raw = open(p, "rb").read()
+if raw[:2] == b"\xff\xfe":
+    text = raw.decode("utf-16-le")
+```
+
+### 5. `DOMAIN-SUFFIX` 按点分段比对
+
+```
+DOMAIN-SUFFIX,tyyszywvod.com   ✗ 不匹配 tyyszywvod2.com
+```
+
+所以家族域名要逐条写 + 一条 `DOMAIN-KEYWORD` 兜底。
+
+### 6. 占位源会混在数据里
+
+`api-a.example.com` / `api-b.example.com` 这种来自上游的占位条目，
+名字带「示例源A（替换为你的自有源后再启用）」，必须清理，别让它进配置。
+
+### 7. 「ok=True」不代表能用
+
+`ok` 只证明接口活着，`items=0` 说明它没有内容。
+状态里应该加 `no_play_url` 标记，别让它们混在可用里充数。
 
 ---
 
-## 八、其他待办（优先级低）
-
-| 项 | 状态 |
-|---|---|
-| 播放覆盖率 44% | 靠每日抽样慢慢涨，或按上面方案集中测一次解决 |
-| `PB_PLAYS=2` 是否限流 | 已分析：不担心，实际只增约 4 次请求 |
-| `tvbox.txt`/`list.json` 用 raw 直链 | 国内可能打不开，可考虑改镜像优先 |
-| 30 个普通档源无播放数据 | 抽样会轮换覆盖 |
-
----
-
-## 九、踩过的坑（别重犯）
-
-| 坑 | 说明 |
-|---|---|
-| **相对路径** | `OUT_DIR="config"` 是相对路径，从 `scripts/` 下跑会找不到文件。已加 `OUT_DIR_ABS` |
-| **自定义字段** | 配置里不能加 `degraded` 之类字段，部分壳严格校验会整份加载失败。用 `group` 后缀 |
-| **jsDelivr 缓存** | `@main` 会滞后数小时，**raw 才是准的** |
-| **视频号识别** | 源名常带前缀噪音（`[120ms\|apple]`），去重前要清洗 |
-| **豆包数据匹配** | 豆包 CSV 只有 `name` 没有 `api`，必须按名字归一化匹配 |
-| **GitHub API 限流** | 5000/小时，做审计时容易打满，等 1 小时恢复 |
-| **DELETE 请求 404** | `urllib.parse.quote()` 会把 `?ref=main` 的 `?` 也转义，要分开处理 |
-
----
-
-## 十、文档索引
+## 九、文档索引
 
 | 文件 | 内容 |
 |---|---|
-| `README.md` | 完整工作流程、时间线、判定口径、接口说明 |
-| `经验记录.md` | 17 条实测结论（判定标准、排序、TLS、限流等） |
-| `资料归档.md` | 脚本/产物/上游来源索引 |
-| `LINKS.md` | 每轮自动生成的人读报告（可用清单、失败原因） |
-| `TIMING.md` | 环节耗时统计 |
-| `data/doubao-20261202/` | 豆包两批实测数据（严谨档 + 三播法），用于校准 |
+| `README.md` | 用户视角：订阅地址、可用性、筛源方法 |
+| `HANDOFF.md` | 本文件，开发者交接 |
+| `LINKS.md` | 外部源链接索引 |
+| `TIMING.md` | 各阶段耗时统计 |
+| `tools/README.md` | 工具脚本说明 |
 
 ---
 
-## 十一、常用命令
+## 十、常用命令
 
 ```powershell
-$root = "E:\AI数据\DeepSeekHarnessWorkspace\tvbox"
 $py = "E:\AI数据\DeepSeekHarnessData\dot-dsh\dsh-runtimes\dsh-primary-runtime\dependencies\python\python.exe"
 $env:PYTHONIOENCODING = "utf-8"
+Push-Location "E:\AI数据\DeepSeekHarnessWorkspace\tvbox"
 
-# 完整跑一轮（约 9 分钟）
-cd $root; & $py scripts\run_track.py
+# 段一（增量）
+& $py "scripts\stage_verify.py"
 
-# 只验活+分档（不推送不播放）
-$env:ROTATE="0"; & $py scripts\probe_sources.py
+# 段一（全量，约 2 小时）
+$env:STAGE_MODE = "full"
+& $py "scripts\stage_verify.py"
+Remove-Item Env:STAGE_MODE
 
-# 只测播放
-$env:PB_SAMPLE_N="12"; & $py scripts\playback_probe.py
+# 段二（零网络，几秒）
+& $py "scripts\stage_publish.py"
 
-# 只重新生成格式/推送
-& $py scripts\export_formats.py
-& $py scripts\push_to_github.py
+# 配置校验（6 项）
+& $py "scripts\validate_config.py"
 
-# 审计 LINKS.md 与数据是否一致
-& $py scripts\audit_links.py
+# 任务健康
+& $py "scripts\task_health.py"
 
-# 检查配额
-& $py scripts\source_quota.py
+# 推送到仓库
+& $py "scripts\push_tiers.py"
+
+Pop-Location
 ```
-
----
-
-## 十二、新会话开场建议
-
-**第一句可以直接问**：
-
-> 继续 tvbox 项目。先读 `E:\AI数据\DeepSeekHarnessWorkspace\tvbox\HANDOFF.md`，
-> 然后告诉我当前流程和待决定的两段式方案，等我选 A/B/C 再实施。
-
-这样新会话能立刻接上，不用重新摸索。
