@@ -31,9 +31,9 @@
 
 | 文件 | 条数 | 说明 |
 |---|---|---|
-| `config/tvbox-ok.json` | **55** | 普通档，无成人内容，**推荐日常用** |
-| `config/tvbox-all.json` | **97** | 普通 55 + 成人 42 |
-| `config/tvbox-ok-adult.json` | **42** | 仅成人，首片已验证 |
+| `config/tvbox-ok.json` | **25** | 普通档，无成人内容，**推荐日常用** |
+| `config/tvbox-all.json` | **59** | 普通 25 + 成人 34 |
+| `config/tvbox-ok-adult.json` | **34** | 仅成人，首片+中片已验证 |
 
 ### 只留在本地、不推送
 
