@@ -124,7 +124,7 @@ def main():
         json.dump(payload, f, ensure_ascii=False, indent=1)
         f.write("\n")
     print()
-    print("[输出] %s" % QUOTA_FILE)
+    print("输出：%s" % QUOTA_FILE)
     return 0
 
 
