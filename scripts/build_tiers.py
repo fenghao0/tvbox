@@ -92,6 +92,9 @@ import sys
 import time
 import urllib.parse
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import net  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONFIG = os.path.join(ROOT, "config")
 DATA = os.path.join(ROOT, "data")
@@ -125,6 +128,16 @@ NEEDS_ROUTE = {"geo_blocked_playable", "needs_vpn", "proxy_ok"}
 # 例：'[476ms|直播] 👖裤佬丨采集 「tvyuan」 [0.8s]' → '👖裤佬丨采集 「tvyuan」'
 PAT_HEAD = re.compile(r"^\s*\[[^\]]*\]\s*")
 PAT_TAIL = re.compile(r"\s*\[[\d.]+s\]$")
+
+# 成人关键字兜底（豆包 106 第 2.3 节第 3 层）
+# 用途：status.json 的 adult_kind 判错时，名字带标记的源仍然归成人档。
+# 这是「宁可误伤」原则的落地 —— 名字都写了 NSFW 了，不能进普通档。
+ADULT_KEYWORDS = (
+    "🔞", "NSFW", "三级", "无码", "有码", "黑料", "伦理", "成人",
+    "色情", "里番", "限制级", "麻豆", "涩", "色", "黄AV", "AVZY",
+    "美少女", "老色", "白嫖", "玉兔", "辣椒", "豆豆", "乐播",
+    "嘿嘿", "废柴", "火速", "jkun", "ckzy", "slapibf", "麻",
+)
 
 
 def clean_name(name):
@@ -348,7 +361,36 @@ def build_blacklist():
     return banned, forced
 
 
-def collect():
+def detect_direct_unreachable(apis, timeout=8):
+    """探测哪些 api 直连不通（需要代理）。
+
+    2026-12-05 新增原因：
+      play-truth.json 的 verdict 是「当时测的」，那时可能直连得通。
+      现在直连不通的源（如 suonizy.net / suoniapi.com / kuaichezy.org /
+      ikunzyapi.com）会被误放进推送档，违反用户规则「推送的只有直连」。
+
+    本函数只做一次 ac=list 直连探测（不发代理），返回直连不通的 api 集合。
+    成本：每个源 1 次请求，21 条约 30 秒。
+    """
+    import urllib.error
+    import urllib.request
+
+    bad = set()
+    for api in apis:
+        sep = "&" if "?" in api else "?"
+        url = api + sep + "ac=list"
+        try:
+            req = urllib.request.Request(
+                url, headers={"User-Agent": "okhttp/3.12.0",
+                              "Connection": "close"})
+            with net.open_direct(req, timeout=timeout) as r:
+                r.read(2048)
+        except Exception:  # noqa: BLE001
+            bad.add(norm_api(api))
+    return bad
+
+
+def collect(check_direct=False):
     """收集全部候选源，返回 [{name, api, kind, verdict, playable, source}]。"""
     st = load(STATUS) or {}
     kind_map = build_kind_map()
@@ -370,8 +412,21 @@ def collect():
         if a in banned:
             continue
 
-        # 归属：黑名单 force_* 优先于 status 的 adult_kind
-        kind = forced.get(a) or kind_map.get(a, "normal")
+        # 归属：三层叠加（豆包 106 第 2.3 节）
+        #   1. adult-override.json 人工拍板（最高优先）
+        #   2. status.json 的 adult_kind
+        #   3. 名字关键字兜底（最低优先，只用于「status 判错」的兜底）
+        name = clean_name(str(s.get("name") or api))
+
+        if a in forced:
+            kind = forced[a]                        # 第 1 层：人工拍板
+        elif kind_map.get(a, "normal") in ADULT_KINDS:
+            kind = kind_map[a]                      # 第 2 层：status
+        elif any(k in name for k in ADULT_KEYWORDS):
+            kind = "adult"                          # 第 3 层：关键字兜底
+        else:
+            kind = kind_map.get(a, "normal")
+
         verdict = verdict_map.get(a, "")
         is_playable = verdict in PLAYABLE
 
@@ -382,7 +437,7 @@ def collect():
         # 现在的判据：verdict 是 playable/playable_warn 就够。
 
         rows.append({
-            "name": clean_name(str(s.get("name") or api)),
+            "name": name,
             "api": api,
             "api_norm": a,
             "kind": kind,
@@ -568,6 +623,28 @@ def main():
 
     print("\n  可播候选：普通 %d / 成人 %d"
           % (len(normal_all), len(adult_all)))
+
+    # 2026-12-05：直连可达性探测（可选）
+    # 用户规则「推送的档只有直连」—— verdict 是历史快照，
+    # 当时能直连不代表现在能，所以要现探一次。
+    #
+    # 默认关闭！因为豆包 18 号教训：「换 UA 就能直连的不该被误判成需代理」。
+    # 判定标准未确认前，开关放这里，由 CHECK_DIRECT=1 显式开启。
+    # 待豆包 dsh-68 回答后再决定默认值。
+    if os.environ.get("CHECK_DIRECT") in ("1", "true", "True"):
+        all_apis = [r["api"] for r in normal_all] + [r["api"] for r in adult_all]
+        print("\n  探测直连可达性（%d 个源）…" % len(all_apis), flush=True)
+        bad = detect_direct_unreachable(all_apis, timeout=8)
+        if bad:
+            print("  ⚠ 直连不通 %d 个：" % len(bad))
+            for r in normal_all + adult_all:
+                if r["api_norm"] in bad:
+                    print("    - %-28s %s" % (r["name"][:28], r["api"][:48]))
+            print("  （暂不自动排除，等判定标准确认）")
+        else:
+            print("  ✅ 全部直连可达")
+    else:
+        print("\n  [跳过直连探测]（设 CHECK_DIRECT=1 开启）")
 
     # 去重
     print()
