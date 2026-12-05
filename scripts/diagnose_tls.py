@@ -141,7 +141,7 @@ def main():
     with open(OUT, "w", encoding="utf-8", newline="\n") as f:
         json.dump(report, f, ensure_ascii=False, indent=2)
     print()
-    print("[输出] %s" % OUT)
+    print("输出：%s" % OUT)
     return 0
 
 
