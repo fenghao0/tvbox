@@ -1,8 +1,8 @@
 {
  "info": {
   "title": "TVBox 成人档",
-  "count": 47,
-  "note": "2026-12-05 首片+中片已验证；证据见 tvbox-adult-verified.json",
+  "count": 49,
+  "note": "2026-12-05 首片+中片已验证；含救援加入的源；证据见 tvbox-adult-verified.json",
   "rule": "用户硬规则：宁可误伤，不让成人内容进普通档"
  },
  "sites": [
@@ -240,6 +240,16 @@
    "key": "av047",
    "name": "黄AVZY - NSFW",
    "api": "https://www.pgxdy.com/api/json.php"
+  },
+  {
+   "key": "av048",
+   "name": "U酷影视",
+   "api": "https://api.ukuapi88.com/api.php/provide/vod"
+  },
+  {
+   "key": "av049",
+   "name": "黄色仓库",
+   "api": "https://hsckzy.xyz/api.php/provide/vod"
   }
  ]
 }
