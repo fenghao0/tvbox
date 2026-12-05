@@ -25,7 +25,14 @@ import re
 import ssl
 import subprocess
 import sys
+import threading
 import time
+
+try:
+    from progress_heartbeat import begin as _hb_begin
+except Exception:  # 心跳缺失不影响主流程
+    def _hb_begin(*a, **kw):
+        return None
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -117,6 +124,10 @@ from playback_verify import sniff, extract_m3u8  # noqa: E402
 # 而金鹰系在普通档占了 8 条（库去重后），全部无播放判定 —— 就是这个原因。
 # 解法：**主用 okhttp（能发现投毒），403 时回退 Mozilla（至少拿到数据）**。
 # 两种视角都覆盖，不用二选一。
+# 2026-12-04：统一网络出口（必须直连，否则会读系统代理从东京出去）
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import net  # noqa: E402
+
 PLAYER_UA = os.environ.get("PB_UA", "okhttp/3.15")
 UA = {"User-Agent": PLAYER_UA, "Connection": "close"}
 # 回退 UA：部分源拒绝 okhttp 类
@@ -143,6 +154,90 @@ def normalize_api(api):
     s = re.sub(r"^https?://", "", s)
     s = s.split("?", 1)[0]
     return s.rstrip("/")
+
+
+# ---- 同域名请求级限流（2026-12-04 问题 45）----
+# 实测证据：
+#   · 单独测「量子资源」→ list 200 / detail 200 / 拿到播放地址，完全正常
+#   · 批量跑 6-10 个源 → 大量 404/403/timeout
+#   · 单源 full 模式要发 60-90 个请求（list+detail+m3u8+首片+轮询采样+AES+解码+分片）
+#   · 64 源 × 75 ≈ 4800 请求挤在 43 分钟里，是突发式的
+# 根因：原有的 HOST_DELAY 是「同域名多个源之间」的间隔，
+# 不是「同域名每个请求」的间隔 —— 一个源内部连发 60 个请求时毫无节流。
+#
+# 解法：按域名的令牌桶。每个 host 独立计数，互不影响；
+# 令牌不足时只睡这个请求需要的时间，不阻塞别的域名。
+PB_RATE = float(os.environ.get("PB_RATE", "2.0"))      # 每秒补充令牌
+PB_BURST = int(os.environ.get("PB_BURST", "5"))        # 桶容量
+
+
+class HostRateLimiter:
+    """同域名令牌桶：每个 host 每秒最多 PB_RATE 个请求，允许 PB_BURST 的突发。"""
+
+    def __init__(self, rate=None, burst=None):
+        self.rate = PB_RATE if rate is None else rate
+        self.burst = PB_BURST if burst is None else burst
+        self._state = {}          # host -> [tokens, last_ts]
+        self._lock = threading.Lock()
+        self.waited_ms = 0        # 统计：累计等待时间
+
+    def acquire(self, host):
+        """取一个令牌；不足则等待。返回实际等待秒数。"""
+        if self.rate <= 0:
+            return 0.0
+        now = time.monotonic()
+        with self._lock:
+            tok, ts = self._state.get(host, (float(self.burst), now))
+            tok = min(float(self.burst), tok + (now - ts) * self.rate)
+            if tok >= 1.0:
+                self._state[host] = [tok - 1.0, now]
+                return 0.0
+            # 令牌不足：算出需要等多久，先记账再释放锁
+            need = (1.0 - tok) / self.rate
+            self._state[host] = [0.0, now + need]
+            self.waited_ms += int(need * 1000)
+        time.sleep(need)
+        return need
+
+
+LIMITER = HostRateLimiter()
+
+
+class AdaptiveBackoff:
+    """自适应降速：遇到 403/429 就把该域名的间隔翻倍，成功则缓慢恢复。
+
+    固定重试（3s/6s）不知道源站的真实限制 —— 被限流的域名会被反复撞墙。
+    这里按域名维护一个惩罚倍数：撞墙翻倍（最多 8x），成功乘 0.9 缓慢回落。
+    """
+
+    def __init__(self):
+        self._penalty = {}
+        self._lock = threading.Lock()
+
+    def penalty(self, host):
+        with self._lock:
+            return self._penalty.get(host, 1.0)
+
+    def on_block(self, host):
+        with self._lock:
+            self._penalty[host] = min(8.0, self._penalty.get(host, 1.0) * 2)
+
+    def on_success(self, host):
+        with self._lock:
+            p = self._penalty.get(host, 1.0)
+            if p > 1.0:
+                self._penalty[host] = max(1.0, p * 0.9)
+
+
+BACKOFF = AdaptiveBackoff()
+
+
+def host_of_url(url):
+    try:
+        return (urllib.parse.urlsplit(url).hostname or "").lower()
+    except ValueError:
+        return ""
+
 
 # m3u8 读取上限：2026-12-03 实测猫眼「午夜规则」一集有 1407 个分片，
 # playlist 体积 79KB，旧的 64KB 上限会截断 —— 只读到前 4 个分片，
@@ -174,13 +269,13 @@ PLAY_LIST_RETRIES = int(os.environ.get("PB_LIST_RETRIES", "3"))
 #   standard 标准：3 部剧但跳过轮询/AES/解码 ≈ 20 请求（新源默认）
 #   full     全量：当前完整检测 ≈ 50+ 请求（每周全量）
 PB_MODE = os.environ.get("PB_MODE", "standard").lower()
-MODE_PLAYS = {"quick": 1, "standard": 3, "full": 3}
+MODE_PLAYS = {"ping": 1, "quick": 1, "standard": 3, "full": 3}
 # 各模式下是否启用重检测
-MODE_ROTATION = {"quick": False, "standard": False, "full": True}
-MODE_AES = {"quick": False, "standard": True, "full": True}
-MODE_DECODE = {"quick": False, "standard": True, "full": True}
+MODE_ROTATION = {"ping": False, "quick": False, "standard": False, "full": True}
+MODE_AES = {"ping": False, "quick": False, "standard": True, "full": True}
+MODE_DECODE = {"ping": False, "quick": False, "standard": True, "full": True}
 # 单源请求预算（软上限，超过后跳过非必需步骤）
-MODE_BUDGET = {"quick": 8, "standard": 30, "full": 200}
+MODE_BUDGET = {"ping": 5, "quick": 8, "standard": 30, "full": 200}
 
 
 class _ReqCounter:
@@ -249,7 +344,7 @@ def fetch_ttfb(url, read_bytes=65536, timeout=None):
     req = urllib.request.Request(url, headers=UA)
     t0 = time.monotonic()
     try:
-        with urllib.request.urlopen(req, timeout=timeout or TIMEOUT) as r:
+        with net.open_direct(req, timeout=timeout or TIMEOUT) as r:
             t_first = time.monotonic()
             data = r.read(read_bytes)
     except Exception:  # noqa: BLE001
@@ -277,7 +372,7 @@ def check_aes_key(m3u8_url, text, timeout=None):
     key_url = urllib.parse.urljoin(m3u8_url, m.group(1))
     try:
         req = urllib.request.Request(key_url, headers=UA)
-        with urllib.request.urlopen(req, timeout=timeout or TIMEOUT) as r:
+        with net.open_direct(req, timeout=timeout or TIMEOUT) as r:
             data = r.read(64)
         # 合法 AES key 应为 16 字节
         if len(data) == 16:
@@ -428,7 +523,8 @@ def build(api, **kw):
                                     urllib.parse.urlencode(q), ""))
 
 
-def get(url, cap=CAP, timeout=None, ua=None, allow_ua_fallback=True):
+def get(url, cap=CAP, timeout=None, ua=None, allow_ua_fallback=True,
+        allow_referer_fallback=True):
     """GET 并返回 (body, content_type)。
 
     2026-12-03：证书过期是播放探测失败的主因之一。
@@ -448,14 +544,30 @@ def get(url, cap=CAP, timeout=None, ua=None, allow_ua_fallback=True):
     hdrs = ua if ua is not None else UA
     req = urllib.request.Request(url, headers=hdrs)
     REQ.inc()          # 2026-12-03 问题 37：计入单源请求预算
+    _host = host_of_url(url)
 
     def _read(reqobj, ctx=None):
-        if ctx is None:
-            with urllib.request.urlopen(reqobj, timeout=timeout or TIMEOUT) as r:
-                return r.read(cap), (r.headers.get("Content-Type") or "").lower()
-        with urllib.request.urlopen(reqobj, timeout=timeout or TIMEOUT,
-                                    context=ctx) as r:
-            return r.read(cap), (r.headers.get("Content-Type") or "").lower()
+        # 2026-12-04 问题 45：请求级限流 —— 同域名令牌桶 + 自适应降速。
+        # 令牌桶保证不突发；惩罚倍数保证被限流过的域名自动放慢。
+        if _host:
+            LIMITER.acquire(_host)
+            pen = BACKOFF.penalty(_host)
+            if pen > 1.0:
+                time.sleep(min(3.0, 0.2 * (pen - 1.0)))
+        try:
+            if ctx is None:
+                with net.open_direct(reqobj, timeout=timeout or TIMEOUT) as r:
+                    out = (r.read(cap), (r.headers.get("Content-Type") or "").lower())
+            else:
+                with net.open_direct(reqobj, timeout=timeout or TIMEOUT, lenient_tls=True) as r:
+                    out = (r.read(cap), (r.headers.get("Content-Type") or "").lower())
+            if _host:
+                BACKOFF.on_success(_host)
+            return out
+        except urllib.error.HTTPError as e:
+            if _host and e.code in (403, 429):
+                BACKOFF.on_block(_host)
+            raise
 
     try:
         return _read(req)
@@ -469,6 +581,20 @@ def get(url, cap=CAP, timeout=None, ua=None, allow_ua_fallback=True):
                 return body, "ua-fallback|" + ctype
             except Exception:  # noqa: BLE001
                 pass
+            # 2026-12-04：UA 回退也失败 → 再试 Referer 防盗链。
+            # 实测 api.apibdzy.com（百度云/百度资源系）：
+            #   list 200（拿到 total=49920）、detail 200（拿到 335 个播放地址），
+            #   但 m3u8 域名 b2.bdzybf22.com 对裸请求返回 403。
+            # 这是典型防盗链：播放地址能拿到，只允许从指定页面发起请求。
+            # 带上与 m3u8 同域的 Referer 再试一次（多数防盗链只校验同域来源）。
+            if e.code == 403 and allow_referer_fallback:
+                try:
+                    hdrs2 = dict(UA_FALLBACK)
+                    hdrs2["Referer"] = "https://%s/" % _host if _host else "https:///"
+                    body, ctype = _read(urllib.request.Request(url, headers=hdrs2))
+                    return body, "referer-fallback|" + ctype
+                except Exception:  # noqa: BLE001
+                    pass
         raise
     except urllib.error.URLError as e:
         reason = str(getattr(e, "reason", e))
@@ -607,7 +733,7 @@ def check_ua_split(m3u8_url, player_text, timeout=None):
     try:
         sctx = None
         try:
-            with urllib.request.urlopen(req, timeout=timeout or TIMEOUT) as r:
+            with net.open_direct(req, timeout=timeout or TIMEOUT) as r:
                 plain = r.read(M3U8_CAP)
         except urllib.error.URLError as e:
             if "CERTIFICATE_VERIFY_FAILED" not in str(getattr(e, "reason", e)):
@@ -615,8 +741,8 @@ def check_ua_split(m3u8_url, player_text, timeout=None):
             sctx = ssl.create_default_context()
             sctx.check_hostname = False
             sctx.verify_mode = ssl.CERT_NONE
-            with urllib.request.urlopen(req, timeout=timeout or TIMEOUT,
-                                        context=sctx) as r:
+            with net.open_direct(req, timeout=timeout or TIMEOUT,
+                                 lenient_tls=True) as r:
                 plain = r.read(M3U8_CAP)
     except Exception:  # noqa: BLE001
         return None
@@ -957,7 +1083,12 @@ def sustained(m3u8, seconds, segs_hint=None):
     play_t0 = None          # 起播时刻（拿到第一片后设置）
     buf_events = []         # 每次采样后的缓冲余量
     underruns = 0           # 缓冲跌破 0 的次数
-    while time.monotonic() < t_end:
+    # 2026-12-04 问题 45（P1）：限制单次测速的分片请求数。
+    # 原来只受 8 秒墙钟约束 —— 分片小的源（1-2 秒一片）能拉 30-50 个，
+    # 单个源就发出几十个请求，是限流的主因之一。
+    # 现在按「秒数 × 1.5」封顶（8 秒 → 12 片），小分片源也不会打爆。
+    max_segs = max(6, int(seconds * 1.5))
+    while time.monotonic() < t_end and i < max_segs:
         seg = segs[i % len(segs)]
         url = seg if seg.startswith("http") else urllib.parse.urljoin(base, seg)
         t1 = time.monotonic()
@@ -1078,6 +1209,15 @@ def probe_source(entry, plays=1):
     if not lst and isinstance(last_err, Exception):
         rec["stage"] = "list"
         rec["note"] = "%s: %s" % (type(last_err).__name__, str(last_err)[:40])
+        # 2026-12-04：区分失败类型（豆包 16/18）。
+        # WinError 10053 是本机中止，不该计入源质量；
+        # CF challenge 说明换 UA 可解，不是死源。
+        try:
+            _kind, _detail = failure_classify.classify_failure(exc=last_err)
+            rec["fail_kind"] = _kind
+            rec["fail_detail"] = _detail
+        except Exception:  # noqa: BLE001
+            pass
         return rec
     if not lst:
         # 2026-12-03（豆包指出的 5 个源）：/api/json.php 型接口不认 ac 参数，
@@ -1462,13 +1602,17 @@ def _main_impl():
     for e in pool:
         api = e.get("api")
         if api in rotate_apis and api in _measured:
-            e["_mode"] = "quick"       # 轮换复检：快速验证
+            # 2026-12-04 问题 45（P2）：轮换复检从 quick 降到 ping。
+            # 轮换的目的只是"确认还活着"，不需要完整测速 ——
+            # ping 模式只发 list + detail + 1 个分片（约 3 请求），
+            # 每天 27 个轮换源从 216 请求降到约 81，降幅 62%。
+            e["_mode"] = "ping"
         else:
             e["_mode"] = PB_MODE       # 新源/未测：按全局模式（默认 standard）
-    _n_quick = sum(1 for e in pool if e.get("_mode") == "quick")
+    _n_quick = sum(1 for e in pool if e.get("_mode") == "ping")
     if _n_quick:
-        # 文案说明：轮换复检单独按 quick，其余按全局 PB_MODE（默认 standard）
-        print("[分级] 轮换复检 %d 个 → quick；其余 %d 个 → %s"
+        # 文案说明：轮换复检单独按 ping（只验活），其余按全局 PB_MODE
+        print("[分级] 轮换复检 %d 个 → ping；其余 %d 个 → %s"
               % (_n_quick, len(pool) - _n_quick, PB_MODE), flush=True)
 
     # 2026-12-03：按「同一后端」去重（同域名+同路径），只测代表源，
@@ -1579,11 +1723,16 @@ def _main_impl():
     print("[探测] %d 个源，并发 %d" % (len(picked), probe_workers), flush=True)
     probed = []
     with cf.ThreadPoolExecutor(max_workers=probe_workers) as executor:
+        _hb1 = _hb_begin("阶段一·三关探测", len(picked))
         for rec in executor.map(lambda e: probe_source(e, PLAYS), picked):
             probed.append(rec)
+            if _hb1:
+                _hb1.tick()
             print("  探测 %-26s %-6s %s" % (
                 str(rec["name"])[:26], "可播" if rec["ok"] else "失败",
                 rec.get("note", "")[:40]), flush=True)
+    if _hb1:
+        _hb1.stop(silent=True)      # 阶段一静默收尾，交给阶段二报完成
     print("[探测] 用时 %.0fs" % (time.monotonic() - t0), flush=True)
 
     # ---- 阶段二：持续播放，严格串行 ----
@@ -1596,7 +1745,10 @@ def _main_impl():
     # 判定严重度：数值越小越差，用于取最差
     SEVERITY = {"不能播": 0, "卡顿": 1, "偶卡": 2, "流畅": 3}
     playable = [r for r in probed if r["ok"] and r.get("_per_play")]
+    _hb2 = _hb_begin("阶段二·持续播放", len(playable))
     for i, rec in enumerate(playable, 1):
+        if _hb2:
+            _hb2.tick()
         worst, worst_sp = None, None
         log("\n  [持续播放 %d/%d] %s"
             % (i, len(playable), str(rec.get("name"))[:30]), verbose_only=True)
@@ -1781,6 +1933,8 @@ def _main_impl():
             rec["worst_verdict"] = "不能播"
         if i < len(playable):
             time.sleep(GAP)
+    if _hb2:
+        _hb2.stop()
     print("[持续播放] %d 个源，用时 %.0fs" % (len(playable), time.monotonic() - t1), flush=True)
 
     for rec in probed:
@@ -1882,6 +2036,10 @@ def _main_impl():
     played = [r for r in all_pb if "avg_kbps" in r]
     pb_payload = {
         "at": time.strftime("%Y-%m-%d %H:%M:%S"),
+        # 2026-12-04：把「这批数据从哪测的」写进产物本身。
+        # 豆包 16 的核心建议 —— 此前所有数据都没记录出口，
+        # 导致「不知道是东京还是南京」，排查了整个下午。
+        "probe": net.probe_mode(),
         "sampled": len(results),
         "pool": len(pool),
         "playable": sum(1 for r in results if r["ok"]),
@@ -1945,10 +2103,13 @@ def _main_impl():
           % (len(all_pb), sum(1 for r in all_pb if r.get("ok"))))
     print("  分辨率累计 %d 条（有分辨率 %d，竖屏 %d）"
           % (len(all_res), len(with_res), len(vertical)))
-    print("[输出] %s" % OUT_PB)
-    print("[输出] %s" % OUT_RES)
+    print("输出：%s" % OUT_PB)
+    print("输出：%s" % OUT_RES)
     return 0
 
+
+# 2026-12-04：确认本批从国内直连视角跑（非 CN 出口直接中止）
+net.assert_direct()
 
 if __name__ == "__main__":
     sys.exit(main())
