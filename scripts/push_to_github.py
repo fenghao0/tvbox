@@ -38,91 +38,75 @@ TOKEN_FILE = os.environ.get(
 # 注意：推到 fenghao0/tvbox 后，这里的 config/tvbox-ok.json 与
 # .github/workflows/sync.yml + build_config.py 写的是同一路径。
 # 合并完成前，Actions 仍可能覆盖它 —— 见 README 的「过渡期说明」。
+#
+# 2026-12-05 精简（用户要求：仓库不相干的全部删除）
+#   · 三档模型：tvbox-ok（普通）/ tvbox-ok-adult（成人）/ tvbox-all（全部）
+#   · 旧的 ok-normal / ok-triple / uncertain / run-log / doubao-20261202 全部移除
+#   · 只保留生成三档必需的数据 + 核心脚本
 FILES = [
-    # ---- 对外接口：五档配置 ----
-    "config/tvbox-ok-normal.json",     # 普通（普通类全集，按流畅度排序）
-    "config/tvbox-ok-adult.json",      # 成人
-    "config/tvbox-ok-triple.json",     # 三级
-    "config/tvbox-uncertain.json",     # 未确定
-    "config/tvbox-ok.json",            # 合并版（全部验活通过的源）
-    "config/tvbox-all.json",           # 全量采集源（255 个，含未验活）
-    # ---- 参考数据 ----
-    "config/status.json",
-    "config/play-rank.json",
-    "config/hot-rank.json",            # 热播统计（片库规模/跨源热度/更新及时度）
-    "config/library-truth.json",       # 同库真值（三层判据实测，配置去重依据）
-    "config/blacklist.json",           # 源黑名单（按组拉黑，同库成员一起进）
-    "config/latest-summary.json",
-    "LINKS.md",
+    # ---- 对外接口：三档配置（唯一交付物）----
+    "config/tvbox-ok.json",            # 普通档（无成人，实测可播）
+    "config/tvbox-ok-adult.json",      # 成人档
+    "config/tvbox-all.json",           # 全部档 = 普通 + 成人，无重复
+    # ---- 参考数据（三档生成必需）----
+    "config/status.json",              # 验活快照（归属判定依据）
+    "config/play-rank.json",           # 播放排名（可播判定依据）
+    "config/library-truth.json",       # 同库真值（去重依据）
+    "config/blacklist.json",           # 源黑名单（永久排除）
+    "config/latest-summary.json",      # 段二汇报用的汇总
+    "config/sub/healthy.json",         # 档位规模统计
+    "config/sub/mirrors.json",         # 镜像地址
+    # ---- 上游主源 ----
     "cmstv.json",
-    "data/run-log.txt",
     "manifests/sources.json",
-    # 脚本源码（本机主导：让仓库里有生成这些产物的代码）
+    # ---- 核心脚本（生成三档的最小集合）----
+    "scripts/build_tiers.py",          # ★ 三档生成器（2026-12-05 新增）
+    "scripts/stage_verify.py",         # 段一：验活
+    "scripts/stage_publish.py",        # 段二：发布
+    "scripts/export_formats.py",       # 多格式导出
+    "scripts/push_to_github.py",       # 推送自身
+    "scripts/verify_segmented_order.py",  # 分段排序验证
+    "scripts/build_play_rank.py",      # 播放排名
+    "scripts/blacklist.py",            # 黑名单维护
+    "scripts/check_endpoints.py",      # 接口体检
+    "scripts/catchup.py",              # 补偿检查
+    # ---- 验活/测速主脚本 ----
     "scripts/probe_sources.py",
     "scripts/aggregate_sources.py",
     "scripts/refresh_sources.py",
-    "scripts/dual_network.py",
-    "scripts/check_endpoints.py",
-    "scripts/playback_verify.py",
-    "scripts/run_track.py",
-    "scripts/history.py",
-    "scripts/cleanup_repo.py",
-    "scripts/push_to_github.py",
-    # 两段式流程脚本（2026-12-03 起为主流程）
-    "scripts/stage_verify.py",
-    "scripts/stage_publish.py",
-    "scripts/detect_playurl_spoof.py",
-    "scripts/build_hot_rank.py",
-    "scripts/verify_duplicates.py",
-    "scripts/blacklist.py",
-    # 2026-12-03 精简：不再推送一次性诊断脚本（本地保留，按需手动运行）
-    #   check_playback / check_cms_playback / sample_playback / calibrate_playback
-    #   test_playback_verify / diag_segment / check_quality / probe_cdn_concentration
-    #   measure_speedtest_cost / sample_speed / prepare_compare / test_classify
-    #   run_spider_track / scan_spiders / sample_py_spiders / playback_via_spider
-    #   misatv_spider_check / sync_upstream
-    # 仅保留有排障价值的两个
-    "scripts/diagnose_tls.py",
-    "scripts/compare_doubao.py",
-    # 播放抽样 + 分辨率检测（合并版，日常流程使用）
-    "scripts/playback_probe.py",
-    # 周度全量细测（每周日跑）
-    "scripts/weekly_probe.py",
-    "scripts/observe_spiders.py",
-    "scripts/build_play_rank.py",
-    "scripts/audit_links.py",
-    # 多格式输出：2026-12-03 起只保留 mirrors + healthy（统计版）
-    "scripts/export_formats.py",
-    "config/sub/healthy.json",
-    "config/sub/mirrors.json",
-    "scripts/catchup.py",
-    "scripts/source_quota.py",
-    "scripts/expand_sources.py",
-    "scripts/discover_repos.py",
-    "scripts/stage_timing.py",
-    # 独立工具（不参与每日流程，按需手动运行）
+    "scripts/playback_probe.py",       # 播放测速（依赖 ffmpeg）
+    "scripts/verify_duplicates.py",    # 同库校验
+    "scripts/build_hot_rank.py",       # 热播统计
+    "scripts/dual_network.py",         # 双网络对照
+    "scripts/weekly_probe.py",         # 周度细测
+    "scripts/observe_spiders.py",      # spider 观测
+    "scripts/audit_links.py",          # 链接审计
+    "scripts/detect_playurl_spoof.py",  # 掺假检测
+    # ---- 独立工具 ----
     "tools/tvbox_probe.py",
     "tools/misa_log_parse.py",
     "tools/README.md",
+    # ---- 文档 ----
     "README.md",
-    "经验记录.md",
-    "资料归档.md",
     "HANDOFF.md",
-    "BACKUP-NOTE.md",
+    "LINKS.md",
     "TIMING.md",
-    "config/playback-sample.json",
-    # 2026-12-03 精简：移除中间产物
-    #   tvbox-all.json（255 个未验活源，含全部成人/三级，无对外价值）
-    #   resolution-slim.json / dual-network-slim.json（与完整版重复）
-    #   playback-cms.json / playback-probe.json / speedtest-cost.json 等一次性诊断
-    "manifests/quota.json",
-    "manifests/fetch-failures.json",
-    "manifests/fetch-fail-history.json",
-    "data/doubao-20261202/测速报告_严谨档.html",
-    "data/doubao-20261202/tvbox-slim-流畅.json",
-    "data/doubao-20261202/tvbox-slim-流畅+偶卡.json",
+    "状态枚举.md",
 ]
+# 2026-12-05 从推送列表移除（仓库里也一并删除）：
+#   config/tvbox-ok-normal.json   旧四档之一
+#   config/tvbox-ok-triple.json   旧四档之一
+#   config/tvbox-uncertain.json   旧四档之一
+#   config/sub/moontv.json        格式已停用
+#   config/sub/sources.txt        格式已停用
+#   config/sub/tvbox.txt          格式已停用
+#   config/sub/list.json          格式已停用
+#   data/run-log.txt              旧运行日志
+#   data/doubao-20261202/*        12-02 旧快照
+#   ���验记录.md / 资料归档.md / BACKUP-NOTE.md   旧文档（已删）
+#
 # 只在本地保留、不推送的：data/seed.json、data/history/*（体积与隐私考虑）
+# 以及中间产物：playback-sample / offshore-* / dual-network-slim（体量大，脚本会重建）
 
 API = "https://api.github.com"
 UA = "dsh-tvbox-tracker/1.0"
