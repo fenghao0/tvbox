@@ -183,7 +183,14 @@ def main():
     #                       周日 00:00 启动 → 02:30 结束，会与段二撞车，
     #                       因此全量模式下段二需自行容错（段二零网络、可重入）。
     # 可用 STAGE_BUDGET_MIN 覆盖。
-    default_budget = "150" if full_mode else "100"
+    # 2026-12-04（豆包 20 建议）：全量预算从 150 提到 180 分钟。
+    # 改造前基线 110.6 分钟；本次新增域名级 UA 探测（约 4 分钟）、
+    # 四层播放检测（约 10-15 分钟）、Referer 回退（约 2 分钟），
+    # 估算 135-145 分钟，离 150 只剩 5-15 分钟余量 —— 中途批次抖动就爆预算，
+    # 中断重跑的代价远大于多留 30 分钟。
+    # 180 是兜底不是鼓励跑满：跑完把各环节实测耗时记下来，下轮按真实数据压缩。
+    # 段二相应从 03:00 顺延到 03:30。
+    default_budget = "180" if full_mode else "100"
     budget_min = float(os.environ.get("STAGE_BUDGET_MIN", default_budget))
     deadline = started + budget_min * 60
 
