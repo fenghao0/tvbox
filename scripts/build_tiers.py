@@ -105,6 +105,7 @@ PT_NORMAL = os.path.join(DATA, "play-truth.json")
 PT_ADULT = os.path.join(DATA, "play-truth-adult.json")
 SPLIT_V3 = os.path.join(DATA, "adult-split-v3.json")
 BLACKLIST = os.path.join(CONFIG, "blacklist.json")
+ADULT_OVERRIDE = os.path.join(CONFIG, "adult-override.json")
 
 # adult_kind 只允许这些值，出现其它值直接报错（禁止兜底）
 ALLOWED_KINDS = {"adult", "triple", "normal", "unknown", "手动指定"}
@@ -302,19 +303,49 @@ def build_split_map():
 
 
 def build_blacklist():
-    """读黑名单（config/blacklist.json），返回需要排除的 api 集合。
+    """读两个名单（2026-12-05 拆分为两个文件，语义完全分开）。
 
-    黑名单是人工判定的永久假源（如 JPEG 伪装的「爱奇艺」），
-    命中的源不进任何档位。
+    ┌─ config/blacklist.json       黑名单：永不准入，任何档都不进
+    │    条目结构：{key, reason, added, members, apis}
+    │    用途：JPEG 伪源、播放假片这类坏源
+    │
+    └─ config/adult-override.json  人工判定档位：强制归指定档
+         条目结构：{key, target(默认adult), reason, added, members, apis}
+         用途：分类器判错或取不到分类树时，人工拍板
+
+    返回 (banned_apis, forced_kinds)
+      banned_apis   : set(api_norm)         永不准入的
+      forced_kinds  : dict(api_norm → kind) 人工指定归属的
     """
-    d = load(BLACKLIST) or {}
-    out = set()
-    for e in (d.get("entries") or []):
+    banned = set()
+    forced = {}
+
+    # 1. 黑名单：永不准入
+    bl = load(BLACKLIST) or {}
+    for e in (bl.get("entries") or []):
+        # 兼容旧格式里可能残留的 action 字段
+        action = e.get("action") or "exclude"
+        for a in (e.get("apis") or []):
+            n = norm_api(a)
+            if not n:
+                continue
+            if action == "exclude":
+                banned.add(n)
+            elif action == "force_adult":
+                forced[n] = "adult"
+            elif action == "force_normal":
+                forced[n] = "normal"
+
+    # 2. 人工判定档位：覆盖 status 的 adult_kind
+    ov = load(ADULT_OVERRIDE) or {}
+    for e in (ov.get("entries") or []):
+        target = e.get("target") or "adult"     # 默认成人档
         for a in (e.get("apis") or []):
             n = norm_api(a)
             if n:
-                out.add(n)
-    return out
+                forced[n] = target
+
+    return banned, forced
 
 
 def collect():
@@ -323,7 +354,7 @@ def collect():
     kind_map = build_kind_map()
     verdict_map = build_verdict_map()
     split_map = build_split_map()
-    banned = build_blacklist()
+    banned, forced = build_blacklist()
 
     rows = []
     seen = set()
@@ -335,17 +366,20 @@ def collect():
         if a in seen:
             continue
         seen.add(a)
-        # 黑名单：永久排除
+        # 黑名单 exclude：永久排除
         if a in banned:
             continue
 
-        kind = kind_map.get(a, "normal")
+        # 归属：黑名单 force_* 优先于 status 的 adult_kind
+        kind = forced.get(a) or kind_map.get(a, "normal")
         verdict = verdict_map.get(a, "")
         is_playable = verdict in PLAYABLE
 
-        # 成人档额外要求 split_v3 有记录（首/中/尾已验）
-        if kind in ADULT_KINDS:
-            is_playable = is_playable and (a in split_map)
+        # 2026-12-05 修正：成人档不再强制要求 split_v3 有记录。
+        # split_adult_v3.py 当年只测了 play-truth-adult 里的 50 条，
+        # 覆盖不全 —— 有些源有 verdict=playable（真播验证过）但不在 split 里，
+        # 强制要求 split 会把它们误排除。
+        # 现在的判据：verdict 是 playable/playable_warn 就够。
 
         rows.append({
             "name": clean_name(str(s.get("name") or api)),
