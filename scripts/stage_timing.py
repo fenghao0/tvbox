@@ -189,7 +189,7 @@ def main():
     import sys
     if "--render" in sys.argv:
         p = render_markdown()
-        print("[输出] %s" % (p or "（无数据）"))
+        print("输出：%s" % (p or "（无数据）"))
         return 0
     s = summarize(recent=30)
     if not s:
