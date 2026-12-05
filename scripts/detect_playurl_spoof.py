@@ -35,6 +35,9 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+# 2026-12-04：统一网络出口（必须直连，见 scripts/net.py）
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import net  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -66,7 +69,7 @@ TIER_FILES = {
 def get(url, cap=CAP):
     req = urllib.request.Request(url, headers=UA)
     try:
-        with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+        with net.open_direct(req, timeout=TIMEOUT) as r:
             return r.read(cap)
     except urllib.error.URLError as e:
         # 大量源站的播放域名证书早已过期（实测 play.maoyanplay.top 即是）。
@@ -78,7 +81,7 @@ def get(url, cap=CAP):
         ctx = ssl.create_default_context()
         ctx.check_hostname = False
         ctx.verify_mode = ssl.CERT_NONE
-        with urllib.request.urlopen(req, timeout=TIMEOUT, context=ctx) as r:
+        with net.open_direct(req, timeout=TIMEOUT, context=ctx) as r:
             return r.read(cap)
 
 
