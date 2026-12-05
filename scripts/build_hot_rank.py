@@ -43,6 +43,9 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+# 2026-12-04：统一网络出口（必须直连，见 scripts/net.py）
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import net  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -84,12 +87,12 @@ def fetch(url, timeout=None, cap=CAP):
     """GET，证书过期时自动降级重试（与 playback_probe.get 行为一致）。"""
     req = urllib.request.Request(url, headers=UA)
     try:
-        with urllib.request.urlopen(req, timeout=timeout or TIMEOUT) as r:
+        with net.open_direct(req, timeout=timeout or TIMEOUT) as r:
             return r.read(cap)
     except urllib.error.URLError as e:
         if "CERTIFICATE_VERIFY_FAILED" not in str(getattr(e, "reason", e)):
             raise
-        with urllib.request.urlopen(req, timeout=timeout or TIMEOUT,
+        with net.open_direct(req, timeout=timeout or TIMEOUT,
                                     context=_TLS) as r:
             return r.read(cap)
 
@@ -304,7 +307,7 @@ def main():
     }
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, indent=1)
-    print("[输出] %s" % OUT)
+    print("输出：%s" % OUT)
 
     # ---- 终端摘要 ----
     print("\n=== 跨源热播 TOP 20 ===")
