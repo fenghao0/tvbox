@@ -1,1996 +1,719 @@
 {
- "at": "2026-12-03 16:30:25",
- "scope": "全部 ok 源",
- "sources": 123,
- "unique_libs": 66,
- "candidate_pairs": 272,
- "same_pairs": 130,
+ "at": "2026-12-04 18:18:02",
+ "scope": "全部 ok 源（直连趟 + 代理趟合并）",
+ "sources": 175,
+ "unique_libs": 87,
+ "mode": "merged",
  "groups": [
   {
    "members": [
-    "老色逼 - NSFW",
-    "💕老色逼(直连)",
-    "玉兔 | 采集",
-    "🔞玉兔"
-   ]
-  },
-  {
-   "members": [
-    "💕jkun(直连)",
-    "鸡坤 | 采集"
-   ]
-  },
-  {
-   "members": [
-    "森林 - NSFW",
-    "森林 | 采集",
-    "♥森林(直连)"
-   ]
-  },
-  {
-   "members": [
-    "奥斯卡 | 采集",
-    "🔞奥斯卡"
-   ]
-  },
-  {
-   "members": [
-    "艾旦 | 采集",
-    "艾旦"
-   ]
-  },
-  {
-   "members": [
-    "番号 | 采集",
-    "★废柴(直连)"
-   ]
-  },
-  {
-   "members": [
-    "💕越南(直连)",
-    "越南"
-   ]
-  },
-  {
-   "members": [
-    "❤ckzy",
-    "CK资源"
-   ]
-  },
-  {
-   "members": [
-    "X色仓库",
-    "黄色仓库"
-   ]
-  },
-  {
-   "members": [
-    "[209ms|我的] 闪电API 「tvyuan」 [1.1s]",
-    "最大 (api.zuidapi.com 2)",
-    "闪电资源(切)",
-    "· 最大｜采集",
-    "❤闪电资源",
-    "最大资源",
-    "闪电资源",
-    "最大",
-    "牛牛"
-   ]
-  },
-  {
-   "members": [
-    "速播 (suboziyuan.net 2)",
+    "❤光速资源",
+    "光速资源┃采集",
+    "索尼资源",
+    "红牛",
     "红牛资源·hongniuzy2┃采集",
     "红牛资源·hongniuzy3┃采集",
-    "subocj.com┃采集",
-    "索尼资源",
-    "红牛"
-   ]
+    "豪华",
+    "豪华资源┃采集",
+    "金鹰",
+    "金鹰点播┃采集",
+    "金鹰资源(切)",
+    "金鹰资源┃采集",
+    "🎥┃豪华┃资源"
+   ],
+   "size": 13,
+   "representative": "❤光速资源"
   },
   {
    "members": [
-    "360zyzz.com┃采集",
-    "360资源┃采集",
-    "🍀｜360｜采集",
-    "360资源"
-   ]
+    "[335ms|我的] 闪电API 「tvyuan」 [1.3s]",
+    "· 最大｜采集",
+    "❤闪电资源",
+    "最大",
+    "最大 (api.zuidapi.com 2)",
+    "最大资源",
+    "牛牛",
+    "闪电资源",
+    "闪电资源(切)"
+   ],
+   "size": 9,
+   "representative": "[335ms|我的] 闪电API 「tvyuan」 [1.3s]"
   },
   {
    "members": [
-    "非凡资源·api┃采集",
     "影视 | 非凡[直连]",
-    "🍀┃非凡┃资源",
-    "非凡影视",
+    "非凡",
     "非凡2",
-    "非凡"
-   ]
+    "非凡影视",
+    "非凡资源·api┃采集",
+    "🍀┃非凡┃资源"
+   ],
+   "size": 6,
+   "representative": "影视 | 非凡[直连]"
   },
   {
    "members": [
-    "souav | 采集",
-    "AV | 采集"
-   ]
+    "[476ms|直播] 🐝量子资源 「tvyuan」 [0.2s]",
+    "cj.lzcaiji.com┃采集",
+    "量子资源",
+    "量子资源(切)",
+    "量子资源┃采集"
+   ],
+   "size": 5,
+   "representative": "[476ms|直播] 🐝量子资源 「tvyuan」 [0.2s]"
   },
   {
    "members": [
     "wujinapi无尽",
     "♾️┃无尽┃采集",
+    "无尽",
     "无尽 | 采集",
-    "无尽资源",
-    "无尽"
-   ]
+    "无尽资源"
+   ],
+   "size": 5,
+   "representative": "wujinapi无尽"
   },
   {
    "members": [
-    "· iQIYI｜采集",
-    "爱奇艺┃采集"
-   ]
+    "360zyzz.com┃采集",
+    "360资源",
+    "360资源┃采集",
+    "🍀｜360｜采集"
+   ],
+   "size": 4,
+   "representative": "360zyzz.com┃采集"
   },
   {
    "members": [
-    "U酷资源88┃采集",
-    "樱花资源"
-   ]
-  },
-  {
-   "members": [
-    "155 | 采集",
-    "♥155(直连)"
-   ]
-  },
-  {
-   "members": [
-    "魔都资源┃采集",
-    "魔都资源",
-    "魔都动漫"
-   ]
-  },
-  {
-   "members": [
-    "茅台资源┃采集",
-    "茅台资源",
-    "茅台"
-   ]
-  },
-  {
-   "members": [
-    "豪华资源┃采集",
-    "金鹰点播┃采集",
-    "🎥┃豪华┃资源",
-    "金鹰资源(切)",
-    "豪华"
-   ]
-  },
-  {
-   "members": [
-    "猫眼资源┃采集",
-    "💝分享猫眼"
-   ]
+    "[476ms|直播] 🐝非凡资源 「tvyuan」 [1.2s]",
+    "非凡┃影视",
+    "非凡资源·cj┃采集",
+    "🥗┃非凡┃资源"
+   ],
+   "size": 4,
+   "representative": "[476ms|直播] 🐝非凡资源 「tvyuan」 [1.2s]"
   },
   {
    "members": [
     "天涯影视┃采集",
+    "天涯资源",
     "天涯资源┃采集",
-    "影视 | 天涯",
-    "天涯资源"
-   ]
+    "影视 | 天涯"
+   ],
+   "size": 4,
+   "representative": "天涯影视┃采集"
   },
   {
    "members": [
-    "滴滴 | 采集",
-    "♥滴滴(直连)"
-   ]
+    "玉兔 | 采集",
+    "老色逼 - NSFW",
+    "💕老色逼(直连)",
+    "🔞玉兔"
+   ],
+   "size": 4,
+   "representative": "玉兔 | 采集"
+  },
+  {
+   "members": [
+    "索尼",
+    "索尼┃资源",
+    "🎥┃索尼┃资源",
+    "🐉┃索尼┃高清"
+   ],
+   "size": 4,
+   "representative": "索尼"
+  },
+  {
+   "members": [
+    "虎牙",
+    "虎牙资源",
+    "虎牙资源┃采集",
+    "🐯虎牙采集"
+   ],
+   "size": 4,
+   "representative": "虎牙"
+  },
+  {
+   "members": [
+    "91麻豆",
+    "· 91md",
+    "麻豆 | 采集"
+   ],
+   "size": 3,
+   "representative": "91麻豆"
+  },
+  {
+   "members": [
+    "IK",
+    "iKun资源┃采集",
+    "❤ikun资源"
+   ],
+   "size": 3,
+   "representative": "IK"
+  },
+  {
+   "members": [
+    "[498ms|123] 电影天堂 「tvyuan」 [0.0s]",
+    "影视 | 电影天堂",
+    "️天堂┃采集"
+   ],
+   "size": 3,
+   "representative": "[498ms|123] 电影天堂 「tvyuan」 [0.0s]"
   },
   {
    "members": [
     "· 丫丫｜采集",
     "丫丫资源",
     "鸭鸭"
-   ]
+   ],
+   "size": 3,
+   "representative": "· 丫丫｜采集"
   },
   {
    "members": [
-    "🎏百度┃采集",
-    "百度云"
-   ]
+    "· 如意｜采集",
+    "如意资源",
+    "如意资源┃采集"
+   ],
+   "size": 3,
+   "representative": "· 如意｜采集"
+  },
+  {
+   "members": [
+    "♥森林(直连)",
+    "森林 - NSFW",
+    "森林 | 采集"
+   ],
+   "size": 3,
+   "representative": "♥森林(直连)"
+  },
+  {
+   "members": [
+    "❤新浪资源",
+    "新浪 | 采集",
+    "新浪资源(切)"
+   ],
+   "size": 3,
+   "representative": "❤新浪资源"
+  },
+  {
+   "members": [
+    "影视 | 暴風[直连]",
+    "暴风资源┃采集",
+    "🌪️暴风影音"
+   ],
+   "size": 3,
+   "representative": "影视 | 暴風[直连]"
+  },
+  {
+   "members": [
+    "茅台",
+    "茅台资源",
+    "茅台资源┃采集"
+   ],
+   "size": 3,
+   "representative": "茅台"
+  },
+  {
+   "members": [
+    "魔都动漫",
+    "魔都资源",
+    "魔都资源┃采集"
+   ],
+   "size": 3,
+   "representative": "魔都动漫"
+  },
+  {
+   "members": [
+    "1080资源",
+    "❤优质资源"
+   ],
+   "size": 2,
+   "representative": "1080资源"
+  },
+  {
+   "members": [
+    "155 | 采集",
+    "♥155(直连)"
+   ],
+   "size": 2,
+   "representative": "155 | 采集"
+  },
+  {
+   "members": [
+    "CK资源",
+    "❤ckzy"
+   ],
+   "size": 2,
+   "representative": "CK资源"
+  },
+  {
+   "members": [
+    "U酷资源88┃采集",
+    "樱花资源"
+   ],
+   "size": 2,
+   "representative": "U酷资源88┃采集"
+  },
+  {
+   "members": [
+    "U酷资源┃采集",
+    "影视 • 尤酷[直连]"
+   ],
+   "size": 2,
+   "representative": "U酷资源┃采集"
+  },
+  {
+   "members": [
+    "X色仓库",
+    "黄色仓库"
+   ],
+   "size": 2,
+   "representative": "X色仓库"
+  },
+  {
+   "members": [
+    "subocj.com┃采集",
+    "速播 (suboziyuan.net 2)"
+   ],
+   "size": 2,
+   "representative": "subocj.com┃采集"
+  },
+  {
+   "members": [
+    "· iQIYI｜采集",
+    "爱奇艺┃采集"
+   ],
+   "size": 2,
+   "representative": "· iQIYI｜采集"
+  },
+  {
+   "members": [
+    "★废柴(直连)",
+    "番号 | 采集"
+   ],
+   "size": 2,
+   "representative": "★废柴(直连)"
+  },
+  {
+   "members": [
+    "♥滴滴(直连)",
+    "滴滴 | 采集"
+   ],
+   "size": 2,
+   "representative": "♥滴滴(直连)"
+  },
+  {
+   "members": [
+    "乐播 | 采集",
+    "💕乐播(直连)"
+   ],
+   "size": 2,
+   "representative": "乐播 | 采集"
+  },
+  {
+   "members": [
+    "奥斯卡 | 采集",
+    "🔞奥斯卡"
+   ],
+   "size": 2,
+   "representative": "奥斯卡 | 采集"
+  },
+  {
+   "members": [
+    "百度云",
+    "🎏百度┃采集"
+   ],
+   "size": 2,
+   "representative": "百度云"
+  },
+  {
+   "members": [
+    "艾旦",
+    "艾旦 | 采集"
+   ],
+   "size": 2,
+   "representative": "艾旦"
+  },
+  {
+   "members": [
+    "越南",
+    "💕越南(直连)"
+   ],
+   "size": 2,
+   "representative": "越南"
+  },
+  {
+   "members": [
+    "速博资源",
+    "速博资源┃采集"
+   ],
+   "size": 2,
+   "representative": "速博资源"
+  },
+  {
+   "members": [
+    "鸡坤 | 采集",
+    "💕jkun(直连)"
+   ],
+   "size": 2,
+   "representative": "鸡坤 | 采集"
+  },
+  {
+   "members": [
+    "[476ms|直播] 👖裤佬丨采集 「tvyuan」 [0.8s]"
+   ],
+   "size": 1,
+   "representative": "[476ms|直播] 👖裤佬丨采集 「tvyuan」 [0.8s]"
+  },
+  {
+   "members": [
+    "[93ms|apple] 黑料 「tvyuan」 [1.6s]"
+   ],
+   "size": 1,
+   "representative": "[93ms|apple] 黑料 「tvyuan」 [1.6s]"
+  },
+  {
+   "members": [
+    "· *辣椒资源"
+   ],
+   "size": 1,
+   "representative": "· *辣椒资源"
+  },
+  {
+   "members": [
+    "· *麻豆视频2"
+   ],
+   "size": 1,
+   "representative": "· *麻豆视频2"
+  },
+  {
+   "members": [
+    "· 玉兔资源"
+   ],
+   "size": 1,
+   "representative": "· 玉兔资源"
+  },
+  {
+   "members": [
+    "★360m3u8"
+   ],
+   "size": 1,
+   "representative": "★360m3u8"
+  },
+  {
+   "members": [
+    "★则奇资源"
+   ],
+   "size": 1,
+   "representative": "★则奇资源"
+  },
+  {
+   "members": [
+    "★暴风资源"
+   ],
+   "size": 1,
+   "representative": "★暴风资源"
+  },
+  {
+   "members": [
+    "★爱奇艺www"
+   ],
+   "size": 1,
+   "representative": "★爱奇艺www"
+  },
+  {
+   "members": [
+    "★电影天堂"
+   ],
+   "size": 1,
+   "representative": "★电影天堂"
+  },
+  {
+   "members": [
+    "★百度资源"
+   ],
+   "size": 1,
+   "representative": "★百度资源"
+  },
+  {
+   "members": [
+    "★精品下(直连)"
+   ],
+   "size": 1,
+   "representative": "★精品下(直连)"
+  },
+  {
+   "members": [
+    "★红牛m3u8"
+   ],
+   "size": 1,
+   "representative": "★红牛m3u8"
+  },
+  {
+   "members": [
+    "★非凡www"
+   ],
+   "size": 1,
+   "representative": "★非凡www"
+  },
+  {
+   "members": [
+    "★魔都m3u8"
+   ],
+   "size": 1,
+   "representative": "★魔都m3u8"
+  },
+  {
+   "members": [
+    "优质 | 采集"
+   ],
+   "size": 1,
+   "representative": "优质 | 采集"
+  },
+  {
+   "members": [
+    "优质库1080zyk"
+   ],
+   "size": 1,
+   "representative": "优质库1080zyk"
+  },
+  {
+   "members": [
+    "嘿嘿 | 采集"
+   ],
+   "size": 1,
+   "representative": "嘿嘿 | 采集"
+  },
+  {
+   "members": [
+    "大众影视"
+   ],
+   "size": 1,
+   "representative": "大众影视"
+  },
+  {
+   "members": [
+    "大奶子 | 采集"
+   ],
+   "size": 1,
+   "representative": "大奶子 | 采集"
+  },
+  {
+   "members": [
+    "奶香 | 采集"
+   ],
+   "size": 1,
+   "representative": "奶香 | 采集"
+  },
+  {
+   "members": [
+    "小鸡 - NSFW"
+   ],
+   "size": 1,
+   "representative": "小鸡 - NSFW"
+  },
+  {
+   "members": [
+    "影视 | 建安"
+   ],
+   "size": 1,
+   "representative": "影视 | 建安"
+  },
+  {
+   "members": [
+    "快车 (caiji.kuaichezy.org 2)"
+   ],
+   "size": 1,
+   "representative": "快车 (caiji.kuaichezy.org 2)"
+  },
+  {
+   "members": [
+    "成人06"
+   ],
+   "size": 1,
+   "representative": "成人06"
+  },
+  {
+   "members": [
+    "新极品"
+   ],
+   "size": 1,
+   "representative": "新极品"
+  },
+  {
+   "members": [
+    "杏吧 - NSFW"
+   ],
+   "size": 1,
+   "representative": "杏吧 - NSFW"
+  },
+  {
+   "members": [
+    "桃花 - NSFW"
+   ],
+   "size": 1,
+   "representative": "桃花 - NSFW"
+  },
+  {
+   "members": [
+    "沙鱼 | 采集"
+   ],
+   "size": 1,
+   "representative": "沙鱼 | 采集"
+  },
+  {
+   "members": [
+    "清水源"
+   ],
+   "size": 1,
+   "representative": "清水源"
+  },
+  {
+   "members": [
+    "火速 | 采集"
+   ],
+   "size": 1,
+   "representative": "火速 | 采集"
+  },
+  {
+   "members": [
+    "番茄"
+   ],
+   "size": 1,
+   "representative": "番茄"
+  },
+  {
+   "members": [
+    "白嫖 - NSFW"
+   ],
+   "size": 1,
+   "representative": "白嫖 - NSFW"
+  },
+  {
+   "members": [
+    "百花"
+   ],
+   "size": 1,
+   "representative": "百花"
+  },
+  {
+   "members": [
+    "神马云"
+   ],
+   "size": 1,
+   "representative": "神马云"
+  },
+  {
+   "members": [
+    "精品 | 采集"
+   ],
+   "size": 1,
+   "representative": "精品 | 采集"
+  },
+  {
+   "members": [
+    "美少女 - NSFW"
+   ],
+   "size": 1,
+   "representative": "美少女 - NSFW"
+  },
+  {
+   "members": [
+    "西瓜资源"
+   ],
+   "size": 1,
+   "representative": "西瓜资源"
+  },
+  {
+   "members": [
+    "豆豆 - NSFW"
+   ],
+   "size": 1,
+   "representative": "豆豆 - NSFW"
+  },
+  {
+   "members": [
+    "辣椒 | 采集"
+   ],
+   "size": 1,
+   "representative": "辣椒 | 采集"
+  },
+  {
+   "members": [
+    "辣椒(FQ)"
+   ],
+   "size": 1,
+   "representative": "辣椒(FQ)"
+  },
+  {
+   "members": [
+    "采集影视"
+   ],
+   "size": 1,
+   "representative": "采集影视"
+  },
+  {
+   "members": [
+    "闪电 (xsd.sdzyapi.com 2)"
+   ],
+   "size": 1,
+   "representative": "闪电 (xsd.sdzyapi.com 2)"
+  },
+  {
+   "members": [
+    "香系源"
+   ],
+   "size": 1,
+   "representative": "香系源"
+  },
+  {
+   "members": [
+    "黄AVZY - NSFW"
+   ],
+   "size": 1,
+   "representative": "黄AVZY - NSFW"
+  },
+  {
+   "members": [
+    "🍀┃天堂┃资源 410ms"
+   ],
+   "size": 1,
+   "representative": "🍀┃天堂┃资源 410ms"
+  },
+  {
+   "members": [
+    "🍀┃巨量┃资源 1054ms"
+   ],
+   "size": 1,
+   "representative": "🍀┃巨量┃资源 1054ms"
+  },
+  {
+   "members": [
+    "🕹️淘片┃采集"
+   ],
+   "size": 1,
+   "representative": "🕹️淘片┃采集"
+  },
+  {
+   "members": [
+    "🥑┃量子┃资源"
+   ],
+   "size": 1,
+   "representative": "🥑┃量子┃资源"
   }
  ],
- "pairs": [
-  {
-   "a": "https://apilsbzy1.com/api.php/provide/vod",
-   "an": "老色逼 - NSFW",
-   "b": "https://apilsbzy1.com/api.php/provide/vod/?ac=list",
-   "bn": "💕老色逼(直连)",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "三级伦理": "10/10",
-    "丝袜OL": "10/10",
-    "中文字幕": "10/10",
-    "主播秀色": "10/10"
-   }
-  },
-  {
-   "a": "https://apilsbzy1.com/api.php/provide/vod",
-   "an": "老色逼 - NSFW",
-   "b": "https://apiyutu.com/api.php/provide/vod/",
-   "bn": "玉兔 | 采集",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "三级伦理": "10/10",
-    "丝袜OL": "10/10",
-    "中文字幕": "10/10",
-    "主播秀色": "10/10"
-   }
-  },
-  {
-   "a": "https://apilsbzy1.com/api.php/provide/vod",
-   "an": "老色逼 - NSFW",
-   "b": "https://apiyutu.com/api.php/provide/vod/?ac=list",
-   "bn": "🔞玉兔",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "三级伦理": "10/10",
-    "丝袜OL": "10/10",
-    "中文字幕": "10/10",
-    "主播秀色": "10/10"
-   }
-  },
-  {
-   "a": "https://jkunzyapi.com/api.php/provide/vod/?ac=list",
-   "an": "💕jkun(直连)",
-   "b": "https://jkunzyapi.com/api.php/provide/vod/",
-   "bn": "鸡坤 | 采集",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "AV解说": "10/10",
-    "SWAG": "10/10",
-    "VR视角": "10/10",
-    "cosplay": "10/10"
-   }
-  },
-  {
-   "a": "https://beiyong.slapibf.com/api.php/provide/vod",
-   "an": "森林 - NSFW",
-   "b": "https://slapibf.com/api.php/provide/vod/",
-   "bn": "森林 | 采集",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "91探花": "10/10",
-    "Cosplay": "10/10",
-    "东南亚AV": "10/10",
-    "中文字幕": "10/10"
-   }
-  },
-  {
-   "a": "https://beiyong.slapibf.com/api.php/provide/vod",
-   "an": "森林 - NSFW",
-   "b": "https://slapibf.com/api.php/provide/vod/?ac=list",
-   "bn": "♥森林(直连)",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "91探花": "10/10",
-    "Cosplay": "10/10",
-    "东南亚AV": "10/10",
-    "中文字幕": "10/10"
-   }
-  },
-  {
-   "a": "https://aosikazy.com/api.php/provide/vod/",
-   "an": "奥斯卡 | 采集",
-   "b": "https://aosikazy.com/api.php/provide/vod/?ac=list",
-   "bn": "🔞奥斯卡",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "AV解说": "10/10",
-    "SM调教": "10/10",
-    "VR视角": "10/10",
-    "中文字幕": "10/10"
-   }
-  },
-  {
-   "a": "https://apilsbzy1.com/api.php/provide/vod/?ac=list",
-   "an": "💕老色逼(直连)",
-   "b": "https://apiyutu.com/api.php/provide/vod/",
-   "bn": "玉兔 | 采集",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "三级伦理": "10/10",
-    "丝袜OL": "10/10",
-    "中文字幕": "10/10",
-    "主播秀色": "10/10"
-   }
-  },
-  {
-   "a": "https://apilsbzy1.com/api.php/provide/vod/?ac=list",
-   "an": "💕老色逼(直连)",
-   "b": "https://apiyutu.com/api.php/provide/vod/?ac=list",
-   "bn": "🔞玉兔",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "三级伦理": "10/10",
-    "丝袜OL": "10/10",
-    "中文字幕": "10/10",
-    "主播秀色": "10/10"
-   }
-  },
-  {
-   "a": "https://www.lovedan.net/api.php/provide/vod/",
-   "an": "艾旦 | 采集",
-   "b": "https://lovedan.net/api.php/provide/vod",
-   "bn": "艾旦",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "三级伦理": "10/10"
-   }
-  },
-  {
-   "a": "http://fhapi9.com/api.php/provide/vod/",
-   "an": "番号 | 采集",
-   "b": "http://fhapi9.com/api.php/provide/vod/?ac=list",
-   "bn": "★废柴(直连)",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "中文字幕": "10/10",
-    "人妖系列": "10/10",
-    "伦理三级": "10/10"
-   }
-  },
-  {
-   "a": "https://apiyutu.com/api.php/provide/vod/",
-   "an": "玉兔 | 采集",
-   "b": "https://apiyutu.com/api.php/provide/vod/?ac=list",
-   "bn": "🔞玉兔",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "三级伦理": "10/10",
-    "丝袜OL": "10/10",
-    "中文字幕": "10/10",
-    "主播秀色": "10/10"
-   }
-  },
-  {
-   "a": "https://slapibf.com/api.php/provide/vod/",
-   "an": "森林 | 采集",
-   "b": "https://slapibf.com/api.php/provide/vod/?ac=list",
-   "bn": "♥森林(直连)",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "91探花": "10/10",
-    "Cosplay": "10/10",
-    "东南亚AV": "10/10",
-    "中文字幕": "10/10"
-   }
-  },
-  {
-   "a": "https://vnzyz.com/api.php/provide/vod/?ac=list",
-   "an": "💕越南(直连)",
-   "b": "https://api.vnzyz.com/api.php/provide/vod",
-   "bn": "越南",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "4K岛国": "10/10",
-    "JAV高清": "10/10",
-    "VR资源": "10/10",
-    "丝袜美腿": "10/10"
-   }
-  },
-  {
-   "a": "https://ckzy.me/api.php/provide/vod/?ac=list",
-   "an": "❤ckzy",
-   "b": "https://ckzy.me/api.php/provide/vod",
-   "bn": "CK资源",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "伦理片": "10/10"
-   }
-  },
-  {
-   "a": "https://hsckzy888.com/api.php/provide/vod",
-   "an": "X色仓库",
-   "b": "https://hsckzy.xyz/api.php/provide/vod",
-   "bn": "黄色仓库",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "3D动漫": "10/10",
-    "AI换脸": "10/10",
-    "AI短剧": "10/10"
-   }
-  },
-  {
-   "a": "https://sdzyapi.com/api.php/provide/vod",
-   "an": "[209ms|我的] 闪电API 「tvyuan」 [1.1s]",
-   "b": "https://api.zuidapi.com/api.php/provide/vod",
-   "bn": "最大 (api.zuidapi.com 2)",
-   "dtotal": 0.0015,
-   "overlap": 0.939,
-   "detail": {
-    "4K电影": "9/10",
-    "Netflix电影": "9/10",
-    "Netflix自制剧": "10/10",
-    "两性课堂": "3/3"
-   }
-  },
-  {
-   "a": "https://sdzyapi.com/api.php/provide/vod",
-   "an": "[209ms|我的] 闪电API 「tvyuan」 [1.1s]",
-   "b": "http://sdzyapi.com/api.php/provide/vod/",
-   "bn": "闪电资源(切)",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "4K电影": "10/10",
-    "Netflix电影": "10/10",
-    "Netflix自制剧": "10/10",
-    "两性课堂": "3/3"
-   }
-  },
-  {
-   "a": "https://sdzyapi.com/api.php/provide/vod",
-   "an": "[209ms|我的] 闪电API 「tvyuan」 [1.1s]",
-   "b": "https://zuida.xyz/api.php/provide/vod/",
-   "bn": "· 最大｜采集",
-   "dtotal": 0.0015,
-   "overlap": 0.939,
-   "detail": {
-    "4K电影": "9/10",
-    "Netflix电影": "9/10",
-    "Netflix自制剧": "10/10",
-    "两性课堂": "3/3"
-   }
-  },
-  {
-   "a": "https://sdzyapi.com/api.php/provide/vod",
-   "an": "[209ms|我的] 闪电API 「tvyuan」 [1.1s]",
-   "b": "https://sdzyapi.com/api.php/provide/vod/?ac=list",
-   "bn": "❤闪电资源",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "4K电影": "10/10",
-    "Netflix电影": "10/10",
-    "Netflix自制剧": "10/10",
-    "两性课堂": "3/3"
-   }
-  },
-  {
-   "a": "https://sdzyapi.com/api.php/provide/vod",
-   "an": "[209ms|我的] 闪电API 「tvyuan」 [1.1s]",
-   "b": "https://api.zuidapi.com/api.php/provide/vod/?ac=list",
-   "bn": "最大资源",
-   "dtotal": 0.0015,
-   "overlap": 0.939,
-   "detail": {
-    "4K电影": "9/10",
-    "Netflix电影": "9/10",
-    "Netflix自制剧": "10/10",
-    "两性课堂": "3/3"
-   }
-  },
-  {
-   "a": "https://sdzyapi.com/api.php/provide/vod",
-   "an": "[209ms|我的] 闪电API 「tvyuan」 [1.1s]",
-   "b": "http://sdzyapi.com/api.php/provide/vod/?ac=list",
-   "bn": "闪电资源",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "4K电影": "10/10",
-    "Netflix电影": "10/10",
-    "Netflix自制剧": "10/10",
-    "两性课堂": "3/3"
-   }
-  },
-  {
-   "a": "https://sdzyapi.com/api.php/provide/vod",
-   "an": "[209ms|我的] 闪电API 「tvyuan」 [1.1s]",
-   "b": "http://zuidazy.me/api.php/provide/vod",
-   "bn": "最大",
-   "dtotal": 0.0015,
-   "overlap": 0.939,
-   "detail": {
-    "4K电影": "9/10",
-    "Netflix电影": "9/10",
-    "Netflix自制剧": "10/10",
-    "两性课堂": "3/3"
-   }
-  },
-  {
-   "a": "https://sdzyapi.com/api.php/provide/vod",
-   "an": "[209ms|我的] 闪电API 「tvyuan」 [1.1s]",
-   "b": "https://api.niuniuzy.me/api.php/provide/vod",
-   "bn": "牛牛",
-   "dtotal": 0.0015,
-   "overlap": 0.939,
-   "detail": {
-    "4K电影": "9/10",
-    "Netflix电影": "10/10",
-    "Netflix自制剧": "9/10",
-    "两性课堂": "3/3"
-   }
-  },
-  {
-   "a": "https://api.zuidapi.com/api.php/provide/vod",
-   "an": "最大 (api.zuidapi.com 2)",
-   "b": "http://sdzyapi.com/api.php/provide/vod/",
-   "bn": "闪电资源(切)",
-   "dtotal": 0.0015,
-   "overlap": 0.939,
-   "detail": {
-    "4K电影": "9/10",
-    "Netflix电影": "9/10",
-    "Netflix自制剧": "10/10",
-    "两性课堂": "3/3"
-   }
-  },
-  {
-   "a": "https://api.zuidapi.com/api.php/provide/vod",
-   "an": "最大 (api.zuidapi.com 2)",
-   "b": "https://zuida.xyz/api.php/provide/vod/",
-   "bn": "· 最大｜采集",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "4K电影": "10/10",
-    "Netflix电影": "10/10",
-    "Netflix自制剧": "10/10",
-    "两性课堂": "3/3"
-   }
-  },
-  {
-   "a": "https://api.zuidapi.com/api.php/provide/vod",
-   "an": "最大 (api.zuidapi.com 2)",
-   "b": "https://sdzyapi.com/api.php/provide/vod/?ac=list",
-   "bn": "❤闪电资源",
-   "dtotal": 0.0015,
-   "overlap": 0.939,
-   "detail": {
-    "4K电影": "9/10",
-    "Netflix电影": "9/10",
-    "Netflix自制剧": "10/10",
-    "两性课堂": "3/3"
-   }
-  },
-  {
-   "a": "https://api.zuidapi.com/api.php/provide/vod",
-   "an": "最大 (api.zuidapi.com 2)",
-   "b": "https://api.zuidapi.com/api.php/provide/vod/?ac=list",
-   "bn": "最大资源",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "4K电影": "10/10",
-    "Netflix电影": "10/10",
-    "Netflix自制剧": "10/10",
-    "两性课堂": "3/3"
-   }
-  },
-  {
-   "a": "https://api.zuidapi.com/api.php/provide/vod",
-   "an": "最大 (api.zuidapi.com 2)",
-   "b": "http://sdzyapi.com/api.php/provide/vod/?ac=list",
-   "bn": "闪电资源",
-   "dtotal": 0.0015,
-   "overlap": 0.939,
-   "detail": {
-    "4K电影": "9/10",
-    "Netflix电影": "9/10",
-    "Netflix自制剧": "10/10",
-    "两性课堂": "3/3"
-   }
-  },
-  {
-   "a": "https://api.zuidapi.com/api.php/provide/vod",
-   "an": "最大 (api.zuidapi.com 2)",
-   "b": "http://zuidazy.me/api.php/provide/vod",
-   "bn": "最大",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "4K电影": "10/10",
-    "Netflix电影": "10/10",
-    "Netflix自制剧": "10/10",
-    "两性课堂": "3/3"
-   }
-  },
-  {
-   "a": "https://api.zuidapi.com/api.php/provide/vod",
-   "an": "最大 (api.zuidapi.com 2)",
-   "b": "https://api.niuniuzy.me/api.php/provide/vod",
-   "bn": "牛牛",
-   "dtotal": 0.0,
-   "overlap": 0.939,
-   "detail": {
-    "4K电影": "10/10",
-    "Netflix电影": "9/10",
-    "Netflix自制剧": "9/10",
-    "两性课堂": "3/3"
-   }
-  },
-  {
-   "a": "https://www.suboziyuan.net/api.php/provide/vod",
-   "an": "速播 (suboziyuan.net 2)",
-   "b": "https://www.hongniuzy2.com/api.php/provide/vod/",
-   "bn": "红牛资源·hongniuzy2┃采集",
-   "dtotal": 0.0043,
-   "overlap": 0.824,
-   "detail": {
-    "AI漫剧": "10/10",
-    "中国动漫": "9/10",
-    "伦理片": "5/10",
-    "体育赛事": "4/4"
-   }
-  },
-  {
-   "a": "https://www.suboziyuan.net/api.php/provide/vod",
-   "an": "速播 (suboziyuan.net 2)",
-   "b": "https://www.hongniuzy3.com/api.php/provide/vod/",
-   "bn": "红牛资源·hongniuzy3┃采集",
-   "dtotal": 0.0043,
-   "overlap": 0.824,
-   "detail": {
-    "AI漫剧": "10/10",
-    "中国动漫": "9/10",
-    "伦理片": "5/10",
-    "体育赛事": "4/4"
-   }
-  },
-  {
-   "a": "https://www.suboziyuan.net/api.php/provide/vod",
-   "an": "速播 (suboziyuan.net 2)",
-   "b": "https://subocj.com/api.php/provide/vod/",
-   "bn": "subocj.com┃采集",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "AI漫剧": "10/10",
-    "中国动漫": "10/10",
-    "伦理片": "10/10",
-    "体育赛事": "4/4"
-   }
-  },
-  {
-   "a": "https://www.suboziyuan.net/api.php/provide/vod",
-   "an": "速播 (suboziyuan.net 2)",
-   "b": "https://www.hongniuzy2.com/api.php/provide/vod/?ac=list",
-   "bn": "索尼资源",
-   "dtotal": 0.0043,
-   "overlap": 0.824,
-   "detail": {
-    "AI漫剧": "10/10",
-    "中国动漫": "9/10",
-    "伦理片": "5/10",
-    "体育赛事": "4/4"
-   }
-  },
-  {
-   "a": "https://www.suboziyuan.net/api.php/provide/vod",
-   "an": "速播 (suboziyuan.net 2)",
-   "b": "http://hongniuzy2.com/api.php/provide/vod",
-   "bn": "红牛",
-   "dtotal": 0.0043,
-   "overlap": 0.824,
-   "detail": {
-    "AI漫剧": "10/10",
-    "中国动漫": "9/10",
-    "伦理片": "5/10",
-    "体育赛事": "4/4"
-   }
-  },
-  {
-   "a": "https://www.hongniuzy2.com/api.php/provide/vod/",
-   "an": "红牛资源·hongniuzy2┃采集",
-   "b": "https://www.hongniuzy3.com/api.php/provide/vod/",
-   "bn": "红牛资源·hongniuzy3┃采集",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "AI漫剧": "10/10",
-    "中国动漫": "10/10",
-    "伦理片": "10/10",
-    "体育赛事": "4/4"
-   }
-  },
-  {
-   "a": "https://www.hongniuzy2.com/api.php/provide/vod/",
-   "an": "红牛资源·hongniuzy2┃采集",
-   "b": "https://subocj.com/api.php/provide/vod/",
-   "bn": "subocj.com┃采集",
-   "dtotal": 0.0043,
-   "overlap": 0.824,
-   "detail": {
-    "AI漫剧": "10/10",
-    "中国动漫": "9/10",
-    "伦理片": "5/10",
-    "体育赛事": "4/4"
-   }
-  },
-  {
-   "a": "https://www.hongniuzy2.com/api.php/provide/vod/",
-   "an": "红牛资源·hongniuzy2┃采集",
-   "b": "https://www.hongniuzy2.com/api.php/provide/vod/?ac=list",
-   "bn": "索尼资源",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "AI漫剧": "10/10",
-    "中国动漫": "10/10",
-    "伦理片": "10/10",
-    "体育赛事": "4/4"
-   }
-  },
-  {
-   "a": "https://www.hongniuzy2.com/api.php/provide/vod/",
-   "an": "红牛资源·hongniuzy2┃采集",
-   "b": "http://hongniuzy2.com/api.php/provide/vod",
-   "bn": "红牛",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "AI漫剧": "10/10",
-    "中国动漫": "10/10",
-    "伦理片": "10/10",
-    "体育赛事": "4/4"
-   }
-  },
-  {
-   "a": "https://www.hongniuzy3.com/api.php/provide/vod/",
-   "an": "红牛资源·hongniuzy3┃采集",
-   "b": "https://subocj.com/api.php/provide/vod/",
-   "bn": "subocj.com┃采集",
-   "dtotal": 0.0043,
-   "overlap": 0.824,
-   "detail": {
-    "AI漫剧": "10/10",
-    "中国动漫": "9/10",
-    "伦理片": "5/10",
-    "体育赛事": "4/4"
-   }
-  },
-  {
-   "a": "https://www.hongniuzy3.com/api.php/provide/vod/",
-   "an": "红牛资源·hongniuzy3┃采集",
-   "b": "https://www.hongniuzy2.com/api.php/provide/vod/?ac=list",
-   "bn": "索尼资源",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "AI漫剧": "10/10",
-    "中国动漫": "10/10",
-    "伦理片": "10/10",
-    "体育赛事": "4/4"
-   }
-  },
-  {
-   "a": "https://www.hongniuzy3.com/api.php/provide/vod/",
-   "an": "红牛资源·hongniuzy3┃采集",
-   "b": "http://hongniuzy2.com/api.php/provide/vod",
-   "bn": "红牛",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "AI漫剧": "10/10",
-    "中国动漫": "10/10",
-    "伦理片": "10/10",
-    "体育赛事": "4/4"
-   }
-  },
-  {
-   "a": "https://360zyzz.com/api.php/provide/vod/",
-   "an": "360zyzz.com┃采集",
-   "b": "https://360zy.com/api.php/provide/vod/",
-   "bn": "360资源┃采集",
-   "dtotal": 0.0011,
-   "overlap": 1.0,
-   "detail": {
-    "NBA": "10/10",
-    "伦理片": "10/10",
-    "剧情片": "10/10"
-   }
-  },
-  {
-   "a": "https://360zyzz.com/api.php/provide/vod/",
-   "an": "360zyzz.com┃采集",
-   "b": "https://360zy.com/api.php/seaxml/vod/",
-   "bn": "🍀｜360｜采集",
-   "dtotal": 0.0011,
-   "overlap": 1.0,
-   "detail": {
-    "NBA": "10/10",
-    "伦理片": "10/10",
-    "剧情片": "10/10"
-   }
-  },
-  {
-   "a": "https://360zyzz.com/api.php/provide/vod/",
-   "an": "360zyzz.com┃采集",
-   "b": "https://360zy.com/api.php/provide/vod/?ac=list",
-   "bn": "360资源",
-   "dtotal": 0.0011,
-   "overlap": 1.0,
-   "detail": {
-    "NBA": "10/10",
-    "伦理片": "10/10",
-    "剧情片": "10/10"
-   }
-  },
-  {
-   "a": "https://subocj.com/api.php/provide/vod/",
-   "an": "subocj.com┃采集",
-   "b": "https://www.hongniuzy2.com/api.php/provide/vod/?ac=list",
-   "bn": "索尼资源",
-   "dtotal": 0.0043,
-   "overlap": 0.824,
-   "detail": {
-    "AI漫剧": "10/10",
-    "中国动漫": "9/10",
-    "伦理片": "5/10",
-    "体育赛事": "4/4"
-   }
-  },
-  {
-   "a": "https://subocj.com/api.php/provide/vod/",
-   "an": "subocj.com┃采集",
-   "b": "http://hongniuzy2.com/api.php/provide/vod",
-   "bn": "红牛",
-   "dtotal": 0.0043,
-   "overlap": 0.824,
-   "detail": {
-    "AI漫剧": "10/10",
-    "中国动漫": "9/10",
-    "伦理片": "5/10",
-    "体育赛事": "4/4"
-   }
-  },
-  {
-   "a": "https://api.ffzyapi.com/api.php/provide/vod/",
-   "an": "非凡资源·api┃采集",
-   "b": "http://ffzy.tv/api.php/provide/vod/",
-   "bn": "影视 | 非凡[直连]",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "伦理片": "10/10",
-    "剧情片": "10/10",
-    "动作片": "10/10",
-    "动漫片": "10/10"
-   }
-  },
-  {
-   "a": "https://api.ffzyapi.com/api.php/provide/vod/",
-   "an": "非凡资源·api┃采集",
-   "b": "http://ffzy5.tv/api.php/provide/vod",
-   "bn": "🍀┃非凡┃资源",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "伦理片": "10/10",
-    "剧情片": "10/10",
-    "动作片": "10/10",
-    "动漫片": "10/10"
-   }
-  },
-  {
-   "a": "https://api.ffzyapi.com/api.php/provide/vod/",
-   "an": "非凡资源·api┃采集",
-   "b": "http://ffzy5.tv/api.php/provide/vod/?ac=list",
-   "bn": "非凡影视",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "伦理片": "10/10",
-    "剧情片": "10/10",
-    "动作片": "10/10",
-    "动漫片": "10/10"
-   }
-  },
-  {
-   "a": "https://api.ffzyapi.com/api.php/provide/vod/",
-   "an": "非凡资源·api┃采集",
-   "b": "https://ffzy.tv/api.php/provide/vod/",
-   "bn": "非凡2",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "伦理片": "10/10",
-    "剧情片": "10/10",
-    "动作片": "10/10",
-    "动漫片": "10/10"
-   }
-  },
-  {
-   "a": "https://api.ffzyapi.com/api.php/provide/vod/",
-   "an": "非凡资源·api┃采集",
-   "b": "https://ffzy5.tv/api.php/provide/vod",
-   "bn": "非凡",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "伦理片": "10/10",
-    "剧情片": "10/10",
-    "动作片": "10/10",
-    "动漫片": "10/10"
-   }
-  },
-  {
-   "a": "http://ffzy.tv/api.php/provide/vod/",
-   "an": "影视 | 非凡[直连]",
-   "b": "http://ffzy5.tv/api.php/provide/vod",
-   "bn": "🍀┃非凡┃资源",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "伦理片": "10/10",
-    "剧情片": "10/10",
-    "动作片": "10/10",
-    "动漫片": "10/10"
-   }
-  },
-  {
-   "a": "http://ffzy.tv/api.php/provide/vod/",
-   "an": "影视 | 非凡[直连]",
-   "b": "http://ffzy5.tv/api.php/provide/vod/?ac=list",
-   "bn": "非凡影视",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "伦理片": "10/10",
-    "剧情片": "10/10",
-    "动作片": "10/10",
-    "动漫片": "10/10"
-   }
-  },
-  {
-   "a": "http://ffzy.tv/api.php/provide/vod/",
-   "an": "影视 | 非凡[直连]",
-   "b": "https://ffzy.tv/api.php/provide/vod/",
-   "bn": "非凡2",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "伦理片": "10/10",
-    "剧情片": "10/10",
-    "动作片": "10/10",
-    "动漫片": "10/10"
-   }
-  },
-  {
-   "a": "http://ffzy.tv/api.php/provide/vod/",
-   "an": "影视 | 非凡[直连]",
-   "b": "https://ffzy5.tv/api.php/provide/vod",
-   "bn": "非凡",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "伦理片": "10/10",
-    "剧情片": "10/10",
-    "动作片": "10/10",
-    "动漫片": "10/10"
-   }
-  },
-  {
-   "a": "https://api.souavzy.vip/api.php/provide/vod/?ac=list",
-   "an": "souav | 采集",
-   "b": "https://api.souavzy.vip/api.php/provide/vod/at/json",
-   "bn": "AV | 采集",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "AI换脸": "10/10",
-    "AI漫剧": "10/10",
-    "AI短剧": "10/10"
-   }
-  },
-  {
-   "a": "https://api.wujinapi.cc/api.php/provide/vod",
-   "an": "wujinapi无尽",
-   "b": "https://api.wujinapi.com/api.php/provide/vod/",
-   "bn": "♾️┃无尽┃采集",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "Netflix电影": "10/10",
-    "Netflix自制剧": "10/10",
-    "两性课堂": "3/3",
-    "伦理片": "4/4"
-   }
-  },
-  {
-   "a": "https://api.wujinapi.cc/api.php/provide/vod",
-   "an": "wujinapi无尽",
-   "b": "https://api.wujinapi.net/api.php/provide/vod/",
-   "bn": "无尽 | 采集",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "Netflix电影": "10/10",
-    "Netflix自制剧": "10/10",
-    "两性课堂": "3/3",
-    "伦理片": "4/4"
-   }
-  },
-  {
-   "a": "https://api.wujinapi.cc/api.php/provide/vod",
-   "an": "wujinapi无尽",
-   "b": "https://api.wujinapi.me/api.php/provide/vod/?ac=list",
-   "bn": "无尽资源",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "Netflix电影": "10/10",
-    "Netflix自制剧": "10/10",
-    "两性课堂": "3/3",
-    "伦理片": "4/4"
-   }
-  },
-  {
-   "a": "https://api.wujinapi.cc/api.php/provide/vod",
-   "an": "wujinapi无尽",
-   "b": "https://api.wujinapi.me/api.php/provide/vod",
-   "bn": "无尽",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "Netflix电影": "10/10",
-    "Netflix自制剧": "10/10",
-    "两性课堂": "3/3",
-    "伦理片": "4/4"
-   }
-  },
-  {
-   "a": "https://www.iqiyizyapi.com/api.php/provide/vod/",
-   "an": "· iQIYI｜采集",
-   "b": "https://iqiyizyapi.com/api.php/provide/vod/",
-   "bn": "爱奇艺┃采集",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "AI漫剧": "10/10",
-    "伦理片": "10/10",
-    "剧情片": "10/10"
-   }
-  },
-  {
-   "a": "https://api.ukuapi88.com/api.php/provide/vod/",
-   "an": "U酷资源88┃采集",
-   "b": "https://api.ukuapi88.com/api.php/provide/vod/?ac=list",
-   "bn": "樱花资源",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "伦理片": "10/10",
-    "剧情片": "10/10",
-    "动作片": "10/10",
-    "动漫": "10/10"
-   }
-  },
-  {
-   "a": "https://360zy.com/api.php/provide/vod/",
-   "an": "360资源┃采集",
-   "b": "https://360zy.com/api.php/seaxml/vod/",
-   "bn": "🍀｜360｜采集",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "NBA": "10/10",
-    "伦理片": "10/10",
-    "剧情片": "10/10"
-   }
-  },
-  {
-   "a": "https://360zy.com/api.php/provide/vod/",
-   "an": "360资源┃采集",
-   "b": "https://360zy.com/api.php/provide/vod/?ac=list",
-   "bn": "360资源",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "NBA": "10/10",
-    "伦理片": "10/10",
-    "剧情片": "10/10"
-   }
-  },
-  {
-   "a": "https://api.wujinapi.com/api.php/provide/vod/",
-   "an": "♾️┃无尽┃采集",
-   "b": "https://api.wujinapi.net/api.php/provide/vod/",
-   "bn": "无尽 | 采集",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "Netflix电影": "10/10",
-    "Netflix自制剧": "10/10",
-    "两性课堂": "3/3",
-    "伦理片": "4/4"
-   }
-  },
-  {
-   "a": "https://api.wujinapi.com/api.php/provide/vod/",
-   "an": "♾️┃无尽┃采集",
-   "b": "https://api.wujinapi.me/api.php/provide/vod/?ac=list",
-   "bn": "无尽资源",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "Netflix电影": "10/10",
-    "Netflix自制剧": "10/10",
-    "两性课堂": "3/3",
-    "伦理片": "4/4"
-   }
-  },
-  {
-   "a": "https://api.wujinapi.com/api.php/provide/vod/",
-   "an": "♾️┃无尽┃采集",
-   "b": "https://api.wujinapi.me/api.php/provide/vod",
-   "bn": "无尽",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "Netflix电影": "10/10",
-    "Netflix自制剧": "10/10",
-    "两性课堂": "3/3",
-    "伦理片": "4/4"
-   }
-  },
-  {
-   "a": "https://155api.com/api.php/provide/vod/",
-   "an": "155 | 采集",
-   "b": "https://155api.com/api.php/provide/vod/?ac=list",
-   "bn": "♥155(直连)",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "AI换脸": "10/10",
-    "AV解说": "10/10",
-    "SM调教": "10/10",
-    "三级伦理": "10/10"
-   }
-  },
-  {
-   "a": "https://360zy.com/api.php/seaxml/vod/",
-   "an": "🍀｜360｜采集",
-   "b": "https://360zy.com/api.php/provide/vod/?ac=list",
-   "bn": "360资源",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "NBA": "10/10",
-    "伦理片": "10/10",
-    "剧情片": "10/10"
-   }
-  },
-  {
-   "a": "https://www.mdzyapi.com/api.php/provide/vod/",
-   "an": "魔都资源┃采集",
-   "b": "https://www.mdzyapi.com/api.php/provide/vod/?ac=list",
-   "bn": "魔都资源",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "AI漫剧": "10/10",
-    "伦理片": "10/10",
-    "剧情片": "10/10"
-   }
-  },
-  {
-   "a": "https://www.mdzyapi.com/api.php/provide/vod/",
-   "an": "魔都资源┃采集",
-   "b": "https://caiji.moduapi.cc/api.php/provide/vod",
-   "bn": "魔都动漫",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "AI漫剧": "10/10",
-    "伦理片": "10/10",
-    "剧情片": "10/10"
-   }
-  },
-  {
-   "a": "https://caiji.maotaizy.cc/api.php/provide/vod/",
-   "an": "茅台资源┃采集",
-   "b": "https://caiji.maotaizy.cc/api.php/provide/vod/?ac=list",
-   "bn": "茅台资源",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "AI动漫": "10/10",
-    "AI短剧": "10/10",
-    "伦理片": "10/10"
-   }
-  },
-  {
-   "a": "https://caiji.maotaizy.cc/api.php/provide/vod/",
-   "an": "茅台资源┃采集",
-   "b": "https://mtzy5.com/api.php/provide/vod",
-   "bn": "茅台",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "AI动漫": "10/10",
-    "AI短剧": "10/10",
-    "伦理片": "10/10"
-   }
-  },
-  {
-   "a": "https://hhzyapi.com/api.php/provide/vod/",
-   "an": "豪华资源┃采集",
-   "b": "https://jinyingzy.com/api.php/provide/vod/",
-   "bn": "金鹰点播┃采集",
-   "dtotal": 0.0075,
-   "overlap": 1.0,
-   "detail": {
-    "AI漫剧": "10/10",
-    "中国动漫": "10/10",
-    "伦理片": "10/10",
-    "体育赛事": "4/4"
-   }
-  },
-  {
-   "a": "https://hhzyapi.com/api.php/provide/vod/",
-   "an": "豪华资源┃采集",
-   "b": "https://hhzyapi.com/api.php/provide/vod/?ac=list",
-   "bn": "🎥┃豪华┃资源",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "AI漫剧": "10/10",
-    "中国动漫": "10/10",
-    "伦理片": "10/10",
-    "体育赛事": "4/4"
-   }
-  },
-  {
-   "a": "https://hhzyapi.com/api.php/provide/vod/",
-   "an": "豪华资源┃采集",
-   "b": "http://jinyingzy.com/provide/vod",
-   "bn": "金鹰资源(切)",
-   "dtotal": 0.0075,
-   "overlap": 1.0,
-   "detail": {
-    "AI漫剧": "10/10",
-    "中国动漫": "10/10",
-    "伦理片": "10/10",
-    "体育赛事": "4/4"
-   }
-  },
-  {
-   "a": "https://hhzyapi.com/api.php/provide/vod/",
-   "an": "豪华资源┃采集",
-   "b": "https://haohuazy.com/api.php/provide/vod",
-   "bn": "豪华",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "AI漫剧": "10/10",
-    "中国动漫": "10/10",
-    "伦理片": "10/10",
-    "体育赛事": "4/4"
-   }
-  },
-  {
-   "a": "https://api.maoyanapi.top/api.php/provide/vod/",
-   "an": "猫眼资源┃采集",
-   "b": "https://api.maoyanapi.top/api.php/provide/vod/at/json",
-   "bn": "💝分享猫眼",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "NBA": "10/10",
-    "伦理片": "10/10",
-    "剧情片": "10/10"
-   }
-  },
-  {
-   "a": "https://jinyingzy.com/api.php/provide/vod/",
-   "an": "金鹰点播┃采集",
-   "b": "https://hhzyapi.com/api.php/provide/vod/?ac=list",
-   "bn": "🎥┃豪华┃资源",
-   "dtotal": 0.0075,
-   "overlap": 1.0,
-   "detail": {
-    "AI漫剧": "10/10",
-    "中国动漫": "10/10",
-    "伦理片": "10/10",
-    "体育赛事": "4/4"
-   }
-  },
-  {
-   "a": "https://jinyingzy.com/api.php/provide/vod/",
-   "an": "金鹰点播┃采集",
-   "b": "http://jinyingzy.com/provide/vod",
-   "bn": "金鹰资源(切)",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "AI漫剧": "10/10",
-    "中国动漫": "10/10",
-    "伦理片": "10/10",
-    "体育赛事": "4/4"
-   }
-  },
-  {
-   "a": "https://jinyingzy.com/api.php/provide/vod/",
-   "an": "金鹰点播┃采集",
-   "b": "https://haohuazy.com/api.php/provide/vod",
-   "bn": "豪华",
-   "dtotal": 0.0075,
-   "overlap": 1.0,
-   "detail": {
-    "AI漫剧": "10/10",
-    "中国动漫": "10/10",
-    "伦理片": "10/10",
-    "体育赛事": "4/4"
-   }
-  },
-  {
-   "a": "https://tyyszyapi.com/api.php/provide/vod/",
-   "an": "天涯影视┃采集",
-   "b": "https://tyyszy.com/api.php/provide/vod/",
-   "bn": "天涯资源┃采集",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "ai短剧": "10/10",
-    "伦理": "10/10",
-    "剧情片": "10/10",
-    "动作片": "10/10"
-   }
-  },
-  {
-   "a": "https://tyyszyapi.com/api.php/provide/vod/",
-   "an": "天涯影视┃采集",
-   "b": "http://tyyszy.com/api.php/provide/vod",
-   "bn": "影视 | 天涯",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "ai短剧": "10/10",
-    "伦理": "10/10",
-    "剧情片": "10/10",
-    "动作片": "10/10"
-   }
-  },
-  {
-   "a": "https://tyyszyapi.com/api.php/provide/vod/",
-   "an": "天涯影视┃采集",
-   "b": "https://tyyszy.com/api.php/provide/vod/?ac=list",
-   "bn": "天涯资源",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "ai短剧": "10/10",
-    "伦理": "10/10",
-    "剧情片": "10/10",
-    "动作片": "10/10"
-   }
-  },
-  {
-   "a": "https://tyyszy.com/api.php/provide/vod/",
-   "an": "天涯资源┃采集",
-   "b": "http://tyyszy.com/api.php/provide/vod",
-   "bn": "影视 | 天涯",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "ai短剧": "10/10",
-    "伦理": "10/10",
-    "剧情片": "10/10",
-    "动作片": "10/10"
-   }
-  },
-  {
-   "a": "https://tyyszy.com/api.php/provide/vod/",
-   "an": "天涯资源┃采集",
-   "b": "https://tyyszy.com/api.php/provide/vod/?ac=list",
-   "bn": "天涯资源",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "ai短剧": "10/10",
-    "伦理": "10/10",
-    "剧情片": "10/10",
-    "动作片": "10/10"
-   }
-  },
-  {
-   "a": "http://tyyszy.com/api.php/provide/vod",
-   "an": "影视 | 天涯",
-   "b": "https://tyyszy.com/api.php/provide/vod/?ac=list",
-   "bn": "天涯资源",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "ai短剧": "10/10",
-    "伦理": "10/10",
-    "剧情片": "10/10",
-    "动作片": "10/10"
-   }
-  },
-  {
-   "a": "http://sdzyapi.com/api.php/provide/vod/",
-   "an": "闪电资源(切)",
-   "b": "https://zuida.xyz/api.php/provide/vod/",
-   "bn": "· 最大｜采集",
-   "dtotal": 0.0015,
-   "overlap": 0.939,
-   "detail": {
-    "4K电影": "9/10",
-    "Netflix电影": "9/10",
-    "Netflix自制剧": "10/10",
-    "两性课堂": "3/3"
-   }
-  },
-  {
-   "a": "http://sdzyapi.com/api.php/provide/vod/",
-   "an": "闪电资源(切)",
-   "b": "https://sdzyapi.com/api.php/provide/vod/?ac=list",
-   "bn": "❤闪电资源",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "4K电影": "10/10",
-    "Netflix电影": "10/10",
-    "Netflix自制剧": "10/10",
-    "两性课堂": "3/3"
-   }
-  },
-  {
-   "a": "http://sdzyapi.com/api.php/provide/vod/",
-   "an": "闪电资源(切)",
-   "b": "https://api.zuidapi.com/api.php/provide/vod/?ac=list",
-   "bn": "最大资源",
-   "dtotal": 0.0015,
-   "overlap": 0.939,
-   "detail": {
-    "4K电影": "9/10",
-    "Netflix电影": "9/10",
-    "Netflix自制剧": "10/10",
-    "两性课堂": "3/3"
-   }
-  },
-  {
-   "a": "http://sdzyapi.com/api.php/provide/vod/",
-   "an": "闪电资源(切)",
-   "b": "http://sdzyapi.com/api.php/provide/vod/?ac=list",
-   "bn": "闪电资源",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "4K电影": "10/10",
-    "Netflix电影": "10/10",
-    "Netflix自制剧": "10/10",
-    "两性课堂": "3/3"
-   }
-  },
-  {
-   "a": "http://sdzyapi.com/api.php/provide/vod/",
-   "an": "闪电资源(切)",
-   "b": "http://zuidazy.me/api.php/provide/vod",
-   "bn": "最大",
-   "dtotal": 0.0015,
-   "overlap": 0.939,
-   "detail": {
-    "4K电影": "9/10",
-    "Netflix电影": "9/10",
-    "Netflix自制剧": "10/10",
-    "两性课堂": "3/3"
-   }
-  },
-  {
-   "a": "http://sdzyapi.com/api.php/provide/vod/",
-   "an": "闪电资源(切)",
-   "b": "https://api.niuniuzy.me/api.php/provide/vod",
-   "bn": "牛牛",
-   "dtotal": 0.0015,
-   "overlap": 0.939,
-   "detail": {
-    "4K电影": "9/10",
-    "Netflix电影": "10/10",
-    "Netflix自制剧": "9/10",
-    "两性课堂": "3/3"
-   }
-  },
-  {
-   "a": "https://hhzyapi.com/api.php/provide/vod/?ac=list",
-   "an": "🎥┃豪华┃资源",
-   "b": "http://jinyingzy.com/provide/vod",
-   "bn": "金鹰资源(切)",
-   "dtotal": 0.0075,
-   "overlap": 1.0,
-   "detail": {
-    "AI漫剧": "10/10",
-    "中国动漫": "10/10",
-    "伦理片": "10/10",
-    "体育赛事": "4/4"
-   }
-  },
-  {
-   "a": "https://hhzyapi.com/api.php/provide/vod/?ac=list",
-   "an": "🎥┃豪华┃资源",
-   "b": "https://haohuazy.com/api.php/provide/vod",
-   "bn": "豪华",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "AI漫剧": "10/10",
-    "中国动漫": "10/10",
-    "伦理片": "10/10",
-    "体育赛事": "4/4"
-   }
-  },
-  {
-   "a": "https://api.wujinapi.net/api.php/provide/vod/",
-   "an": "无尽 | 采集",
-   "b": "https://api.wujinapi.me/api.php/provide/vod/?ac=list",
-   "bn": "无尽资源",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "Netflix电影": "10/10",
-    "Netflix自制剧": "10/10",
-    "两性课堂": "3/3",
-    "伦理片": "4/4"
-   }
-  },
-  {
-   "a": "https://api.wujinapi.net/api.php/provide/vod/",
-   "an": "无尽 | 采集",
-   "b": "https://api.wujinapi.me/api.php/provide/vod",
-   "bn": "无尽",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "Netflix电影": "10/10",
-    "Netflix自制剧": "10/10",
-    "两性课堂": "3/3",
-    "伦理片": "4/4"
-   }
-  },
-  {
-   "a": "http://jinyingzy.com/provide/vod",
-   "an": "金鹰资源(切)",
-   "b": "https://haohuazy.com/api.php/provide/vod",
-   "bn": "豪华",
-   "dtotal": 0.0075,
-   "overlap": 1.0,
-   "detail": {
-    "AI漫剧": "10/10",
-    "中国动漫": "10/10",
-    "伦理片": "10/10",
-    "体育赛事": "4/4"
-   }
-  },
-  {
-   "a": "https://api.ddapi.cc/api.php/provide/vod/",
-   "an": "滴滴 | 采集",
-   "b": "https://api.ddapi.cc/api.php/provide/vod/?ac=list",
-   "bn": "♥滴滴(直连)",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "91制片厂": "10/10",
-    "SM调教": "10/10",
-    "三级伦理": "10/10",
-    "中字无码": "10/10"
-   }
-  },
-  {
-   "a": "http://ffzy5.tv/api.php/provide/vod",
-   "an": "🍀┃非凡┃资源",
-   "b": "http://ffzy5.tv/api.php/provide/vod/?ac=list",
-   "bn": "非凡影视",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "伦理片": "10/10",
-    "剧情片": "10/10",
-    "动作片": "10/10",
-    "动漫片": "10/10"
-   }
-  },
-  {
-   "a": "http://ffzy5.tv/api.php/provide/vod",
-   "an": "🍀┃非凡┃资源",
-   "b": "https://ffzy.tv/api.php/provide/vod/",
-   "bn": "非凡2",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "伦理片": "10/10",
-    "剧情片": "10/10",
-    "动作片": "10/10",
-    "动漫片": "10/10"
-   }
-  },
-  {
-   "a": "http://ffzy5.tv/api.php/provide/vod",
-   "an": "🍀┃非凡┃资源",
-   "b": "https://ffzy5.tv/api.php/provide/vod",
-   "bn": "非凡",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "伦理片": "10/10",
-    "剧情片": "10/10",
-    "动作片": "10/10",
-    "动漫片": "10/10"
-   }
-  },
-  {
-   "a": "https://zuida.xyz/api.php/provide/vod/",
-   "an": "· 最大｜采集",
-   "b": "https://sdzyapi.com/api.php/provide/vod/?ac=list",
-   "bn": "❤闪电资源",
-   "dtotal": 0.0015,
-   "overlap": 0.939,
-   "detail": {
-    "4K电影": "9/10",
-    "Netflix电影": "9/10",
-    "Netflix自制剧": "10/10",
-    "两性课堂": "3/3"
-   }
-  },
-  {
-   "a": "https://zuida.xyz/api.php/provide/vod/",
-   "an": "· 最大｜采集",
-   "b": "https://api.zuidapi.com/api.php/provide/vod/?ac=list",
-   "bn": "最大资源",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "4K电影": "10/10",
-    "Netflix电影": "10/10",
-    "Netflix自制剧": "10/10",
-    "两性课堂": "3/3"
-   }
-  },
-  {
-   "a": "https://zuida.xyz/api.php/provide/vod/",
-   "an": "· 最大｜采集",
-   "b": "http://sdzyapi.com/api.php/provide/vod/?ac=list",
-   "bn": "闪电资源",
-   "dtotal": 0.0015,
-   "overlap": 0.939,
-   "detail": {
-    "4K电影": "9/10",
-    "Netflix电影": "9/10",
-    "Netflix自制剧": "10/10",
-    "两性课堂": "3/3"
-   }
-  },
-  {
-   "a": "https://zuida.xyz/api.php/provide/vod/",
-   "an": "· 最大｜采集",
-   "b": "http://zuidazy.me/api.php/provide/vod",
-   "bn": "最大",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "4K电影": "10/10",
-    "Netflix电影": "10/10",
-    "Netflix自制剧": "10/10",
-    "两性课堂": "3/3"
-   }
-  },
-  {
-   "a": "https://zuida.xyz/api.php/provide/vod/",
-   "an": "· 最大｜采集",
-   "b": "https://api.niuniuzy.me/api.php/provide/vod",
-   "bn": "牛牛",
-   "dtotal": 0.0,
-   "overlap": 0.939,
-   "detail": {
-    "4K电影": "10/10",
-    "Netflix电影": "9/10",
-    "Netflix自制剧": "9/10",
-    "两性课堂": "3/3"
-   }
-  },
-  {
-   "a": "https://yayazy2.com/api.php/provide/vod/",
-   "an": "· 丫丫｜采集",
-   "b": "https://cj.yayazy.net/api.php/provide/vod/?ac=list",
-   "bn": "丫丫资源",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "4K电影": "10/10",
-    "Netflix电影": "10/10",
-    "Netflix自制剧": "10/10",
-    "两性课堂": "3/3"
-   }
-  },
-  {
-   "a": "https://yayazy2.com/api.php/provide/vod/",
-   "an": "· 丫丫｜采集",
-   "b": "https://cj.yayazy.net/api.php/provide/vod",
-   "bn": "鸭鸭",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "4K电影": "10/10",
-    "Netflix电影": "10/10",
-    "Netflix自制剧": "10/10",
-    "两性课堂": "3/3"
-   }
-  },
-  {
-   "a": "https://api.apibdzy.com/api.php/provide/vod/?ac=list",
-   "an": "🎏百度┃采集",
-   "b": "https://api.apibdzy.com/api.php/provide/vod",
-   "bn": "百度云",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "ai短剧": "10/10",
-    "伦理": "10/10"
-   }
-  },
-  {
-   "a": "https://sdzyapi.com/api.php/provide/vod/?ac=list",
-   "an": "❤闪电资源",
-   "b": "https://api.zuidapi.com/api.php/provide/vod/?ac=list",
-   "bn": "最大资源",
-   "dtotal": 0.0015,
-   "overlap": 0.939,
-   "detail": {
-    "4K电影": "9/10",
-    "Netflix电影": "9/10",
-    "Netflix自制剧": "10/10",
-    "两性课堂": "3/3"
-   }
-  },
-  {
-   "a": "https://sdzyapi.com/api.php/provide/vod/?ac=list",
-   "an": "❤闪电资源",
-   "b": "http://sdzyapi.com/api.php/provide/vod/?ac=list",
-   "bn": "闪电资源",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "4K电影": "10/10",
-    "Netflix电影": "10/10",
-    "Netflix自制剧": "10/10",
-    "两性课堂": "3/3"
-   }
-  },
-  {
-   "a": "https://sdzyapi.com/api.php/provide/vod/?ac=list",
-   "an": "❤闪电资源",
-   "b": "http://zuidazy.me/api.php/provide/vod",
-   "bn": "最大",
-   "dtotal": 0.0015,
-   "overlap": 0.939,
-   "detail": {
-    "4K电影": "9/10",
-    "Netflix电影": "9/10",
-    "Netflix自制剧": "10/10",
-    "两性课堂": "3/3"
-   }
-  },
-  {
-   "a": "https://sdzyapi.com/api.php/provide/vod/?ac=list",
-   "an": "❤闪电资源",
-   "b": "https://api.niuniuzy.me/api.php/provide/vod",
-   "bn": "牛牛",
-   "dtotal": 0.0015,
-   "overlap": 0.939,
-   "detail": {
-    "4K电影": "9/10",
-    "Netflix电影": "10/10",
-    "Netflix自制剧": "9/10",
-    "两性课堂": "3/3"
-   }
-  },
-  {
-   "a": "https://www.mdzyapi.com/api.php/provide/vod/?ac=list",
-   "an": "魔都资源",
-   "b": "https://caiji.moduapi.cc/api.php/provide/vod",
-   "bn": "魔都动漫",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "AI漫剧": "10/10",
-    "伦理片": "10/10",
-    "剧情片": "10/10"
-   }
-  },
-  {
-   "a": "https://api.zuidapi.com/api.php/provide/vod/?ac=list",
-   "an": "最大资源",
-   "b": "http://sdzyapi.com/api.php/provide/vod/?ac=list",
-   "bn": "闪电资源",
-   "dtotal": 0.0015,
-   "overlap": 0.939,
-   "detail": {
-    "4K电影": "9/10",
-    "Netflix电影": "9/10",
-    "Netflix自制剧": "10/10",
-    "两性课堂": "3/3"
-   }
-  },
-  {
-   "a": "https://api.zuidapi.com/api.php/provide/vod/?ac=list",
-   "an": "最大资源",
-   "b": "http://zuidazy.me/api.php/provide/vod",
-   "bn": "最大",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "4K电影": "10/10",
-    "Netflix电影": "10/10",
-    "Netflix自制剧": "10/10",
-    "两性课堂": "3/3"
-   }
-  },
-  {
-   "a": "https://api.zuidapi.com/api.php/provide/vod/?ac=list",
-   "an": "最大资源",
-   "b": "https://api.niuniuzy.me/api.php/provide/vod",
-   "bn": "牛牛",
-   "dtotal": 0.0,
-   "overlap": 0.939,
-   "detail": {
-    "4K电影": "10/10",
-    "Netflix电影": "9/10",
-    "Netflix自制剧": "9/10",
-    "两性课堂": "3/3"
-   }
-  },
-  {
-   "a": "http://ffzy5.tv/api.php/provide/vod/?ac=list",
-   "an": "非凡影视",
-   "b": "https://ffzy.tv/api.php/provide/vod/",
-   "bn": "非凡2",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "伦理片": "10/10",
-    "剧情片": "10/10",
-    "动作片": "10/10",
-    "动漫片": "10/10"
-   }
-  },
-  {
-   "a": "http://ffzy5.tv/api.php/provide/vod/?ac=list",
-   "an": "非凡影视",
-   "b": "https://ffzy5.tv/api.php/provide/vod",
-   "bn": "非凡",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "伦理片": "10/10",
-    "剧情片": "10/10",
-    "动作片": "10/10",
-    "动漫片": "10/10"
-   }
-  },
-  {
-   "a": "https://caiji.maotaizy.cc/api.php/provide/vod/?ac=list",
-   "an": "茅台资源",
-   "b": "https://mtzy5.com/api.php/provide/vod",
-   "bn": "茅台",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "AI动漫": "10/10",
-    "AI短剧": "10/10",
-    "伦理片": "10/10"
-   }
-  },
-  {
-   "a": "https://api.wujinapi.me/api.php/provide/vod/?ac=list",
-   "an": "无尽资源",
-   "b": "https://api.wujinapi.me/api.php/provide/vod",
-   "bn": "无尽",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "Netflix电影": "10/10",
-    "Netflix自制剧": "10/10",
-    "两性课堂": "3/3",
-    "伦理片": "4/4"
-   }
-  },
-  {
-   "a": "https://www.hongniuzy2.com/api.php/provide/vod/?ac=list",
-   "an": "索尼资源",
-   "b": "http://hongniuzy2.com/api.php/provide/vod",
-   "bn": "红牛",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "AI漫剧": "10/10",
-    "中国动漫": "10/10",
-    "伦理片": "10/10",
-    "体育赛事": "4/4"
-   }
-  },
-  {
-   "a": "http://sdzyapi.com/api.php/provide/vod/?ac=list",
-   "an": "闪电资源",
-   "b": "http://zuidazy.me/api.php/provide/vod",
-   "bn": "最大",
-   "dtotal": 0.0015,
-   "overlap": 0.939,
-   "detail": {
-    "4K电影": "9/10",
-    "Netflix电影": "9/10",
-    "Netflix自制剧": "10/10",
-    "两性课堂": "3/3"
-   }
-  },
-  {
-   "a": "http://sdzyapi.com/api.php/provide/vod/?ac=list",
-   "an": "闪电资源",
-   "b": "https://api.niuniuzy.me/api.php/provide/vod",
-   "bn": "牛牛",
-   "dtotal": 0.0015,
-   "overlap": 0.939,
-   "detail": {
-    "4K电影": "9/10",
-    "Netflix电影": "10/10",
-    "Netflix自制剧": "9/10",
-    "两性课堂": "3/3"
-   }
-  },
-  {
-   "a": "https://cj.yayazy.net/api.php/provide/vod/?ac=list",
-   "an": "丫丫资源",
-   "b": "https://cj.yayazy.net/api.php/provide/vod",
-   "bn": "鸭鸭",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "4K电影": "10/10",
-    "Netflix电影": "10/10",
-    "Netflix自制剧": "10/10",
-    "两性课堂": "3/3"
-   }
-  },
-  {
-   "a": "https://ffzy.tv/api.php/provide/vod/",
-   "an": "非凡2",
-   "b": "https://ffzy5.tv/api.php/provide/vod",
-   "bn": "非凡",
-   "dtotal": 0.0,
-   "overlap": 1.0,
-   "detail": {
-    "伦理片": "10/10",
-    "剧情片": "10/10",
-    "动作片": "10/10",
-    "动漫片": "10/10"
-   }
-  },
-  {
-   "a": "http://zuidazy.me/api.php/provide/vod",
-   "an": "最大",
-   "b": "https://api.niuniuzy.me/api.php/provide/vod",
-   "bn": "牛牛",
-   "dtotal": 0.0,
-   "overlap": 0.939,
-   "detail": {
-    "4K电影": "10/10",
-    "Netflix电影": "9/10",
-    "Netflix自制剧": "9/10",
-    "两性课堂": "3/3"
-   }
+ "merged_from": {
+  "main": {
+   "at": "2026-12-04 18:18:02",
+   "sources": 128,
+   "unique_libs": 66
+  },
+  "proxy": {
+   "at": "2026-12-04 17:36:28",
+   "sources": 48,
+   "unique_libs": 22
   }
- ],
- "last_full_at": "2026-12-03 16:30:25",
- "mode": "full"
+ },
+ "merge_note": "2026-12-04 豆包 51/52：两趟 groups 按并查集求并集；groups 元素格式为 {members, size, representative}"
 }
