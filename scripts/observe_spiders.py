@@ -166,7 +166,7 @@ def main():
         print("  异常类型: %s" % " ".join("%s=%d" % kv for kv in err_kinds.most_common()))
     print("  搜索侧: %d 个源参与，%d 个失败" % (
         payload["search_sources"], payload["search_failed"]))
-    print("[输出] %s" % OUT)
+    print("输出：%s" % OUT)
     return 0
 
 
