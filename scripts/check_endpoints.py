@@ -20,6 +20,9 @@ import sys
 import time
 import urllib.error
 import urllib.request
+# 2026-12-04：统一网络出口（必须直连，见 scripts/net.py）
+import net  # noqa: E402
+
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -58,7 +61,7 @@ def check(name, url):
               "ms": 0, "match": False}
     try:
         req = urllib.request.Request(url, headers=UA)
-        with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+        with net.open_direct(req, timeout=TIMEOUT) as r:
             body = r.read().decode("utf-8-sig", errors="replace")
         data = json.loads(body)
         sites = data.get("sites") or []
@@ -128,9 +131,12 @@ def main():
     else:
         print("[警告] %s" % payload["summary"])
         # 不一致不视为失败（CDN 延迟是正常现象），但明确提示
-    print("[输出] %s" % OUT)
+    print("输出：%s" % OUT)
     return 0
 
+
+# 2026-12-04：确认本批从国内直连视角跑（非 CN 出口直接中止）
+net.assert_direct()
 
 if __name__ == "__main__":
     sys.exit(main())
