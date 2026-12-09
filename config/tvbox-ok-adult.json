@@ -24,7 +24,7 @@
   "bilibili"
  ],
  "tier": "adult",
- "count": 27,
+ "count": 28,
  "sites": [
   {
    "key": "c001",
@@ -268,8 +268,17 @@
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
+  },
+  {
+   "key": "a004",
+   "name": "番号 | 采集",
+   "type": 1,
+   "api": "http://fhapi9.com/api.php/provide/vod/",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1
   }
  ],
  "generated_at": "2026-12-09 13:54:03",
- "merged_at": "2026-12-09 14:34:36"
+ "merged_at": "2026-12-09 14:36:52"
 }
