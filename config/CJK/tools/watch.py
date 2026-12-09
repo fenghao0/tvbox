@@ -2,20 +2,28 @@
 """CJK 包巡检（只读，不修改任何配置）
 
 检查四件事：
-  1. 上游配置是否还在、内容有没有变（sha1）
+  1. 上游配置是否还在、内容有没有变（sha1，逐条镜像各比各的）
   2. 上游 jar 是否还在、md5 有没有变（作者换版本）
-  3. 仓库里托管的 jar 是否与原文件一致（防被篡改/传坏）
+  3. 仓库里托管的 jar 是否与基线一致（防传坏/被改）
   4. 三个入口（ghproxy / raw / jsDelivr）能不能取到 index.json
 
-产出 config/CJK/status.json，并打印人类可读摘要。
-退出码：0 全部正常且无变化 ｜ 2 有变化（需人工决定是否跟） ｜ 3 有错误（取不到）
+取数策略（2026-12-09 改）：
+  * 每个地址先**直连**（壳的处境就是直连），直连失败才退到本机代理 127.0.0.1:7892；
+  * 回来是 HTML 拦截页（而非预期 JSON/JPEG/ZIP）时判 BLOCKED，不算"内容变了"；
+  * 同一家的多个镜像全部试一遍，但只和**自己那条 URL**的基线比
+    （不同镜像格式不同：JSON / JPEG 封装 / BMP 封装，横向比会误报）。
+
+产出 status.json + 人类可读摘要。退出码：0 正常 ｜ 2 有变化 ｜ 3 有错误。
 只做 GET + 哈希，绝不写配置、绝不 commit。
 """
 import hashlib
 import json
 import os
+import socket
 import ssl
+import subprocess
 import sys
+import tempfile
 import time
 import urllib.error
 import urllib.request
@@ -25,7 +33,10 @@ ROOT = os.path.dirname(HERE)                     # config/CJK
 BASELINE = os.path.join(ROOT, "baseline.json")
 STATUS = os.path.join(ROOT, "status.json")
 UA = "okhttp/3.12.13"
-TIMEOUT = 30
+TIMEOUT = 15
+CURL = "curl.exe"
+socket.setdefaulttimeout(15)
+PROXY = "http://127.0.0.1:7892"
 RAW = "https://raw.githubusercontent.com/fenghao0/tvbox/main/config/CJK"
 ENTRIES = {
     "ghproxy": "https://ghproxy.net/https://raw.githubusercontent.com/fenghao0/tvbox/main/config/CJK/index.json",
@@ -34,32 +45,84 @@ ENTRIES = {
 }
 
 
-def _opener():
-    """有代理走代理（HTTPS_PROXY / HTTP_PROXY 环境变量），没有就直连"""
-    px = os.environ.get("HTTPS_PROXY") or os.environ.get("https_proxy") or \
-         os.environ.get("HTTP_PROXY") or os.environ.get("http_proxy")
-    if px:
-        return urllib.request.build_opener(
-            urllib.request.ProxyHandler({"http": px, "https": px}))
-    ctx = ssl.create_default_context()
-    ctx.check_hostname = False
-    ctx.verify_mode = ssl.CERT_NONE
-    return urllib.request.build_opener(urllib.request.HTTPSHandler(context=ctx))
+def _ctx():
+    c = ssl.create_default_context()
+    c.check_hostname = False
+    c.verify_mode = ssl.CERT_NONE
+    return c
 
 
-OPENER = _opener()
+OPENER_DIRECT = urllib.request.build_opener(urllib.request.HTTPSHandler(context=_ctx()))
+OPENER_PROXY = urllib.request.build_opener(
+    urllib.request.ProxyHandler({"http": PROXY, "https": PROXY}),
+    urllib.request.HTTPSHandler(context=_ctx()))
+
+
+def _get(opener, url, timeout):
+    req = urllib.request.Request(url, headers={"User-Agent": UA})
+    with opener.open(req, timeout=timeout) as r:
+        return r.read()
+
+
+def looks_blocked(b):
+    """HTML 拦截页 / 空体 / 极短体，一律不当作内容。"""
+    if not b or len(b) < 200:
+        return True
+    head = b[:512].lstrip().lower()
+    return head.startswith(b"<!doctype") or head.startswith(b"<html") or b"<title>" in head
+
+
+def _curl(url, proxy, timeout):
+    """用 curl 取（urllib 在本机会卡在 DNS/SSL 上，--connect-timeout 才守得住）"""
+    fd, tmp = tempfile.mkstemp(prefix="cw_", dir=os.environ.get("TEMP", "."))
+    os.close(fd)
+    cmd = [CURL, "-sSL", "--max-time", str(timeout), "--connect-timeout", "6",
+           "--max-redirs", "5",
+           "-A", UA, "-o", tmp, "-w", "%{http_code}", url]
+    if proxy:
+        cmd[1:1] = ["-x", PROXY]
+    try:
+        r = subprocess.run(cmd, capture_output=True, timeout=timeout + 10)
+        code = r.stdout.decode("utf-8", "replace").strip()
+        b = open(tmp, "rb").read() if os.path.exists(tmp) else b""
+        if r.returncode != 0:          # 超时/中断：文件可能是半截，不能当成功
+            code = "000"
+            b = b""
+    except Exception:                                          # noqa: BLE001
+        code, b = "000", b""
+    finally:
+        try:
+            os.remove(tmp)
+        except OSError:
+            pass
+    return code, b
 
 
 def fetch(url, timeout=TIMEOUT):
-    """返回 (状态, 字节, 错误说明)；状态为 'OK' / 'HTTP_404' / 'ERR:xxx'"""
-    req = urllib.request.Request(url, headers={"User-Agent": UA})
-    try:
-        with OPENER.open(req, timeout=timeout) as r:
-            return "OK", r.read(), ""
-    except urllib.error.HTTPError as e:
-        return "HTTP_%d" % e.code, b"", "HTTP %d" % e.code
-    except Exception as e:                                    # noqa: BLE001
-        return "ERR:%s" % type(e).__name__, b"", str(e)[:120]
+    """返回 (status, bytes, err, via)。status: OK / HTTP_404 / ERR:xxx / BLOCKED
+
+    本机实测：GitHub / jsDelivr / ghproxy 直连必然卡死，先走代理；国内站先直连。
+    """
+    host = url.split("/")[2].lower()
+    proxy_first = any(k in host for k in (
+        "githubusercontent", "github.com", "jsdelivr", "ghproxy"))
+    order = ((True, "proxy"), (False, "direct")) if proxy_first else \
+            ((False, "direct"), (True, "proxy"))
+    last = ("ERR:Unknown", b"", "")
+    for use_proxy, via in order:
+        code, b = _curl(url, use_proxy, timeout)
+        if code == "200":
+            if looks_blocked(b):
+                last = ("BLOCKED", b"", "拦截页/空体 %d B (%s)" % (len(b), via))
+                continue
+            return "OK", b, "", via
+        if code == "000":
+            last = ("ERR:NoConnect", b"", "连不上 (%s)" % via)
+        elif code == "404":
+            last = ("HTTP_404", b"", "HTTP 404 (%s)" % via)
+        else:
+            last = ("HTTP_%s" % code, b"", "HTTP %s (%s)" % (code, via))
+    return last[0], last[1], last[2], "none"
 
 
 def md5(b):
@@ -75,53 +138,66 @@ def main():
     now = time.strftime("%Y-%m-%d %H:%M:%S")
     items, changes, errors = [], [], []
 
-    # ---- 逐条订阅 ----
     for name, cfg in base["packages"].items():
         it = {"package": name, "sites_expected": cfg["sites"], "checks": []}
 
-        # 上游配置：按顺序试，第一个 200 的作为基准
-        up_ok = None
+        # ---- 上游配置：所有镜像都试，每条只跟自己的基线比 ----
+        good = []
         for u in cfg["upstreams"]:
-            st, b, err = fetch(u)
+            st, b, err, via = fetch(u)
+            rec = {"what": "upstream", "url": u, "status": st, "via": via}
             if st == "OK":
-                up_ok = {"url": u, "bytes": len(b), "sha1": sha1(b)}
-                break
-            it["checks"].append({"what": "upstream", "url": u, "status": st, "err": err})
-        if up_ok:
-            it["checks"].append({"what": "upstream", "status": "OK", **up_ok})
-            if cfg.get("upstream_sha1_baseline") and up_ok["sha1"] != cfg["upstream_sha1_baseline"]:
-                changes.append("%s 上游配置内容变了（sha1 %s…）" % (name, up_ok["sha1"][:10]))
-        else:
+                rec.update({"bytes": len(b), "sha1": sha1(b)})
+                good.append(rec)
+            else:
+                rec["err"] = err
+            it["checks"].append(rec)
+
+        if not good:
             errors.append("%s 上游配置全部取不到" % name)
+        else:
+            it["upstream_used"] = good[0]["url"]
+            per = cfg.get("upstream_sha1_map") or {}
+            for g in good:
+                want = per.get(g["url"])
+                g["change"] = bool(want and want != g["sha1"])
+                if g["change"]:
+                    changes.append("%s 上游 %s 内容变了（%s… → %s…）"
+                                   % (name, g["url"].split("/")[2], want[:10], g["sha1"][:10]))
 
-        # 上游 jar：md5 变了说明作者换版本
+        # ---- 上游 jar ----
+        got_jar = None
         for ju in cfg["jar_upstreams"]:
-            st, b, err = fetch(ju, timeout=60)
-            if st != "OK":
-                it["checks"].append({"what": "jar_upstream", "url": ju, "status": st, "err": err})
-                errors.append("%s 上游 jar 取不到（%s）" % (name, st))
-                continue
-            h = md5(b)
-            same = h == cfg["jar_md5"]
-            it["checks"].append({"what": "jar_upstream", "url": ju, "status": "OK",
-                                 "bytes": len(b), "md5": h, "same_as_baseline": same})
-            if not same:
-                changes.append("%s 上游 jar 换版本了（新 md5 %s…，基线 %s…）"
-                               % (name, h[:10], cfg["jar_md5"][:10]))
-            break
+            st, b, err, via = fetch(ju, timeout=180)
+            rec = {"what": "jar_upstream", "url": ju, "status": st, "via": via}
+            if st == "OK":
+                h = md5(b)
+                rec.update({"bytes": len(b), "md5": h, "same_as_baseline": h == cfg["jar_md5"]})
+                got_jar = rec
+            else:
+                rec["err"] = err
+            it["checks"].append(rec)
+            if got_jar:
+                break
+        if not got_jar:
+            errors.append("%s 上游 jar 全部取不到" % name)
+        elif not got_jar["same_as_baseline"]:
+            changes.append("%s 上游 jar 换版本了（新 md5 %s…，基线 %s…）"
+                           % (name, got_jar["md5"][:10], cfg["jar_md5"][:10]))
 
-        # 仓库里的 jar（走 ghproxy 取，验证分发链本身）
+        # ---- 仓库里托管的 jar ----
         repo_jar = "https://ghproxy.net/%s/%s" % (RAW, cfg["jar_file"])
-        st, b, err = fetch(repo_jar, timeout=90)
+        st, b, err, via = fetch(repo_jar, timeout=180)
         if st == "OK":
             h = md5(b)
             ok = h == cfg["jar_md5"]
-            it["checks"].append({"what": "repo_jar", "status": "OK", "bytes": len(b),
-                                 "md5": h, "match": ok})
+            it["checks"].append({"what": "repo_jar", "status": "OK", "via": via,
+                                 "bytes": len(b), "md5": h, "match": ok})
             if not ok:
                 errors.append("%s 仓库里的 jar 与基线 md5 不一致（可能传坏/被改）" % name)
         else:
-            it["checks"].append({"what": "repo_jar", "url": repo_jar, "status": st, "err": err})
+            it["checks"].append({"what": "repo_jar", "url": repo_jar, "status": st,
+                                 "via": via, "err": err})
             errors.append("%s 仓库 jar 取不到（%s）" % (name, st))
 
         items.append(it)
@@ -129,26 +205,31 @@ def main():
     # ---- 入口探活 ----
     ent = {}
     for k, u in ENTRIES.items():
-        st, b, err = fetch(u)
-        ent[k] = {"status": st, "bytes": len(b), "err": err}
+        st, b, err, via = fetch(u)
+        ent[k] = {"status": st, "bytes": len(b), "via": via, "err": err}
     if ent["ghproxy"]["status"] != "OK":
         errors.append("主入口 ghproxy 取不到 index.json")
 
-    # jsDelivr 对 .jar 403 是已知情况，单独记一笔，不计错误
-    st, b, _ = fetch("https://cdn.jsdelivr.net/gh/fenghao0/tvbox@main/config/CJK/xiaosa.jar")
+    st, b, _, _ = fetch("https://cdn.jsdelivr.net/gh/fenghao0/tvbox@main/config/CJK/xiaosa.jar")
     ent["jsdelivr_jar"] = {"status": st, "bytes": len(b),
                            "note": "403 属预期（jsDelivr 不给 jar），入口不要用 jsDelivr"}
 
     overall = "error" if errors else ("change" if changes else "ok")
-    out = {"generated_at": now, "overall": overall, "entries": ent,
-           "changes": changes, "errors": errors, "packages": items}
+    out = {"generated_at": now, "overall": overall,
+           "policy": "直连优先、失败退代理；HTML 拦截页判 BLOCKED 不计变化；逐条上游各比各的基线",
+           "entries": ent, "changes": changes, "errors": errors, "packages": items}
     with open(STATUS, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=2)
 
     print("== CJK 巡检 %s ==" % now)
-    for name, it in [(i["package"], i) for i in items]:
-        print("  %-7s 基线 %3d 站点" % (name, it["sites_expected"]))
-    print("  入口：" + "  ".join("%s=%s" % (k, v["status"]) for k, v in ent.items()))
+    for it in items:
+        ups = [c for c in it["checks"] if c["what"] == "upstream"]
+        okn = sum(1 for c in ups if c["status"] == "OK")
+        print("  %-7s 基线 %3d 站 ｜ 上游 %d/%d 可用 ｜ 判据 %s"
+              % (it["package"], it["sites_expected"], okn, len(ups),
+                 (it.get("upstream_used") or "-").split("/")[2]))
+    print("  入口：" + "  ".join("%s=%s(%s)" % (k, v["status"], v.get("via", ""))
+                                for k, v in ent.items()))
     for c in changes:
         print("  [变化] " + c)
     for e in errors:
