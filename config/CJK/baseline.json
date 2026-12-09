@@ -1,0 +1,69 @@
+{
+  "_说明": "CJK 包巡检基线。升级 jar 时同步改这里的 jar_md5 与 upstream_sha1_baseline，否则巡检会一直报变化。",
+  "generated_at": "2026-12-09 12:40:00",
+  "repo": "fenghao0/tvbox",
+  "branch": "main",
+  "dir": "config/CJK",
+  "packages": {
+    "nuer": {
+      "sites": 96,
+      "config_file": "nuer.json",
+      "jar_file": "nuer.jar",
+      "jar_md5": "c46facad4c413b8e959aeedb1413e1ba",
+      "upstreams": [
+        "https://9280.kstore.vip/newwex.json",
+        "https://9280.kstore.space/wex.json",
+        "https://9280.kstore.vip/aiwex.json"
+      ],
+      "upstream_sha1_baseline": "5fdb192473777d663d6d233d255d96a9d4e98179",
+      "jar_upstreams": [
+        "http://oss4liview.moji.com/thd_file/2026/12/08/a716c5fba0a7500748630f33d94419f7.jpg"
+      ]
+    },
+    "fty": {
+      "sites": 50,
+      "config_file": "fty.json",
+      "jar_file": "fty.jar",
+      "jar_md5": "95f26899d1e3329c032aff66d595eed2",
+      "upstreams": [
+        "https://cdn.jsdelivr.net/gh/qist/tvbox@master/fty.json",
+        "http://qist.wyfc.qzz.io/fty.json",
+        "https://raw.githubusercontent.com/qist/tvbox/master/fty.json"
+      ],
+      "upstream_sha1_baseline": "",
+      "jar_upstreams": [
+        "https://raw.githubusercontent.com/qist/tvbox/master/jar/fan.txt",
+        "http://qist.wyfc.qzz.io/jar/fan.txt"
+      ]
+    },
+    "feimao": {
+      "sites": 40,
+      "config_file": "feimao.json",
+      "jar_file": "feimao.jar",
+      "jar_md5": "a7d4ca5539460a39346caec03c650475",
+      "upstreams": [
+        "http://w.junce.dpdns.org/fm.gif"
+      ],
+      "upstream_sha1_baseline": "",
+      "jar_upstreams": [
+        "http://w.junce.dpdns.org/zy2.png"
+      ]
+    },
+    "xiaosa": {
+      "sites": 113,
+      "config_file": "xiaosa.json",
+      "jar_file": "xiaosa.jar",
+      "jar_md5": "eed94600331e52c853b7d62f621967c8",
+      "upstreams": [
+        "https://cdn.jsdelivr.net/gh/qist/tvbox@master/xiaosa/api.json",
+        "https://qist.wyfc.qzz.io/xiaosa/api.json",
+        "https://space.四次元.com"
+      ],
+      "upstream_sha1_baseline": "",
+      "jar_upstreams": [
+        "https://raw.githubusercontent.com/qist/tvbox/master/xiaosa/spider.jar",
+        "https://qist.wyfc.qzz.io/xiaosa/spider.jar"
+      ]
+    }
+  }
+}
