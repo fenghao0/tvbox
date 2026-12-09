@@ -20,10 +20,23 @@
 
 ## 二、入口（一个链接）
 
-- jsDelivr（推荐）：`https://cdn.jsdelivr.net/gh/fenghao0/tvbox@main/config/CJK/index.json`
-- raw 备用：`https://raw.githubusercontent.com/fenghao0/tvbox/main/config/CJK/index.json`
+**主入口（实测整包可下，json 和 jar 都 200）：**
 
-壳里填这一个地址，会列出 4 个接口，点了切换即可。jsDelivr 有缓存（约 12h），改完想立刻生效在地址后加 `?v=2`。
+```
+https://ghproxy.net/https://raw.githubusercontent.com/fenghao0/tvbox/main/config/CJK/index.json
+```
+
+**备用（需要能连 GitHub）：**
+
+```
+https://raw.githubusercontent.com/fenghao0/tvbox/main/config/CJK/index.json
+```
+
+**不要用 jsDelivr 做入口。** 它的 json 能取（200），但 `.jar` 一律 **403 Forbidden**（实测四个 jar 全是 9 字节的 `Forbidden`），壳会报 `Cannot load spider JAR`。`config/tvbox-*.json` 那套纯 json 的用 jsDelivr 没问题，这套带 jar 的不行。
+
+配置里的 `spider` 是相对路径，壳按配置文件所在 URL 解析；走 ghproxy 前缀时相对路径会落在同一个前缀下，jar 照样能下。raw / ghproxy 两种宿主都不用改文件。
+
+jsDelivr 若有缓存（约 12h），改完想立刻生效在地址后加 `?v=2`。
 
 ## 三、四个接口
 
