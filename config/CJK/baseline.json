@@ -6,7 +6,7 @@
   "dir": "config/CJK",
   "packages": {
     "nuer": {
-      "sites": 96,
+      "sites": 97,
       "config_file": "nuer.json",
       "jar_file": "nuer.jar",
       "jar_md5": "c46facad4c413b8e959aeedb1413e1ba",
