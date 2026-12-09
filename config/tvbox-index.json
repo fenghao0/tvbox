@@ -1,0 +1,33 @@
+{
+ "generated_at": "2026-12-08 23:11:31",
+ "counts": {
+  "adult": 16,
+  "normal": 19,
+  "local": 7
+ },
+ "total": 42,
+ "pool": 91,
+ "equations_ok": true,
+ "drops": {
+  "DROP_REJECT": 17,
+  "DROP_TIMEOUT": 13,
+  "DROP_UNKNOWN": 7,
+  "DROP_NO_URL": 12
+ },
+ "merge": {
+  "adult": {
+   "online": 30,
+   "local": 16,
+   "added": 1,
+   "final": 23
+  },
+  "normal": {
+   "online": 32,
+   "local": 19,
+   "added": 8,
+   "final": 35
+  }
+ },
+ "schema": "tvbox-site-type1",
+ "dropped_dead": 13
+}
