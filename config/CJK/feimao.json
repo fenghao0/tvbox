@@ -1,5 +1,5 @@
 {
-  "spider": "https://ghproxy.net/https://raw.githubusercontent.com/fenghao0/tvbox/main/config/CJK/feimao.jar;md5;a7d4ca5539460a39346caec03c650475",
+  "spider": "./feimao.jar;md5;a7d4ca5539460a39346caec03c650475",
   "wallpaper": "https://深色壁纸.xxooo.cf/",
   "logo": "http://w.junce.dpdns.org/fm.gif",
   "sites": [
