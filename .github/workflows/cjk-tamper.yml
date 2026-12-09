@@ -1,0 +1,29 @@
+name: CJK 包防篡改
+
+# 只做一件在托管环境里能测准的事：仓库里的 jar / 配置有没有被意外改动。
+# 不在这里测“能不能用”——Actions 跑在境外机房，测出来的可用性和国内盒子差得很远。
+
+on:
+  schedule:
+    - cron: "0 19 * * *"      # 每天 UTC 19:00 = 北京 03:00
+  workflow_dispatch:           # 支持手动触发
+  push:
+    paths:
+      - "config/CJK/**"        # 有人改 CJK 目录就立刻校验
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: 校验 jar md5 / 站点数 / spider 指向
+        run: python config/CJK/tools/verify_local.py
