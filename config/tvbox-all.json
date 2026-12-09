@@ -23,9 +23,8 @@
   "wasu",
   "bilibili"
  ],
- "generated_at": "2026-12-09 12:36:38",
  "tier": "all",
- "count": 69,
+ "count": 63,
  "sites": [
   {
    "key": "c031",
@@ -50,15 +49,6 @@
    "name": "🍀┃巨量┃资源 1054ms",
    "type": 1,
    "api": "https://api.juliang.live/api/provide/vod",
-   "searchable": 1,
-   "quickSearch": 1,
-   "filterable": 1
-  },
-  {
-   "key": "c034",
-   "name": "· 最大｜采集",
-   "type": 1,
-   "api": "https://zuida.xyz/api.php/provide/vod/",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -91,15 +81,6 @@
    "filterable": 1
   },
   {
-   "key": "c038",
-   "name": "最大 (api.zuidapi.com 2)",
-   "type": 1,
-   "api": "https://api.zuidapi.com/api.php/provide/vod",
-   "searchable": 1,
-   "quickSearch": 1,
-   "filterable": 1
-  },
-  {
    "key": "c039",
    "name": "牛牛",
    "type": 1,
@@ -127,28 +108,10 @@
    "filterable": 1
   },
   {
-   "key": "c042",
-   "name": "· 丫丫｜采集",
-   "type": 1,
-   "api": "https://yayazy2.com/api.php/provide/vod/",
-   "searchable": 1,
-   "quickSearch": 1,
-   "filterable": 1
-  },
-  {
    "key": "c044",
    "name": "虎牙",
    "type": 1,
    "api": "https://huyazy.net/api.php/provide/vod",
-   "searchable": 1,
-   "quickSearch": 1,
-   "filterable": 1
-  },
-  {
-   "key": "c045",
-   "name": "丫丫资源",
-   "type": 1,
-   "api": "https://cj.yayazy.net/api.php/provide/vod/",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -253,15 +216,6 @@
    "filterable": 1
   },
   {
-   "key": "c057",
-   "name": "闪电API 「tvyuan」",
-   "type": 1,
-   "api": "https://sdzyapi.com/api.php/provide/vod",
-   "searchable": 1,
-   "quickSearch": 1,
-   "filterable": 1
-  },
-  {
    "key": "c058",
    "name": "★暴风资源",
    "type": 1,
@@ -311,15 +265,6 @@
    "name": "红牛",
    "type": 1,
    "api": "http://hongniuzy2.com/api.php/provide/vod",
-   "searchable": 1,
-   "quickSearch": 1,
-   "filterable": 1
-  },
-  {
-   "key": "ka71c70",
-   "name": "[1200ms|xn--6orr3pi6g9uu] 暴风┃资源",
-   "type": 1,
-   "api": "https://bfzy2.tv/api.php/provide/vod/",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -648,5 +593,6 @@
    "quickSearch": 1,
    "filterable": 1
   }
- ]
+ ],
+ "generated_at": "2026-12-09 13:52:39"
 }
