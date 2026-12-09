@@ -2,19 +2,19 @@
   "urls": [
     {
       "name": "豆包·牛二",
-      "url": "./nuer.json"
+      "url": "https://ghproxy.net/https://raw.githubusercontent.com/fenghao0/tvbox/main/config/CJK/nuer.json"
     },
     {
       "name": "豆包·饭太硬",
-      "url": "./fty.json"
+      "url": "https://ghproxy.net/https://raw.githubusercontent.com/fenghao0/tvbox/main/config/CJK/fty.json"
     },
     {
       "name": "豆包·肥猫",
-      "url": "./feimao.json"
+      "url": "https://ghproxy.net/https://raw.githubusercontent.com/fenghao0/tvbox/main/config/CJK/feimao.json"
     },
     {
       "name": "豆包·潇洒",
-      "url": "./xiaosa.json"
+      "url": "https://ghproxy.net/https://raw.githubusercontent.com/fenghao0/tvbox/main/config/CJK/xiaosa.json"
     }
   ]
 }
