@@ -200,18 +200,33 @@ TVBox 会自己解密，所以只需确认分片能取到。
 
 ## 两类产物：直连源 与 jar 站点包（互不相干）
 
-本仓库有两套完全独立的产物，**不要混用、不要合并**：
+> **维护边界（动这份 README 之前先读）**
+> 本节的订阅表、以及 `config/CJK/` 下的全部文件，都由 **CJK 分支**维护。
+> 主任务（抓源 → 判活 → 三档）**只维护自己那几段**：`## 订阅地址`、`## 数字对照`、`## 实测可用性`、`## 三档是怎么筛出来的`、`## 网络要求`、`## 更新记录`。
+> 主任务的自动脚本**不得重写、覆盖、删除本节**，也不得读写 `config/CJK/`；同理 CJK 分支不碰主任务的三档配置。两边只共享一个仓库位置，业务上完全隔离。
 
-| | 直连源（主任务） | jar 站点包 |
+| | 直连源（主任务） | jar 站点包（CJK 分支） |
 |---|---|---|
-| 文件 | `config/tvbox-ok.json`、`tvbox-ok-adult.json`、`tvbox-local.json`、`tvbox-all.json` | `config/CJK/index.json` 及其 4 份配置 + 4 个 jar |
+| 文件 | `config/tvbox-ok.json`、`tvbox-ok-adult.json`、`tvbox-local.json`、`tvbox-all.json` | `config/CJK/index.json` 及 4 份配置 + 4 个 jar |
 | 站点 | `type=1`，`api` 是 CMS 接口，壳直接请求 | `type=3`，`api` 是 jar 内的类名（`csp_Xxx`） |
 | 来源 | 自己抓源 → 判活 → 三档 | 第三方订阅解包（牛二 / 饭太硬 / 肥猫 / 潇洒） |
 | 判活 | `?ac=list` 实测 + 播放验证 + 测速 | 只能壳内点播，离线不可判 |
 | 更新 | 主链每天一轮 | 手工比对 md5，人工决定是否跟进 |
 | 失败表现 | 单个源死掉，其余照常 | jar 取不到 → 整份订阅全空 |
 
-- 直连源那套是主力，站点均为 `type=1`，不依赖 jar。
-- `config/CJK/` 那套是 jar 站点包，站点全部 `type=3`，**对直连源池贡献 0 条**，不参与直连源的判活与三档归档。
-- 两套各自更新、各自回滚，任何一边出问题都不影响另一边。
-- 细节与已知限制见 `config/CJK/README.md`。
+### jar 站点包的订阅地址
+
+| 用途 | 地址 | 站点 |
+|---|---|---|
+| **总入口（推荐）** | `https://ghproxy.net/https://raw.githubusercontent.com/fenghao0/tvbox/main/config/CJK/index.json` | 299 条 |
+| 总入口（备用，需能连 GitHub） | `https://raw.githubusercontent.com/fenghao0/tvbox/main/config/CJK/index.json` | 299 条 |
+| 牛二 | `https://ghproxy.net/https://raw.githubusercontent.com/fenghao0/tvbox/main/config/CJK/nuer.json` | 96 |
+| 饭太硬 | `https://ghproxy.net/https://raw.githubusercontent.com/fenghao0/tvbox/main/config/CJK/fty.json` | 50 |
+| 肥猫 | `https://ghproxy.net/https://raw.githubusercontent.com/fenghao0/tvbox/main/config/CJK/feimao.json` | 40 |
+| 潇洒 | `https://ghproxy.net/https://raw.githubusercontent.com/fenghao0/tvbox/main/config/CJK/xiaosa.json` | 113 |
+
+- 四个 jar 与配置同目录，`spider` 写成相对路径 `./xxx.jar;md5;...`，走 ghproxy 或 raw 都能解析。
+- **不要用 jsDelivr 做这一套的入口**：它对 `.jar` 一律返回 403，壳会报 `Cannot load spider JAR`。主任务那套纯 json 用 jsDelivr 没问题。
+- 站点全部 `type=3`，**对直连源池贡献 0 条**，不参与直连源的判活与三档归档；一个 jar 挂了只影响它自己那一份。
+- 四个 jar 的类零交集，加上 TVBox 一份配置只能声明一个 `spider`，所以只能是 4 份，不能合成 1 份。
+- 细节、已知限制、巡检方式见 `config/CJK/README.md`。
