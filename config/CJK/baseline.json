@@ -13,12 +13,23 @@
       "upstreams": [
         "https://9280.kstore.vip/newwex.json",
         "https://9280.kstore.space/wex.json",
-        "https://9280.kstore.vip/aiwex.json"
+        "http://ai.xn--4kq62z5rby2qupq9ub.top/",
+        "http://new.999888987.xyz/",
+        "http://tv.999888123.xyz/",
+        "http://tvbox.xn--4kq62z5rby2qupq9ub.top"
       ],
-      "upstream_sha1_baseline": "5fdb192473777d663d6d233d255d96a9d4e98179",
       "jar_upstreams": [
         "http://oss4liview.moji.com/thd_file/2026/12/08/a716c5fba0a7500748630f33d94419f7.jpg"
-      ]
+      ],
+      "_备注": "国内直连可用的镜像：ai.top / new.999888987 / tv.999888123 / tvbox.top，字节与 9280 完全一致（2026-12-09 实测）",
+      "upstream_sha1_map": {
+        "https://9280.kstore.vip/newwex.json": "5fdb192473777d663d6d233d255d96a9d4e98179",
+        "https://9280.kstore.space/wex.json": "5fdb192473777d663d6d233d255d96a9d4e98179",
+        "http://ai.xn--4kq62z5rby2qupq9ub.top/": "5fdb192473777d663d6d233d255d96a9d4e98179",
+        "http://new.999888987.xyz/": "5fdb192473777d663d6d233d255d96a9d4e98179",
+        "http://tv.999888123.xyz/": "5fdb192473777d663d6d233d255d96a9d4e98179",
+        "http://tvbox.xn--4kq62z5rby2qupq9ub.top": "5fdb192473777d663d6d233d255d96a9d4e98179"
+      }
     },
     "fty": {
       "sites": 50,
@@ -26,15 +37,26 @@
       "jar_file": "fty.jar",
       "jar_md5": "95f26899d1e3329c032aff66d595eed2",
       "upstreams": [
-        "https://cdn.jsdelivr.net/gh/qist/tvbox@master/fty.json",
         "http://qist.wyfc.qzz.io/fty.json",
+        "http://fty.333232.xyz/tv",
+        "http://fty.888484.xyz/tv",
+        "https://cdn09022024.gitlink.org.cn/api/v1/repos/xxooo/in/raw/in.bmp",
+        "https://cdn.jsdelivr.net/gh/qist/tvbox@master/fty.json",
         "https://raw.githubusercontent.com/qist/tvbox/master/fty.json"
       ],
-      "upstream_sha1_baseline": "",
       "jar_upstreams": [
         "https://raw.githubusercontent.com/qist/tvbox/master/jar/fan.txt",
         "http://qist.wyfc.qzz.io/jar/fan.txt"
-      ]
+      ],
+      "_备注": "饭太硬.cc/.net/.art/xxooo.cf 在江苏全部不可达（000/502）；333232/888484/gitlink in.bmp 直连 200 且三份字节一致；atomgit in.bmp 已 404",
+      "upstream_sha1_map": {
+        "http://qist.wyfc.qzz.io/fty.json": "dd4eb4bc76f640c36d2af8035b8cb8788e99188f",
+        "http://fty.333232.xyz/tv": "374f00477ee315694ef137f7e104cb30f452b40b",
+        "http://fty.888484.xyz/tv": "374f00477ee315694ef137f7e104cb30f452b40b",
+        "https://cdn09022024.gitlink.org.cn/api/v1/repos/xxooo/in/raw/in.bmp": "374f00477ee315694ef137f7e104cb30f452b40b",
+        "https://cdn.jsdelivr.net/gh/qist/tvbox@master/fty.json": "4dc73c9d8ed6ea6a7845984330613f701650018d",
+        "https://raw.githubusercontent.com/qist/tvbox/master/fty.json": "dd4eb4bc76f640c36d2af8035b8cb8788e99188f"
+      }
     },
     "feimao": {
       "sites": 40,
@@ -44,26 +66,32 @@
       "upstreams": [
         "http://w.junce.dpdns.org/fm.gif"
       ],
-      "upstream_sha1_baseline": "",
       "jar_upstreams": [
         "http://w.junce.dpdns.org/zy2.png"
-      ]
+      ],
+      "_备注": "肥猫.net / hello.肥猫.net / 站点根 全部 502（2026-12-09），只余作者侧门 w.junce.dpdns.org/fm.gif",
+      "upstream_sha1_map": {
+        "http://w.junce.dpdns.org/fm.gif": "613ad4b754b811752100f3df64b2188ed6f20d28"
+      }
     },
     "xiaosa": {
-      "sites": 113,
+      "sites": 112,
       "config_file": "xiaosa.json",
       "jar_file": "xiaosa.jar",
-      "jar_md5": "eed94600331e52c853b7d62f621967c8",
+      "jar_md5": "32b8a984bb4b303504fcf552c76fbbfc",
       "upstreams": [
-        "https://cdn.jsdelivr.net/gh/qist/tvbox@master/xiaosa/api.json",
         "https://qist.wyfc.qzz.io/xiaosa/api.json",
-        "https://space.四次元.com"
+        "https://cdn.jsdelivr.net/gh/qist/tvbox@master/xiaosa/api.json"
       ],
-      "upstream_sha1_baseline": "",
       "jar_upstreams": [
         "https://raw.githubusercontent.com/qist/tvbox/master/xiaosa/spider.jar",
         "https://qist.wyfc.qzz.io/xiaosa/spider.jar"
-      ]
+      ],
+      "_备注": "四次元 www/space 两个官方入口全部不可达（直连与代理都 000），只能靠 qist 镜像；上游已升到 112 站 + jar 32b8a984",
+      "upstream_sha1_map": {
+        "https://qist.wyfc.qzz.io/xiaosa/api.json": "6d09e38e53d3ea4da2f3b1dc81b7a86529d3605f",
+        "https://cdn.jsdelivr.net/gh/qist/tvbox@master/xiaosa/api.json": "1a5ef13cb8907180bd1f21fba3a48f3c9c92b8a9"
+      }
     }
   }
 }
