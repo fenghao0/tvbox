@@ -24,7 +24,7 @@
   "bilibili"
  ],
  "tier": "adult",
- "count": 30,
+ "count": 28,
  "sites": [
   {
    "key": "c001",
@@ -198,15 +198,6 @@
    "filterable": 1
   },
   {
-   "key": "c022",
-   "name": "♾️┃无尽┃采集",
-   "type": 1,
-   "api": "https://api.wujinapi.com/api.php/provide/vod/",
-   "searchable": 1,
-   "quickSearch": 1,
-   "filterable": 1
-  },
-  {
    "key": "c023",
    "name": "大奶子 | 采集",
    "type": 1,
@@ -252,15 +243,6 @@
    "filterable": 1
   },
   {
-   "key": "c028",
-   "name": "无尽 | 采集",
-   "type": 1,
-   "api": "https://api.wujinapi.net/api.php/provide/vod/",
-   "searchable": 1,
-   "quickSearch": 1,
-   "filterable": 1
-  },
-  {
    "key": "c029",
    "name": "滴滴 | 采集",
    "type": 1,
@@ -297,5 +279,5 @@
    "filterable": 1
   }
  ],
- "generated_at": "2026-12-09 13:52:39"
+ "generated_at": "2026-12-09 13:54:03"
 }
