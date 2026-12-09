@@ -16,10 +16,10 @@
  },
  "merge": {
   "adult": {
-   "online": 23,
+   "online": 0,
    "local": 16,
-   "added": 4,
-   "final": 23
+   "added": 16,
+   "final": 15
   },
   "normal": {
    "online": 35,
@@ -29,5 +29,5 @@
   }
  },
  "schema": "tvbox-site-type1",
- "dropped_dead": 6
+ "dropped_dead": 3
 }
