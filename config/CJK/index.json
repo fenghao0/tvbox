@@ -1,0 +1,20 @@
+{
+  "urls": [
+    {
+      "name": "豆包·牛二",
+      "url": "./nuer.json"
+    },
+    {
+      "name": "豆包·饭太硬",
+      "url": "./fty.json"
+    },
+    {
+      "name": "豆包·肥猫",
+      "url": "./feimao.json"
+    },
+    {
+      "name": "豆包·潇洒",
+      "url": "./xiaosa.json"
+    }
+  ]
+}
