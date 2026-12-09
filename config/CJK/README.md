@@ -1,0 +1,75 @@
+# CJK 订阅包（jar 站点包）
+
+> **这个目录和主任务没有关系，是两套独立的东西。**
+> 主任务产出的是 `type=1` 直连源（`config/tvbox-*.json`），这里是 `type=3` jar 站点。
+> 两边的站点、判活口径、更新节奏、失败原因都不一样，**不要合并、不要互相覆盖、不要互相引用**。
+
+## 一、和主任务的分界线
+
+| | 主任务（type=1 直连） | 本目录 CJK（type=3 jar） |
+|---|---|---|
+| 位置 | `config/tvbox-ok.json`、`tvbox-ok-adult.json`、`tvbox-local.json`、`tvbox-all.json` | `config/CJK/*.json` |
+| 站点结构 | `api` 是 CMS 接口，壳直接请求 | `api` 是 jar 里的类名（`csp_Xxx`），必须加载 jar |
+| 数据来源 | 自己抓源 → 判活 → 三档 | 四条第三方订阅解包（牛二/饭太硬/肥猫/潇洒） |
+| 判活方式 | `?ac=list` 实测、播放可播、测速 | 壳内点播，无法离线判活 |
+| 更新方式 | 主链 `s10…s80`，每天一轮 | 手工：抓新包 → 比 md5 → 改配置 → 提交 |
+| 失败表现 | 单个源死掉，其它照常 | jar 拿不到 → 整份订阅全空 |
+| 能否进主任务源池 | 可以（只要 `type=1`） | **不行**，四条对主任务源池贡献 0 条 |
+
+**结论**：主链跑批不会读写本目录，本目录更新也不会进主任务源池。两者只共享同一个仓库位置，业务上完全隔离。
+
+## 二、入口（一个链接）
+
+- jsDelivr（推荐）：`https://cdn.jsdelivr.net/gh/fenghao0/tvbox@main/config/CJK/index.json`
+- raw 备用：`https://raw.githubusercontent.com/fenghao0/tvbox/main/config/CJK/index.json`
+
+壳里填这一个地址，会列出 4 个接口，点了切换即可。jsDelivr 有缓存（约 12h），改完想立刻生效在地址后加 `?v=2`。
+
+## 三、四个接口
+
+| 文件 | 站点 | jar | 解包来源 |
+|---|---|---|---|
+| nuer.json | 96 | nuer.jar 1,070,203 B<br>md5 `c46facad4c413b8e959aeedb1413e1ba` | 牛二 `https://9280.kstore.vip/newwex.json`（双活 `9280.kstore.space/wex.json` 同字节） |
+| fty.json | 50 | fty.jar 1,378,698 B<br>md5 `95f26899d1e3329c032aff66d595eed2` | 饭太硬 `http://www.饭太硬.net/tv`（图片+base64 封装），明文镜像 `http://qist.wyfc.qzz.io/fty.json` |
+| feimao.json | 40 | feimao.jar 843,716 B<br>md5 `a7d4ca5539460a39346caec03c650475` | 肥猫 `http://肥猫.net/tv`（hex 封装），侧门 `http://w.junce.dpdns.org/fm.gif` |
+| xiaosa.json | 113 | xiaosa.jar 1,777,940 B<br>md5 `eed94600331e52c853b7d62f621967c8` | 潇洒 `https://space.四次元.com`（加密包），明文镜像 `https://qist.wyfc.qzz.io/xiaosa/api.json` |
+
+合计 299 个站点条目，跨四份重复 10 条；按「csp 类 + ext」去重后 289 条，其中站点类 239（独立后端 213）、榜单类 34、工具类 16。
+
+配置里的 `spider` 全部写成相对路径 `./xxx.jar;md5;...`，jar 与配置同目录，raw / jsDelivr 两种宿主都能解析，换 hosting 不用改文件。
+
+## 四、为什么是 4 份而不是 1 份
+
+四个 jar 的类完全不重叠：
+
+- 牛二 148 个类，覆盖自己 225 个引用类中的 85 个
+- 饭太硬 80 个类，覆盖 39 个
+- 肥猫 445 个类，覆盖 28 个
+- 潇洒 3221 个类，覆盖 93 个
+- 四家交集 **0**
+
+而 TVBox 一个配置只能声明一个 `spider`。合成一份的结果是站点列得出、点进去空白。四家还都有 `com.github.catvod.spider.mergeguard.*` 同包名混淆类，强行合并 dex 会互相覆盖，出的是「某些站点不定时空」这种最难查的 bug。本机只有 JRE 8，没有 javac/d8，也做不了重打包。
+
+**所以：想四个都用，就得接受 4 个接口；想只留一个，就只留 xiaosa（113 站点最多）。**
+
+## 五、已知限制（别当成 bug 修）
+
+- **jar 只是壳**，片源列表由 jar 运行时向作者服务器拉取（牛二 dex 里 482 个字符串只有 1 个 URL，肥猫 0 个）。作者关掉后端，本地 jar 完好也会空。
+- 牛二/饭太硬 assets 里有 `wexguard`/`ftyguard` 的 `.so` 与 `shinidie.guard`，可能带设备/域名/时间校验，自托管后行为是否等效未实测。
+- 饭太硬 3 条用 `./FTY/drpy2.min.js`、1 条用 `./py/世界听书.py`，需要壳自带 drpy / python 运行时。
+- 少量站点 `ext` 是相对路径（`tvfan/Cloud-drive.txt` 等），依赖原作者站点目录结构，换宿主会失效。
+- 站点「能不能流畅播」无法离线测：每站是聚合器，真源在 jar 内部，只能壳内点播。
+
+## 六、更新流程
+
+jar 的 md5 一改，配置里的校验就会失败 —— 这是有意的，不会静默加载新代码。
+
+1. 抓新包，算 md5，和本文件第三节比对
+2. 看站点数变化（基线 96 / 50 / 40 / 113）
+3. 决定要不要跟：别盲目跟，新版本可能加广告、砍站点
+4. 跟的话：替换 jar → 改配置里的 md5 → 提交 → jsDelivr 加 `?v=N` 刷新
+
+## 七、来源与免责
+
+站点与 jar 均来自第三方公开订阅，本仓库仅做解包、校验与再分发，不对内容与可用性负责。
+jar 是可执行代码，会在你的设备上运行；已固定版本（带 md5），不会被上游静默替换。
