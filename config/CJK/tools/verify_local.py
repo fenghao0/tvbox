@@ -42,7 +42,7 @@ def main():
         j = json.load(open(cp, encoding="utf-8"))
         n = len(j.get("sites") or [])
         sp = str(j.get("spider") or "")
-        m = re.match(r"^\./([^;]+);md5;([0-9a-fA-F]{32})$", sp)
+        m = re.match(r"^(?:\./|.*/)?([^/;]+\.jar);md5;([0-9a-fA-F]{32})$", sp)
         ok_sp = bool(m) and m.group(1) == cfg["jar_file"] and m.group(2).lower() == cfg["jar_md5"]
         print("        sites %3d（基线 %3d）  spider %s" % (n, cfg["sites"], "OK" if ok_sp else sp[:50]))
         if n != cfg["sites"]:
