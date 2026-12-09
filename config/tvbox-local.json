@@ -1,0 +1,70 @@
+{
+ "generated_at": "2026-12-08 23:11:31",
+ "tier": "local",
+ "count": 7,
+ "sites": [
+  {
+   "key": "k707c77",
+   "name": "· *麻豆视频2",
+   "type": 1,
+   "api": "https://madouse.la/api.php/provide/vod/",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1
+  },
+  {
+   "key": "k763946",
+   "name": "乐播 - NSFW",
+   "type": 1,
+   "api": "https://lbapi9.com/api.php/provide/vod",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1
+  },
+  {
+   "key": "ka18600",
+   "name": "奶香 - NSFW",
+   "type": 1,
+   "api": "https://Naixxzy.com/api.php/provide/vod",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1
+  },
+  {
+   "key": "k7d858a",
+   "name": "· 玉兔资源",
+   "type": 1,
+   "api": "https://yutuzy3.com/api.php/provide/vod/",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1
+  },
+  {
+   "key": "k31a4a9",
+   "name": "鲨鱼 - NSFW",
+   "type": 1,
+   "api": "https://shayuapi.com/api.php/provide/vod",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1
+  },
+  {
+   "key": "kbb958d",
+   "name": "[136ms|apple] 💥丨爱看2k丨微广 「tvyuan」 [0.3s]",
+   "type": 1,
+   "api": "https://ikunzyapi.com/api.php/provide/vod/from/ikm3u8/",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1
+  },
+  {
+   "key": "k0aedf5",
+   "name": "· 🍀｜天堂｜采集",
+   "type": 1,
+   "api": "http://caiji.dyttzyapi.com/api.php/provide/vod/from/dyttm3u8/at/m3u8/",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1
+  }
+ ]
+}
