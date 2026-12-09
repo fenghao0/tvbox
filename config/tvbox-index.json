@@ -19,7 +19,7 @@
    "online": 28,
    "local": 28,
    "added": 0,
-   "final": 28
+   "final": 27
   },
   "normal": {
    "online": 33,
@@ -29,5 +29,5 @@
   }
  },
  "schema": "tvbox-site-type1",
- "dropped_dead": 0
+ "dropped_dead": 1
 }
