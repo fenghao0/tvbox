@@ -95,11 +95,9 @@ jar 的 md5 一改，配置里的校验就会失败 —— 这是有意的，不
 
 `.github/workflows/cjk-tamper.yml` 每天北京 03:00 跑一次 `verify_local.py`，另外只要有人改动 `config/CJK/` 就立刻校验。它**只验仓库有没有被意外改动，不测能不能用** —— Actions 跑在境外机房，节点、DNS、GFW 都不是盒子的真实环境，测出来的可用性会误导。
 
-`watch.py` 退出码：`0` 正常 / `2` 上游有变化（需要人工判断是否跟进）/ `3` 明确故障（jar 取不到、入口挂掉）。想定时跑就挂系统计划任务或云主机 cron，例如：
+`watch.py` 退出码：`0` 正常 / `2` 上游有变化（需要人工判断是否跟进）/ `3` 明确故障（jar 取不到、入口挂掉）。
 
-```
-0 4 * * * cd /path/to/config/CJK && python3 tools/watch.py >> watch.log 2>&1
-```
+**执行位置：本机**，由 Windows 计划任务 `DoubaoTVBox-CJKWatch` 每天 04:00 跑一次，日志追加到 `logs\cjk-watch.log`。启动脚本是分支目录里的 `cjk-watch.ps1`（UTF-8 带 BOM，否则 5.1 会读乱中文路径）；它按绝对路径找 Python，因为计划任务的环境变量里没有 `python`。云端 Actions 与它并行，各管一段，互不替代。
 
 ## 八、来源与免责
 
