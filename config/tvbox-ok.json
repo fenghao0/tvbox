@@ -115,15 +115,6 @@
    "filterable": 1
   },
   {
-   "key": "n013",
-   "name": "影视 | 天涯",
-   "type": 1,
-   "api": "http://tyyszy.com/api.php/provide/vod",
-   "searchable": 1,
-   "quickSearch": 1,
-   "filterable": 1
-  },
-  {
    "key": "n014",
    "name": "虎牙",
    "type": 1,
@@ -241,15 +232,6 @@
    "filterable": 1
   },
   {
-   "key": "n030",
-   "name": "红牛",
-   "type": 1,
-   "api": "http://hongniuzy2.com/api.php/provide/vod",
-   "searchable": 1,
-   "quickSearch": 1,
-   "filterable": 1
-  },
-  {
    "key": "n031",
    "name": "魔都动漫",
    "type": 1,
@@ -338,10 +320,28 @@
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
+  },
+  {
+   "key": "k8b9c0d",
+   "name": "· 🕹️淘片┃采集",
+   "type": 1,
+   "api": "https://taopianapi.com/cjapi/mc/vod/json.html",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1
+  },
+  {
+   "key": "k96f296",
+   "name": "🍀┃巨量┃资源·1号VIP源",
+   "type": 1,
+   "api": "https://api.juliang.live/api/provide/vod",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1
   }
  ],
  "generated_at": "2026-12-08 23:11:31",
  "tier": "normal",
  "count": 35,
- "merged_at": "2026-12-09 08:22:53"
+ "merged_at": "2026-12-09 12:35:27"
 }
