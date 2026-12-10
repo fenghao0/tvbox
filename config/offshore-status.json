@@ -1,7 +1,7 @@
 {
- "at": "2026-12-09T03:53:01Z",
- "total": 57,
- "ok": 57,
+ "at": "2026-12-10T07:51:12Z",
+ "total": 61,
+ "ok": 60,
  "results": [
   {
    "api": "https://api.wujinapi.me/api.php/provide/vod/",
@@ -16,7 +16,19 @@
    "layer": ""
   },
   {
-   "api": "http://fhapi9.com/api.php/provide/vod/",
+   "api": "https://api.xiaojizy.live/provide/vod",
+   "ok": true,
+   "status": "JSON",
+   "layer": ""
+  },
+  {
+   "api": "https://www.msnii.com/api/json.php",
+   "ok": true,
+   "status": "JSON",
+   "layer": ""
+  },
+  {
+   "api": "https://www.kxgav.com/api/json.php",
    "ok": true,
    "status": "JSON",
    "layer": ""
@@ -47,6 +59,12 @@
   },
   {
    "api": "http://www.jingpinx.com/api.php/provide/vod/",
+   "ok": true,
+   "status": "JSON",
+   "layer": ""
+  },
+  {
+   "api": "https://www.pgxdy.com/api/json.php",
    "ok": true,
    "status": "JSON",
    "layer": ""
@@ -94,13 +112,19 @@
    "layer": ""
   },
   {
-   "api": "https://api.wujinapi.com/api.php/provide/vod/",
+   "api": "https://www.xrbsp.com/api/json.php",
    "ok": true,
    "status": "JSON",
    "layer": ""
   },
   {
    "api": "https://apidanaizi.com/api.php/provide/vod",
+   "ok": true,
+   "status": "JSON",
+   "layer": ""
+  },
+  {
+   "api": "https://www.gdlsp.com/api/json.php",
    "ok": true,
    "status": "JSON",
    "layer": ""
@@ -124,19 +148,25 @@
    "layer": ""
   },
   {
-   "api": "https://api.wujinapi.net/api.php/provide/vod/",
-   "ok": true,
-   "status": "JSON",
-   "layer": ""
-  },
-  {
    "api": "https://api.ddapi.cc/api.php/provide/vod/",
    "ok": true,
    "status": "JSON",
    "layer": ""
   },
   {
+   "api": "http://apilj.com/api.php/provide/vod/at/json/",
+   "ok": true,
+   "status": "JSON",
+   "layer": ""
+  },
+  {
    "api": "https://xingba222.com/api.php/provide/vod",
+   "ok": true,
+   "status": "JSON",
+   "layer": ""
+  },
+  {
+   "api": "http://fhapi9.com/api.php/provide/vod/",
    "ok": true,
    "status": "JSON",
    "layer": ""
@@ -154,7 +184,7 @@
    "layer": ""
   },
   {
-   "api": "https://zuida.xyz/api.php/provide/vod/",
+   "api": "https://api.juliang.live/api/provide/vod",
    "ok": true,
    "status": "JSON",
    "layer": ""
@@ -178,12 +208,6 @@
    "layer": ""
   },
   {
-   "api": "https://api.zuidapi.com/api.php/provide/vod",
-   "ok": true,
-   "status": "JSON",
-   "layer": ""
-  },
-  {
    "api": "https://api.niuniuzy.me/api.php/provide/vod",
    "ok": true,
    "status": "JSON",
@@ -196,13 +220,7 @@
    "layer": ""
   },
   {
-   "api": "https://yayazy2.com/api.php/provide/vod/",
-   "ok": true,
-   "status": "JSON",
-   "layer": ""
-  },
-  {
-   "api": "http://tyyszy.com/api.php/provide/vod",
+   "api": "https://dy.7772888.xyz/api.php/tvbox",
    "ok": true,
    "status": "JSON",
    "layer": ""
@@ -214,13 +232,13 @@
    "layer": ""
   },
   {
-   "api": "https://cj.yayazy.net/api.php/provide/vod/",
+   "api": "https://www.hongniuzy3.com/api.php/provide/vod/",
    "ok": true,
    "status": "JSON",
    "layer": ""
   },
   {
-   "api": "https://www.hongniuzy3.com/api.php/provide/vod/",
+   "api": "http://jinyingzy.com/provide/vod",
    "ok": true,
    "status": "JSON",
    "layer": ""
@@ -233,6 +251,12 @@
   },
   {
    "api": "https://360zyzz.com/api.php/provide/vod/",
+   "ok": true,
+   "status": "JSON",
+   "layer": ""
+  },
+  {
+   "api": "https://jyzyapi.com/provide/vod",
    "ok": true,
    "status": "JSON",
    "layer": ""
@@ -263,12 +287,12 @@
   },
   {
    "api": "https://ys.cxkjg.cn/api/provide/vod/",
-   "ok": true,
-   "status": "JSON",
-   "layer": ""
+   "ok": false,
+   "status": "ERROR",
+   "layer": "NET"
   },
   {
-   "api": "https://sdzyapi.com/api.php/provide/vod",
+   "api": "https://taopianapi.com/cjapi/mc/vod/json.html",
    "ok": true,
    "status": "JSON",
    "layer": ""
@@ -286,12 +310,6 @@
    "layer": ""
   },
   {
-   "api": "http://hongniuzy2.com/api.php/provide/vod",
-   "ok": true,
-   "status": "JSON",
-   "layer": ""
-  },
-  {
    "api": "https://caiji.moduapi.cc/api.php/provide/vod",
    "ok": true,
    "status": "JSON",
@@ -304,7 +322,13 @@
    "layer": ""
   },
   {
-   "api": "https://bfzy2.tv/api.php/provide/vod/",
+   "api": "http://tyyszy.com/api.php/provide/vod",
+   "ok": true,
+   "status": "JSON",
+   "layer": ""
+  },
+  {
+   "api": "http://hongniuzy2.com/api.php/provide/vod",
    "ok": true,
    "status": "JSON",
    "layer": ""
