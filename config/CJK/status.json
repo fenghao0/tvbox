@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-10 09:03:04",
-  "overall": "change",
+  "generated_at": "2026-12-10 09:13:22",
+  "overall": "ok",
   "policy": "直连优先、失败退代理；HTML 拦截页判 BLOCKED 不计变化；逐条上游各比各的基线",
   "entries": {
     "ghproxy": {
@@ -10,10 +10,10 @@
       "err": ""
     },
     "raw": {
-      "status": "OK",
-      "bytes": 644,
-      "via": "proxy",
-      "err": ""
+      "status": "ERR:NoConnect",
+      "bytes": 0,
+      "via": "none",
+      "err": "连不上 (direct)"
     },
     "jsdelivr": {
       "status": "OK",
@@ -27,12 +27,7 @@
       "note": "403 属预期（jsDelivr 不给 jar），入口不要用 jsDelivr"
     }
   },
-  "changes": [
-    "fty 上游 fty.333232.xyz 内容变了（374f00477e… → 55521055fe…）",
-    "fty 上游 fty.888484.xyz 内容变了（374f00477e… → 55521055fe…）",
-    "fty 上游 cdn09022024.gitlink.org.cn 内容变了（374f00477e… → 55521055fe…）",
-    "fty 上游 jar 换版本了（新 md5 847e8bd932…，基线 95f26899d1…）"
-  ],
+  "changes": [],
   "errors": [],
   "packages": [
     {
@@ -108,7 +103,8 @@
           "via": "proxy",
           "bytes": 1070203,
           "md5": "c46facad4c413b8e959aeedb1413e1ba",
-          "match": true
+          "match": true,
+          "note": ""
         }
       ],
       "upstream_used": "https://9280.kstore.vip/newwex.json"
@@ -133,7 +129,7 @@
           "via": "direct",
           "bytes": 18407,
           "sha1": "55521055fe219d5454bb37142790f488d8dd2db1",
-          "change": true
+          "change": false
         },
         {
           "what": "upstream",
@@ -142,7 +138,7 @@
           "via": "direct",
           "bytes": 18407,
           "sha1": "55521055fe219d5454bb37142790f488d8dd2db1",
-          "change": true
+          "change": false
         },
         {
           "what": "upstream",
@@ -151,7 +147,7 @@
           "via": "direct",
           "bytes": 18407,
           "sha1": "55521055fe219d5454bb37142790f488d8dd2db1",
-          "change": true
+          "change": false
         },
         {
           "what": "upstream",
@@ -174,20 +170,21 @@
         },
         {
           "what": "jar_upstream",
-          "url": "https://raw.githubusercontent.com/qist/tvbox/master/jar/fan.txt",
+          "url": "https://xiuxiu-pro-new.meitudata.com/posters/dd67600ce22f3791f5147870f097396f.jpg",
           "status": "OK",
-          "via": "proxy",
-          "bytes": 1380390,
-          "md5": "847e8bd93214a132475af1099e4cac05",
-          "same_as_baseline": false
+          "via": "direct",
+          "bytes": 1387420,
+          "md5": "260ed9feb9da3e76147be7ee9e017005",
+          "same_as_baseline": true
         },
         {
           "what": "repo_jar",
           "status": "OK",
           "via": "proxy",
-          "bytes": 1378698,
-          "md5": "95f26899d1e3329c032aff66d595eed2",
-          "match": true
+          "bytes": 1387420,
+          "md5": "260ed9feb9da3e76147be7ee9e017005",
+          "match": true,
+          "note": ""
         }
       ],
       "upstream_used": "http://qist.wyfc.qzz.io/fty.json"
@@ -220,7 +217,8 @@
           "via": "proxy",
           "bytes": 843716,
           "md5": "a7d4ca5539460a39346caec03c650475",
-          "match": true
+          "match": true,
+          "note": ""
         }
       ],
       "upstream_used": "http://w.junce.dpdns.org/fm.gif"
@@ -263,7 +261,8 @@
           "via": "proxy",
           "bytes": 1777940,
           "md5": "32b8a984bb4b303504fcf552c76fbbfc",
-          "match": true
+          "match": true,
+          "note": ""
         }
       ],
       "upstream_used": "https://qist.wyfc.qzz.io/xiaosa/api.json"
