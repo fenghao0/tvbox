@@ -65,11 +65,15 @@ def _get(opener, url, timeout):
 
 
 def looks_blocked(b):
-    """HTML 拦截页 / 空体 / 极短体，一律不当作内容。"""
+    """HTML 拦截页 / 空体 / 极短体，一律不当作内容。
+
+    注意：360 之类的 WAF 页会带 UTF-8 BOM，开头是 EF BB BF <!DOCTYPE，必须先去 BOM 再判。
+    """
     if not b or len(b) < 200:
         return True
-    head = b[:512].lstrip().lower()
-    return head.startswith(b"<!doctype") or head.startswith(b"<html") or b"<title>" in head
+    head = b[:1024].replace(b"\xef\xbb\xbf", b"").lstrip().lower()
+    return (head.startswith(b"<!doctype") or head.startswith(b"<html")
+            or b"<title>" in head or b"<head>" in head)
 
 
 def _curl(url, proxy, timeout):
@@ -109,19 +113,23 @@ def fetch(url, timeout=TIMEOUT):
     order = ((True, "proxy"), (False, "direct")) if proxy_first else \
             ((False, "direct"), (True, "proxy"))
     last = ("ERR:Unknown", b"", "")
-    for use_proxy, via in order:
-        code, b = _curl(url, use_proxy, timeout)
-        if code == "200":
-            if looks_blocked(b):
-                last = ("BLOCKED", b"", "拦截页/空体 %d B (%s)" % (len(b), via))
-                continue
-            return "OK", b, "", via
-        if code == "000":
-            last = ("ERR:NoConnect", b"", "连不上 (%s)" % via)
-        elif code == "404":
-            last = ("HTTP_404", b"", "HTTP 404 (%s)" % via)
-        else:
-            last = ("HTTP_%s" % code, b"", "HTTP %s (%s)" % (code, via))
+    for attempt in range(2):                      # 国内 WAF 时好时坏，被拦了再试一次
+        for use_proxy, via in order:
+            code, b = _curl(url, use_proxy, timeout)
+            if code == "200":
+                if looks_blocked(b):
+                    last = ("BLOCKED", b"", "拦截页/空体 %d B (%s)" % (len(b), via))
+                    continue
+                return "OK", b, "", via
+            if code == "000":
+                last = ("ERR:NoConnect", b"", "连不上 (%s)" % via)
+            elif code == "404":
+                last = ("HTTP_404", b"", "HTTP 404 (%s)" % via)
+            else:
+                last = ("HTTP_%s" % code, b"", "HTTP %s (%s)" % (code, via))
+        if last[0] != "BLOCKED":
+            break
+        time.sleep(3)
     return last[0], last[1], last[2], "none"
 
 
@@ -159,6 +167,11 @@ def main():
             it["upstream_used"] = good[0]["url"]
             per = cfg.get("upstream_sha1_map") or {}
             for g in good:
+                # jsDelivr 天生慢一版，它"追平"原站会造成隔夜误报，只记录不计变化
+                if "jsdelivr" in g["url"]:
+                    g["note"] = "滞后镜像，只记录不计变化"
+                    g["change"] = False
+                    continue
                 want = per.get(g["url"])
                 g["change"] = bool(want and want != g["sha1"])
                 if g["change"]:
