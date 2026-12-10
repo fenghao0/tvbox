@@ -35,7 +35,7 @@
       "sites": 50,
       "config_file": "fty.json",
       "jar_file": "fty.jar",
-      "jar_md5": "95f26899d1e3329c032aff66d595eed2",
+      "jar_md5": "260ed9feb9da3e76147be7ee9e017005",
       "upstreams": [
         "http://qist.wyfc.qzz.io/fty.json",
         "http://fty.333232.xyz/tv",
@@ -45,16 +45,16 @@
         "https://raw.githubusercontent.com/qist/tvbox/master/fty.json"
       ],
       "jar_upstreams": [
-        "https://raw.githubusercontent.com/qist/tvbox/master/jar/fan.txt",
-        "http://qist.wyfc.qzz.io/jar/fan.txt"
+        "https://xiuxiu-pro-new.meitudata.com/posters/dd67600ce22f3791f5147870f097396f.jpg",
+        "https://raw.githubusercontent.com/qist/tvbox/master/jar/fan.txt"
       ],
       "_备注": "饭太硬.cc/.net/.art/xxooo.cf 在江苏全部不可达（000/502）；333232/888484/gitlink in.bmp 直连 200 且三份字节一致；atomgit in.bmp 已 404",
       "upstream_sha1_map": {
         "http://qist.wyfc.qzz.io/fty.json": "dd4eb4bc76f640c36d2af8035b8cb8788e99188f",
-        "http://fty.333232.xyz/tv": "374f00477ee315694ef137f7e104cb30f452b40b",
-        "http://fty.888484.xyz/tv": "374f00477ee315694ef137f7e104cb30f452b40b",
-        "https://cdn09022024.gitlink.org.cn/api/v1/repos/xxooo/in/raw/in.bmp": "374f00477ee315694ef137f7e104cb30f452b40b",
-        "https://cdn.jsdelivr.net/gh/qist/tvbox@master/fty.json": "4dc73c9d8ed6ea6a7845984330613f701650018d",
+        "http://fty.333232.xyz/tv": "55521055fe219d5454bb37142790f488d8dd2db1",
+        "http://fty.888484.xyz/tv": "55521055fe219d5454bb37142790f488d8dd2db1",
+        "https://cdn09022024.gitlink.org.cn/api/v1/repos/xxooo/in/raw/in.bmp": "55521055fe219d5454bb37142790f488d8dd2db1",
+        "https://cdn.jsdelivr.net/gh/qist/tvbox@master/fty.json": "dd4eb4bc76f640c36d2af8035b8cb8788e99188f",
         "https://raw.githubusercontent.com/qist/tvbox/master/fty.json": "dd4eb4bc76f640c36d2af8035b8cb8788e99188f"
       }
     },
