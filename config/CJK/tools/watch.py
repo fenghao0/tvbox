@@ -199,13 +199,24 @@ def main():
                            % (name, got_jar["md5"][:10], cfg["jar_md5"][:10]))
 
         # ---- 仓库里托管的 jar ----
+        # ghproxy 有 CDN 缓存，刚推完会读到旧版；不一致时改用 raw 复核，
+        # 若 raw 与基线一致即判 OK（缓存滞后，不算仓库坏）。
         repo_jar = "https://ghproxy.net/%s/%s" % (RAW, cfg["jar_file"])
         st, b, err, via = fetch(repo_jar, timeout=180)
         if st == "OK":
             h = md5(b)
             ok = h == cfg["jar_md5"]
+            note = ""
+            if not ok:
+                st2, b2, _, via2 = fetch("%s/%s" % (RAW, cfg["jar_file"]), timeout=180)
+                if st2 == "OK" and md5(b2) == cfg["jar_md5"]:
+                    ok = True
+                    note = "ghproxy 缓存滞后（ghproxy 给 %s…，raw 给 %s…）" % (h[:10], md5(b2)[:10])
+                    via = via2
+                    b = b2
+                    h = md5(b2)
             it["checks"].append({"what": "repo_jar", "status": "OK", "via": via,
-                                 "bytes": len(b), "md5": h, "match": ok})
+                                 "bytes": len(b), "md5": h, "match": ok, "note": note})
             if not ok:
                 errors.append("%s 仓库里的 jar 与基线 md5 不一致（可能传坏/被改）" % name)
         else:
