@@ -1,5 +1,5 @@
 {
- "at": "2026-12-10T07:51:40Z",
+ "at": "2026-12-11T09:23:06Z",
  "total": 61,
  "ok": 14,
  "note": "境外出口播放链路检测：详情->m3u8->首片，内容过魔数校验；未做持续播放测速",
@@ -24,7 +24,7 @@
    "stage": "ok",
    "kind": "ts",
    "note": "三关全通",
-   "segments": 299
+   "segments": 754
   },
   {
    "api": "https://www.msnii.com/api/json.php",
@@ -32,7 +32,7 @@
    "stage": "ok",
    "kind": "ts",
    "note": "三关全通",
-   "segments": 1422
+   "segments": 1515
   },
   {
    "api": "https://www.kxgav.com/api/json.php",
@@ -40,7 +40,7 @@
    "stage": "ok",
    "kind": "ts",
    "note": "三关全通",
-   "segments": 27
+   "segments": 683
   },
   {
    "api": "https://api.douapi.cc/api.php/provide/vod",
@@ -83,7 +83,7 @@
    "stage": "ok",
    "kind": "ts",
    "note": "三关全通",
-   "segments": 197
+   "segments": 2077
   },
   {
    "api": "https://thzy1.me/api.php/provide/vod",
@@ -140,7 +140,7 @@
    "stage": "ok",
    "kind": "ts",
    "note": "三关全通",
-   "segments": 311
+   "segments": 943
   },
   {
    "api": "https://apidanaizi.com/api.php/provide/vod",
@@ -155,7 +155,7 @@
    "stage": "ok",
    "kind": "ts",
    "note": "三关全通",
-   "segments": 22
+   "segments": 3
   },
   {
    "api": "https://fqzy.me/api.php/provide/vod",
@@ -283,7 +283,7 @@
    "stage": "ok",
    "kind": "ts-encrypted",
    "note": "三关全通",
-   "segments": 682
+   "segments": 799
   },
   {
    "api": "http://jinyingzy.com/provide/vod",
@@ -291,7 +291,7 @@
    "stage": "ok",
    "kind": "ts-encrypted",
    "note": "三关全通",
-   "segments": 334
+   "segments": 736
   },
   {
    "api": "https://www.mdzyapi.com/api.php/provide/vod/",
@@ -399,7 +399,7 @@
    "stage": "ok",
    "kind": "ts-encrypted",
    "note": "三关全通",
-   "segments": 682
+   "segments": 799
   },
   {
    "api": "http://bf.xoxowin86cisyap.com/api.php/provide/vod",
@@ -421,7 +421,7 @@
    "stage": "ok",
    "kind": "ts-encrypted",
    "note": "三关全通",
-   "segments": 735
+   "segments": 334
   },
   {
    "api": "https://www.qlys.cc/api.php/provide/vod/",
@@ -443,7 +443,7 @@
    "stage": "ok",
    "kind": "ts-encrypted",
    "note": "三关全通",
-   "segments": 1418
+   "segments": 276
   }
  ]
 }
