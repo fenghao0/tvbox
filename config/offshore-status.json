@@ -1,5 +1,5 @@
 {
- "at": "2026-12-11T09:22:36Z",
+ "at": "2026-12-12T09:52:00Z",
  "total": 61,
  "ok": 60,
  "results": [
@@ -288,8 +288,8 @@
   {
    "api": "https://ys.cxkjg.cn/api/provide/vod/",
    "ok": false,
-   "status": "ERROR",
-   "layer": "NET"
+   "status": "HTTP_502",
+   "layer": "HTTP"
   },
   {
    "api": "https://taopianapi.com/cjapi/mc/vod/json.html",
