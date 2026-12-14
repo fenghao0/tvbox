@@ -1,7 +1,7 @@
 {
- "at": "2026-12-13T07:42:08Z",
+ "at": "2026-12-14T08:11:42Z",
  "total": 61,
- "ok": 13,
+ "ok": 14,
  "note": "境外出口播放链路检测：详情->m3u8->首片，内容过魔数校验；未做持续播放测速",
  "results": [
   {
@@ -24,7 +24,7 @@
    "stage": "ok",
    "kind": "ts",
    "note": "三关全通",
-   "segments": 92
+   "segments": 84
   },
   {
    "api": "https://www.msnii.com/api/json.php",
@@ -32,14 +32,15 @@
    "stage": "ok",
    "kind": "ts",
    "note": "三关全通",
-   "segments": 1008
+   "segments": 193
   },
   {
    "api": "https://www.kxgav.com/api/json.php",
-   "ok": false,
-   "stage": "",
-   "kind": "",
-   "note": ""
+   "ok": true,
+   "stage": "ok",
+   "kind": "ts",
+   "note": "三关全通",
+   "segments": 1421
   },
   {
    "api": "https://api.douapi.cc/api.php/provide/vod",
@@ -82,7 +83,7 @@
    "stage": "ok",
    "kind": "ts",
    "note": "三关全通",
-   "segments": 672
+   "segments": 19
   },
   {
    "api": "https://thzy1.me/api.php/provide/vod",
@@ -139,7 +140,7 @@
    "stage": "ok",
    "kind": "ts",
    "note": "三关全通",
-   "segments": 1104
+   "segments": 687
   },
   {
    "api": "https://apidanaizi.com/api.php/provide/vod",
@@ -154,7 +155,7 @@
    "stage": "ok",
    "kind": "ts",
    "note": "三关全通",
-   "segments": 677
+   "segments": 306
   },
   {
    "api": "https://fqzy.me/api.php/provide/vod",
@@ -282,7 +283,7 @@
    "stage": "ok",
    "kind": "ts-encrypted",
    "note": "三关全通",
-   "segments": 268
+   "segments": 106
   },
   {
    "api": "http://jinyingzy.com/provide/vod",
@@ -290,7 +291,7 @@
    "stage": "ok",
    "kind": "ts-encrypted",
    "note": "三关全通",
-   "segments": 268
+   "segments": 655
   },
   {
    "api": "https://www.mdzyapi.com/api.php/provide/vod/",
@@ -312,7 +313,7 @@
    "stage": "ok",
    "kind": "ts-encrypted",
    "note": "三关全通",
-   "segments": 341
+   "segments": 655
   },
   {
    "api": "https://haohuazy.com/api.php/provide/vod",
@@ -398,7 +399,7 @@
    "stage": "ok",
    "kind": "ts-encrypted",
    "note": "三关全通",
-   "segments": 268
+   "segments": 106
   },
   {
    "api": "http://bf.xoxowin86cisyap.com/api.php/provide/vod",
@@ -420,7 +421,7 @@
    "stage": "ok",
    "kind": "ts-encrypted",
    "note": "三关全通",
-   "segments": 268
+   "segments": 249
   },
   {
    "api": "https://www.qlys.cc/api.php/provide/vod/",
@@ -442,7 +443,7 @@
    "stage": "ok",
    "kind": "ts-encrypted",
    "note": "三关全通",
-   "segments": 182
+   "segments": 231
   }
  ]
 }
