@@ -22,13 +22,19 @@
 
 ## 二、入口（一个链接）
 
-**主入口（实测整包可下，json 和 jar 都 200）：**
+**主入口（实测整包可下，json 和 jar 都 200，1MB 级 jar 0.6～2.5s）：**
 
 ```
-https://ghproxy.net/https://raw.githubusercontent.com/fenghao0/tvbox/main/config/CJK/index.json
+https://gh-proxy.com/https://raw.githubusercontent.com/fenghao0/tvbox/main/config/CJK/index.json
 ```
 
-**备用（需要能连 GitHub）：**
+**备用一（ghfast.top，只兜本仓 json/jar；EXT 仓库 403，ext 站点会空白）：**
+
+```
+https://ghfast.top/https://raw.githubusercontent.com/fenghao0/tvbox/main/config/CJK/index.json
+```
+
+**备用二（需要能连 GitHub）：**
 
 ```
 https://raw.githubusercontent.com/fenghao0/tvbox/main/config/CJK/index.json
@@ -36,7 +42,7 @@ https://raw.githubusercontent.com/fenghao0/tvbox/main/config/CJK/index.json
 
 **不要用 jsDelivr 做入口。** 它的 json 能取（200），但 `.jar` 一律 **403 Forbidden**（实测四个 jar 全是 9 字节的 `Forbidden`），壳会报 `Cannot load spider JAR`。`config/tvbox-*.json` 那套纯 json 的用 jsDelivr 没问题，这套带 jar 的不行。
 
-配置里的 `spider` 是相对路径，壳按配置文件所在 URL 解析；走 ghproxy 前缀时相对路径会落在同一个前缀下，jar 照样能下。raw / ghproxy 两种宿主都不用改文件。
+配置里的 `spider` 是相对路径，壳按配置文件所在 URL 解析；走镜像前缀时相对路径会落在同一个前缀下，jar 照样能下。raw / 镜像两种宿主都不用改文件。
 
 jsDelivr 若有缓存（约 12h），改完想立刻生效在地址后加 `?v=2`。
 
@@ -51,7 +57,7 @@ jsDelivr 若有缓存（约 12h），改完想立刻生效在地址后加 `?v=2`
 
 合计 299 个站点条目，跨四份重复 10 条；按「csp 类 + ext」去重后 289 条，其中站点类 239（独立后端 213）、榜单类 34、工具类 16。
 
-配置里的 `spider` 全部写成相对路径 `./xxx.jar;md5;...`，jar 与配置同目录，raw / ghproxy 两种宿主都能解析，换 hosting 不用改文件（jsDelivr 不行，见上节）。
+配置里的 `spider` 全部写成相对路径 `./xxx.jar;md5;...`，jar 与配置同目录，raw / 镜像两种宿主都能解析，换 hosting 不用改文件（jsDelivr 不行，见上节）。
 
 抓取侧也已调整：上游清单里饭太硬、肥猫、潇洒三条改成「**镜像优先、原站兜底**」——主地址是镜像或侧门，原站在 `fallback` 里，只在镜像挂掉时才试一次。原站那三次是密文壳，本来也解不开，这样每天少两次必然失败的请求。
 
