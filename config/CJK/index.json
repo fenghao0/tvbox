@@ -2,19 +2,35 @@
   "urls": [
     {
       "name": "豆包·牛二",
-      "url": "https://ghproxy.net/https://raw.githubusercontent.com/fenghao0/tvbox/main/config/CJK/nuer.json"
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/fenghao0/tvbox/main/config/CJK/nuer.json"
+    },
+    {
+      "name": "豆包·牛二·备",
+      "url": "https://ghfast.top/https://raw.githubusercontent.com/fenghao0/tvbox/main/config/CJK/nuer.json"
     },
     {
       "name": "豆包·饭太硬",
-      "url": "https://ghproxy.net/https://raw.githubusercontent.com/fenghao0/tvbox/main/config/CJK/fty.json"
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/fenghao0/tvbox/main/config/CJK/fty.json"
+    },
+    {
+      "name": "豆包·饭太硬·备",
+      "url": "https://ghfast.top/https://raw.githubusercontent.com/fenghao0/tvbox/main/config/CJK/fty.json"
     },
     {
       "name": "豆包·肥猫",
-      "url": "https://ghproxy.net/https://raw.githubusercontent.com/fenghao0/tvbox/main/config/CJK/feimao.json"
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/fenghao0/tvbox/main/config/CJK/feimao.json"
+    },
+    {
+      "name": "豆包·肥猫·备",
+      "url": "https://ghfast.top/https://raw.githubusercontent.com/fenghao0/tvbox/main/config/CJK/feimao.json"
     },
     {
       "name": "豆包·潇洒",
-      "url": "https://ghproxy.net/https://raw.githubusercontent.com/fenghao0/tvbox/main/config/CJK/xiaosa.json"
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/fenghao0/tvbox/main/config/CJK/xiaosa.json"
+    },
+    {
+      "name": "豆包·潇洒·备",
+      "url": "https://ghfast.top/https://raw.githubusercontent.com/fenghao0/tvbox/main/config/CJK/xiaosa.json"
     }
   ]
 }

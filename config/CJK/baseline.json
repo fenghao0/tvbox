@@ -49,14 +49,14 @@
         "https://xiuxiu-pro-new.meitudata.com/posters/dd67600ce22f3791f5147870f097396f.jpg",
         "https://raw.githubusercontent.com/qist/tvbox/master/jar/fan.txt"
       ],
-      "_备注": "饭太硬.cc/.net/.art/xxooo.cf 在江苏全部不可达（000/502）；333232/888484/gitlink in.bmp 直连 200 且三份字节一致；atomgit in.bmp 已 404",
+      "_备注": "饭太硬.cc/.net/.art/xxooo.cf 在江苏全部不可达（000/502）；333232/888484/gitlink in.bmp 直连 200 且三份字节一致；atomgit in.bmp 已 404；20261216_104135 基线地图刷新：qist/raw 已到 2fab9f3b（站点名与 jar md5 本地早已跟齐），jsdelivr 滞后不计变化",
       "upstream_sha1_map": {
-        "http://qist.wyfc.qzz.io/fty.json": "dd4eb4bc76f640c36d2af8035b8cb8788e99188f",
+        "http://qist.wyfc.qzz.io/fty.json": "2fab9f3bc7bc53d4b2561b14ca623b736e3a535d",
         "http://fty.333232.xyz/tv": "55521055fe219d5454bb37142790f488d8dd2db1",
         "http://fty.888484.xyz/tv": "55521055fe219d5454bb37142790f488d8dd2db1",
         "https://cdn09022024.gitlink.org.cn/api/v1/repos/xxooo/in/raw/in.bmp": "55521055fe219d5454bb37142790f488d8dd2db1",
         "https://cdn.jsdelivr.net/gh/qist/tvbox@master/fty.json": "dd4eb4bc76f640c36d2af8035b8cb8788e99188f",
-        "https://raw.githubusercontent.com/qist/tvbox/master/fty.json": "dd4eb4bc76f640c36d2af8035b8cb8788e99188f"
+        "https://raw.githubusercontent.com/qist/tvbox/master/fty.json": "2fab9f3bc7bc53d4b2561b14ca623b736e3a535d"
       }
     },
     "feimao": {
