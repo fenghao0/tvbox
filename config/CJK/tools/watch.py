@@ -39,7 +39,7 @@ socket.setdefaulttimeout(15)
 PROXY = "http://127.0.0.1:7892"
 RAW = "https://raw.githubusercontent.com/fenghao0/tvbox/main/config/CJK"
 ENTRIES = {
-    "ghproxy": "https://ghproxy.net/https://raw.githubusercontent.com/fenghao0/tvbox/main/config/CJK/index.json",
+    "ghproxy": "https://gh-proxy.com/https://raw.githubusercontent.com/fenghao0/tvbox/main/config/CJK/index.json",
     "raw": RAW + "/index.json",
     "jsdelivr": "https://cdn.jsdelivr.net/gh/fenghao0/tvbox@main/config/CJK/index.json",
 }
@@ -109,7 +109,7 @@ def fetch(url, timeout=TIMEOUT):
     """
     host = url.split("/")[2].lower()
     proxy_first = any(k in host for k in (
-        "githubusercontent", "github.com", "jsdelivr", "ghproxy"))
+        "githubusercontent", "github.com", "jsdelivr", "ghproxy", "gh-proxy"))
     order = ((True, "proxy"), (False, "direct")) if proxy_first else \
             ((False, "direct"), (True, "proxy"))
     last = ("ERR:Unknown", b"", "")
@@ -199,10 +199,14 @@ def main():
                            % (name, got_jar["md5"][:10], cfg["jar_md5"][:10]))
 
         # ---- 仓库里托管的 jar ----
-        # ghproxy 有 CDN 缓存，刚推完会读到旧版；不一致时改用 raw 复核，
-        # 若 raw 与基线一致即判 OK（缓存滞后，不算仓库坏）。
-        repo_jar = "https://ghproxy.net/%s/%s" % (RAW, cfg["jar_file"])
+        # 主镜像 gh-proxy.com 有 CDN 缓存，刚推完会读到旧版；主镜像失败/不一致时
+        # 改用 raw 复核，若 raw 与基线一致即判 OK（缓存滞后，不算仓库坏）。
+        repo_jar = "https://gh-proxy.com/%s/%s" % (RAW, cfg["jar_file"])
         st, b, err, via = fetch(repo_jar, timeout=180)
+        if st != "OK":
+            st2, b2, err2, via2 = fetch("%s/%s" % (RAW, cfg["jar_file"]), timeout=180)
+            if st2 == "OK":
+                st, b, err, via = st2, b2, err2, via2
         if st == "OK":
             h = md5(b)
             ok = h == cfg["jar_md5"]
@@ -211,7 +215,7 @@ def main():
                 st2, b2, _, via2 = fetch("%s/%s" % (RAW, cfg["jar_file"]), timeout=180)
                 if st2 == "OK" and md5(b2) == cfg["jar_md5"]:
                     ok = True
-                    note = "ghproxy 缓存滞后（ghproxy 给 %s…，raw 给 %s…）" % (h[:10], md5(b2)[:10])
+                    note = "镜像缓存滞后（主镜像给 %s…，raw 给 %s…）" % (h[:10], md5(b2)[:10])
                     via = via2
                     b = b2
                     h = md5(b2)
