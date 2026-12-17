@@ -23,6 +23,31 @@
   "wasu",
   "bilibili"
  ],
+ "doh": [
+  {
+   "name": "Google",
+   "url": "https://dns.google/dns-query",
+   "ips": [
+    "8.8.4.4",
+    "8.8.8.8"
+   ]
+  },
+  {
+   "name": "Cloudflare",
+   "url": "https://cloudflare-dns.com/dns-query",
+   "ips": [
+    "1.1.1.1",
+    "1.0.0.1",
+    "2606:4700:4700::1111",
+    "2606:4700:4700::1001"
+   ]
+  }
+ ],
+ "rules": [],
+ "ads": [
+  "static-mozai.4gtv.tv",
+  "s3t3d2y8.afcdn.net"
+ ],
  "tier": "adult",
  "count": 28,
  "sites": [
@@ -280,5 +305,5 @@
   }
  ],
  "generated_at": "2026-12-09 13:54:03",
- "merged_at": "2026-12-09 14:36:52"
+ "merged_at": "2026-12-17 09:02:47"
 }
