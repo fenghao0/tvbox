@@ -1,33 +1,37 @@
 {
- "generated_at": "2026-12-08 23:11:31",
+ "generated_at": "2026-12-17 09:01:56",
  "counts": {
-  "adult": 16,
-  "normal": 19,
-  "local": 7
+  "adult": 0,
+  "normal": 12,
+  "local": 5
  },
- "total": 42,
- "pool": 91,
+ "total": 17,
+ "pool": 31,
  "equations_ok": true,
  "drops": {
-  "DROP_REJECT": 17,
-  "DROP_TIMEOUT": 13,
-  "DROP_UNKNOWN": 7,
-  "DROP_NO_URL": 12
+  "DROP_REJECT": 3,
+  "DROP_TIMEOUT": 8,
+  "DROP_NO_URL": 3
  },
  "merge": {
   "adult": {
-   "online": 27,
+   "online": 28,
    "local": 28,
-   "added": 1,
+   "added": 0,
    "final": 28
   },
   "normal": {
    "online": 33,
-   "local": 33,
-   "added": 0,
-   "final": 33
+   "local": 37,
+   "added": 4,
+   "final": 37
   }
  },
  "schema": "tvbox-site-type1",
- "dropped_dead": 0
+ "dropped_dead": 0,
+ "entry": {
+  "all": "normal + adult 合并去重，TVBox 常用单文件入口",
+  "local": "仅代理可用的本地档，不并入 all，需单独订阅 tvbox-local.json",
+  "lives": "直播源保留线上基底；主链当前未盘点 live 上游，待单独成档"
+ }
 }
