@@ -1,17 +1,91 @@
 {
- "generated_at": "2026-12-17 09:01:56",
+ "generated_at": "2026-12-23 15:32:33",
  "tier": "local",
- "count": 5,
+ "count": 11,
  "sites": [
   {
-   "key": "ke2654e",
-   "name": "影视 | 暴風[直连]",
+   "key": "k69c11e",
+   "name": "成人03",
    "type": 1,
-   "api": "https://bfzyapi.com/api.php/provide/vod/",
+   "api": "http://madouse.la/api.php/provide/vod/",
    "searchable": true,
    "quickSearch": 1,
    "filterable": 1,
+   "style": {
+    "type": "rect",
+    "ratio": 1.33
+   }
+  },
+  {
+   "key": "k70a364",
+   "name": "[1670ms|core] 番茄",
+   "type": 1,
+   "api": "https://fqzy.me/api.php/provide/vod",
+   "searchable": true,
+   "quickSearch": 1,
+   "filterable": 0,
+   "style": {
+    "type": "rect",
+    "ratio": 0.75
+   },
    "changeable": 1
+  },
+  {
+   "key": "k11d9c5",
+   "name": "番号 | 采集",
+   "type": 1,
+   "api": "http://fhapi9.com/api.php/provide/vod/",
+   "searchable": true,
+   "quickSearch": 1,
+   "filterable": 1
+  },
+  {
+   "key": "k0bf7fc",
+   "name": "乐播 | 采集",
+   "type": 1,
+   "api": "https://lbapi9.com/api.php/provide/vod/",
+   "searchable": true,
+   "quickSearch": 1,
+   "filterable": 1
+  },
+  {
+   "key": "k00ef8a",
+   "name": "奶香 | 采集",
+   "type": 1,
+   "api": "https://naixxzy.com/api.php/provide/vod/",
+   "searchable": true,
+   "quickSearch": 1,
+   "filterable": 1
+  },
+  {
+   "key": "kff38f0",
+   "name": "🎥┃索尼┃资源",
+   "type": 1,
+   "api": "https://suoniapi.com/api.php/provide/vod/",
+   "searchable": true,
+   "quickSearch": 1,
+   "filterable": 0,
+   "categories": [
+    "欧美剧",
+    "韩剧",
+    "日剧",
+    "动作片",
+    "喜剧片",
+    "爱情片",
+    "科幻片",
+    "恐怖片",
+    "剧情片",
+    "战争片"
+   ]
+  },
+  {
+   "key": "k17573d",
+   "name": "沙鱼 | 采集",
+   "type": 1,
+   "api": "https://shayuapi.com/api.php/provide/vod/",
+   "searchable": true,
+   "quickSearch": 1,
+   "filterable": 1
   },
   {
    "key": "k936d12",
@@ -35,8 +109,8 @@
    ]
   },
   {
-   "key": "k4c7912",
-   "name": "[139ms|直播] 🌼如意┃影视🌼 「tvyuan」 [2.4s]",
+   "key": "k20b200",
+   "name": "[129ms|直播] 🌼如意┃影视🌼 「tvyuan」 [1.8s]",
    "type": 1,
    "api": "http://cj.rycjapi.com/api.php/provide/vod",
    "searchable": true,
@@ -44,61 +118,23 @@
    "filterable": 1
   },
   {
-   "key": "ka45c2c",
-   "name": "[1462ms|金鹰] 🍎高清┃2K 「tvyuan」 [3.0s]",
+   "key": "kcc31ce",
+   "name": "️天堂┃采集",
    "type": 1,
-   "api": "https://api.1080zyku.com/inc/apijson.php",
+   "api": "http://caiji.dyttzyapi.com/api.php/provide/vod/from/dyttm3u8/at/m3u8/",
    "searchable": true,
    "quickSearch": 1,
    "filterable": 1,
-   "categories": [
-    "短剧",
-    "邵氏电影",
-    "爽文短剧",
-    "动作片",
-    "国产剧",
-    "喜剧片",
-    "爱情片",
-    "科幻片",
-    "恐怖片",
-    "剧情片",
-    "战争片",
-    "记录片",
-    "欧美剧",
-    "日本剧",
-    "泰国剧",
-    "韩国剧",
-    "台湾剧",
-    "香港剧",
-    "大陆综艺",
-    "港台综艺",
-    "日韩综艺",
-    "欧美综艺",
-    "国产动漫",
-    "日韩动漫",
-    "欧美动漫"
-   ]
+   "changeable": 1
   },
   {
-   "key": "kd3ed2b",
-   "name": "茅台资源",
+   "key": "kc035be",
+   "name": "🎬黄果短剧",
    "type": 1,
-   "api": "https://caiji.maotaizy.cc/api.php/provide/vod/",
+   "api": "https://huangguo-cms.jiahua151526.workers.dev",
    "searchable": true,
    "quickSearch": 1,
-   "filterable": 1,
-   "categories": [
-    "短剧",
-    "国产剧",
-    "动作片",
-    "喜剧片",
-    "科幻片",
-    "爱情片",
-    "纪录片",
-    "动画片",
-    "欧美剧",
-    "香港剧"
-   ]
+   "filterable": 1
   }
  ]
 }
