@@ -6,7 +6,7 @@
   "dir": "config/CJK",
   "packages": {
     "nuer": {
-      "sites": 97,
+      "sites": 98,
       "config_file": "nuer.json",
       "jar_file": "nuer.jar",
       "jar_md5": "d27f07279c6986f4a218e8c89d147526",
@@ -22,18 +22,18 @@
         "http://oss4liview.moji.com/thd_file/2026/12/15/77c2cd9ffb1e53d47244018db2fdafca.jpg",
         "http://oss4liview.moji.com/thd_file/2026/12/08/a716c5fba0a7500748630f33d94419f7.jpg"
       ],
-      "_备注": "国内直连镜像与 9280 字节一致（2026-12-09 实测）；20261216_103204 跟版：97 站 + jar d27f07279c69",
+      "_备注": "国内直连镜像与 9280 字节一致（2026-12-09 实测）；20261216_103204 跟版：97 站 + jar d27f07279c69 ｜ 20261223_090654 跟版自动并入",
       "upstream_sha1_map": {
-        "https://9280.kstore.vip/newwex.json": "4abdfdaa528ed551e0862517adaabde75c10980c",
-        "https://9280.kstore.space/wex.json": "4abdfdaa528ed551e0862517adaabde75c10980c",
-        "http://ai.xn--4kq62z5rby2qupq9ub.top/": "4abdfdaa528ed551e0862517adaabde75c10980c",
-        "http://new.999888987.xyz/": "4abdfdaa528ed551e0862517adaabde75c10980c",
-        "http://tv.999888123.xyz/": "4abdfdaa528ed551e0862517adaabde75c10980c",
-        "http://tvbox.xn--4kq62z5rby2qupq9ub.top": "4abdfdaa528ed551e0862517adaabde75c10980c"
+        "https://9280.kstore.vip/newwex.json": "8d3103f1335b1a4a467bde121a2b883f23ba15e4",
+        "https://9280.kstore.space/wex.json": "8d3103f1335b1a4a467bde121a2b883f23ba15e4",
+        "http://ai.xn--4kq62z5rby2qupq9ub.top/": "8d3103f1335b1a4a467bde121a2b883f23ba15e4",
+        "http://new.999888987.xyz/": "8d3103f1335b1a4a467bde121a2b883f23ba15e4",
+        "http://tv.999888123.xyz/": "8d3103f1335b1a4a467bde121a2b883f23ba15e4",
+        "http://tvbox.xn--4kq62z5rby2qupq9ub.top": "8d3103f1335b1a4a467bde121a2b883f23ba15e4"
       }
     },
     "fty": {
-      "sites": 50,
+      "sites": 49,
       "config_file": "fty.json",
       "jar_file": "fty.jar",
       "jar_md5": "260ed9feb9da3e76147be7ee9e017005",
@@ -49,14 +49,13 @@
         "https://xiuxiu-pro-new.meitudata.com/posters/dd67600ce22f3791f5147870f097396f.jpg",
         "https://raw.githubusercontent.com/qist/tvbox/master/jar/fan.txt"
       ],
-      "_备注": "饭太硬.cc/.net/.art/xxooo.cf 在江苏全部不可达（000/502）；333232/888484/gitlink in.bmp 直连 200 且三份字节一致；atomgit in.bmp 已 404；20261216_104135 基线地图刷新：qist/raw 已到 2fab9f3b（站点名与 jar md5 本地早已跟齐），jsdelivr 滞后不计变化",
+      "_备注": "饭太硬.cc/.net/.art/xxooo.cf 在江苏全部不可达（000/502）；333232/888484/gitlink in.bmp 直连 200 且三份字节一致；atomgit in.bmp 已 404；20261216_104135 基线地图刷新：qist/raw 已到 2fab9f3b（站点名与 jar md5 本地早已跟齐），jsdelivr 滞后不计变化 ｜ 20261223_090654 跟版自动并入",
       "upstream_sha1_map": {
-        "http://qist.wyfc.qzz.io/fty.json": "2fab9f3bc7bc53d4b2561b14ca623b736e3a535d",
-        "http://fty.333232.xyz/tv": "55521055fe219d5454bb37142790f488d8dd2db1",
-        "http://fty.888484.xyz/tv": "55521055fe219d5454bb37142790f488d8dd2db1",
-        "https://cdn09022024.gitlink.org.cn/api/v1/repos/xxooo/in/raw/in.bmp": "55521055fe219d5454bb37142790f488d8dd2db1",
-        "https://cdn.jsdelivr.net/gh/qist/tvbox@master/fty.json": "dd4eb4bc76f640c36d2af8035b8cb8788e99188f",
-        "https://raw.githubusercontent.com/qist/tvbox/master/fty.json": "2fab9f3bc7bc53d4b2561b14ca623b736e3a535d"
+        "http://qist.wyfc.qzz.io/fty.json": "18b1d168830f132141569b0b61998585d8653e3b",
+        "http://fty.333232.xyz/tv": "bbcca42b20c963ac1e3493d7ec58b668434efc1d",
+        "http://fty.888484.xyz/tv": "bbcca42b20c963ac1e3493d7ec58b668434efc1d",
+        "https://cdn.jsdelivr.net/gh/qist/tvbox@master/fty.json": "18b1d168830f132141569b0b61998585d8653e3b",
+        "https://raw.githubusercontent.com/qist/tvbox/master/fty.json": "18b1d168830f132141569b0b61998585d8653e3b"
       }
     },
     "feimao": {
@@ -70,16 +69,16 @@
       "jar_upstreams": [
         "http://w.junce.dpdns.org/zy2.png"
       ],
-      "_备注": "肥猫.net / hello.肥猫.net / 站点根 全部 502（2026-12-09），只余作者侧门 w.junce.dpdns.org/fm.gif",
+      "_备注": "肥猫.net / hello.肥猫.net / 站点根 全部 502（2026-12-09），只余作者侧门 w.junce.dpdns.org/fm.gif ｜ 20261223_090654 跟版自动并入",
       "upstream_sha1_map": {
         "http://w.junce.dpdns.org/fm.gif": "613ad4b754b811752100f3df64b2188ed6f20d28"
       }
     },
     "xiaosa": {
-      "sites": 111,
+      "sites": 110,
       "config_file": "xiaosa.json",
       "jar_file": "xiaosa.jar",
-      "jar_md5": "8deffa678a240a19633bc959339da188",
+      "jar_md5": "a986f2d3fd4eab9180ec2bb66c9c9d8c",
       "upstreams": [
         "https://qist.wyfc.qzz.io/xiaosa/api.json",
         "https://cdn.jsdelivr.net/gh/qist/tvbox@master/xiaosa/api.json"
@@ -88,11 +87,12 @@
         "https://raw.githubusercontent.com/qist/tvbox/master/xiaosa/spider.jar",
         "https://qist.wyfc.qzz.io/xiaosa/spider.jar"
       ],
-      "_备注": "四次元入口不可达，靠 qist 镜像；20261216_102734 跟版：111 站 + jar 8deffa678a24",
+      "_备注": "四次元入口不可达，靠 qist 镜像；20261216_102734 跟版：111 站 + jar 8deffa678a24 ｜ 20261223_090654 跟版自动并入",
       "upstream_sha1_map": {
-        "https://qist.wyfc.qzz.io/xiaosa/api.json": "d4d27f3f3a6fe3b6cf9aa5ffefcf382092a0d9d1",
-        "https://cdn.jsdelivr.net/gh/qist/tvbox@master/xiaosa/api.json": "d4d27f3f3a6fe3b6cf9aa5ffefcf382092a0d9d1"
+        "https://qist.wyfc.qzz.io/xiaosa/api.json": "0b559e625733b3f9332fd8ad0d3106b4803ba7e9",
+        "https://cdn.jsdelivr.net/gh/qist/tvbox@master/xiaosa/api.json": "0b559e625733b3f9332fd8ad0d3106b4803ba7e9"
       }
     }
-  }
+  },
+  "last_follow": "2026-12-23 09:06:54"
 }
