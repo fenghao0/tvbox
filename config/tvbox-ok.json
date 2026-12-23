@@ -49,7 +49,7 @@
   "s3t3d2y8.afcdn.net"
  ],
  "tier": "normal",
- "count": 42,
+ "count": 47,
  "sites": [
   {
    "key": "c031",
@@ -454,8 +454,54 @@
    "searchable": true,
    "quickSearch": 1,
    "filterable": 1
+  },
+  {
+   "key": "k54a52a",
+   "name": "[1883ms|xn|6orr3pi6g9uu] 暴风┃镜像 「tvyuan」 [1.2s]",
+   "type": 1,
+   "api": "https://bfzy2.tv/api.php/provide/vod/",
+   "searchable": true,
+   "quickSearch": 1,
+   "filterable": 1
+  },
+  {
+   "key": "kc75574",
+   "name": "影视 • 暴風[直连](2) 「qist-j」 [2.1s]",
+   "type": 1,
+   "api": "https://apibfzy.com/api.php/provide/vod/",
+   "searchable": true,
+   "quickSearch": 1,
+   "filterable": 1,
+   "changeable": 1
+  },
+  {
+   "key": "k68291c",
+   "name": "[129ms|直播] 🌼金鹰┃资源🌼 「tvyuan」 [0.9s]",
+   "type": 1,
+   "api": "https://jyzyapi.com/provide/vod/from/jinyingm3u8/at/json",
+   "searchable": true,
+   "quickSearch": 1,
+   "filterable": 1
+  },
+  {
+   "key": "kb8ca9d",
+   "name": "HG",
+   "type": 1,
+   "api": "https://hong.hgyx.vip/api.php/provide/vod/",
+   "searchable": true,
+   "quickSearch": 1,
+   "filterable": 1
+  },
+  {
+   "key": "k54d833",
+   "name": "🍀┃非凡┃资源 81ms",
+   "type": 1,
+   "api": "https://cf.ddngo.space/ffzy",
+   "searchable": true,
+   "quickSearch": 1,
+   "filterable": 1
   }
  ],
  "generated_at": "2026-12-09 13:54:03",
- "merged_at": "2026-12-23 16:06:26"
+ "merged_at": "2026-12-24 05:26:13"
 }
