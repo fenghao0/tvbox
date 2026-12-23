@@ -1,7 +1,7 @@
 {
- "generated_at": "2026-12-23 15:32:33",
+ "generated_at": "2026-12-24 05:25:53",
  "tier": "local",
- "count": 11,
+ "count": 9,
  "sites": [
   {
    "key": "k69c11e",
@@ -17,24 +17,10 @@
    }
   },
   {
-   "key": "k70a364",
-   "name": "[1670ms|core] 番茄",
+   "key": "kdfc1f5",
+   "name": "辣椒 | 采集",
    "type": 1,
-   "api": "https://fqzy.me/api.php/provide/vod",
-   "searchable": true,
-   "quickSearch": 1,
-   "filterable": 0,
-   "style": {
-    "type": "rect",
-    "ratio": 0.75
-   },
-   "changeable": 1
-  },
-  {
-   "key": "k11d9c5",
-   "name": "番号 | 采集",
-   "type": 1,
-   "api": "http://fhapi9.com/api.php/provide/vod/",
+   "api": "https://apilj.com/api.php/provide/vod/",
    "searchable": true,
    "quickSearch": 1,
    "filterable": 1
@@ -56,27 +42,6 @@
    "searchable": true,
    "quickSearch": 1,
    "filterable": 1
-  },
-  {
-   "key": "kff38f0",
-   "name": "🎥┃索尼┃资源",
-   "type": 1,
-   "api": "https://suoniapi.com/api.php/provide/vod/",
-   "searchable": true,
-   "quickSearch": 1,
-   "filterable": 0,
-   "categories": [
-    "欧美剧",
-    "韩剧",
-    "日剧",
-    "动作片",
-    "喜剧片",
-    "爱情片",
-    "科幻片",
-    "恐怖片",
-    "剧情片",
-    "战争片"
-   ]
   },
   {
    "key": "k17573d",
