@@ -1,7 +1,7 @@
 {
- "at": "2026-12-22T23:28:17Z",
- "total": 64,
- "ok": 60,
+ "at": "2026-12-23T23:24:07Z",
+ "total": 76,
+ "ok": 73,
  "results": [
   {
    "api": "https://360zy.com/api.php/provide/vod/",
@@ -221,12 +221,66 @@
   },
   {
    "api": "http://zhangqun1818.serv00.net/cj/cjjh.php",
+   "ok": true,
+   "status": "JSON",
+   "layer": ""
+  },
+  {
+   "api": "https://mtzy5.com/api.php/provide/vod",
+   "ok": true,
+   "status": "JSON",
+   "layer": ""
+  },
+  {
+   "api": "http://www.zitv.cc/api.php/provide/vod/",
    "ok": false,
-   "status": "TIMEOUT",
-   "layer": "TCP"
+   "status": "HTTP_403",
+   "layer": "HTTP"
+  },
+  {
+   "api": "https://cf.ddngo.space/77",
+   "ok": true,
+   "status": "JSON",
+   "layer": ""
+  },
+  {
+   "api": "https://tv2.910501.xyz/clean/bfzy/",
+   "ok": true,
+   "status": "JSON",
+   "layer": ""
   },
   {
    "api": "https://api.wujinapi.me/api.php/provide/vod/",
+   "ok": true,
+   "status": "JSON",
+   "layer": ""
+  },
+  {
+   "api": "https://bfzy2.tv/api.php/provide/vod/",
+   "ok": true,
+   "status": "JSON",
+   "layer": ""
+  },
+  {
+   "api": "https://apibfzy.com/api.php/provide/vod/",
+   "ok": true,
+   "status": "JSON",
+   "layer": ""
+  },
+  {
+   "api": "https://jyzyapi.com/provide/vod/from/jinyingm3u8/at/json",
+   "ok": true,
+   "status": "JSON",
+   "layer": ""
+  },
+  {
+   "api": "https://hong.hgyx.vip/api.php/provide/vod/",
+   "ok": true,
+   "status": "JSON",
+   "layer": ""
+  },
+  {
+   "api": "https://cf.ddngo.space/ffzy",
    "ok": true,
    "status": "JSON",
    "layer": ""
@@ -299,9 +353,9 @@
   },
   {
    "api": "https://lovedan.net/api.php/provide/vod",
-   "ok": false,
-   "status": "HTML/XML",
-   "layer": "CONTENT"
+   "ok": true,
+   "status": "JSON",
+   "layer": ""
   },
   {
    "api": "https://aosikazy.com/api.php/provide/vod/",
@@ -383,6 +437,24 @@
   },
   {
    "api": "http://fhapi9.com/api.php/provide/vod/",
+   "ok": true,
+   "status": "JSON",
+   "layer": ""
+  },
+  {
+   "api": "https://ddmf.net/api.php/provide/vod/",
+   "ok": true,
+   "status": "JSON",
+   "layer": ""
+  },
+  {
+   "api": "https://api.heiapi.cc/api.php/provide/vod/",
+   "ok": true,
+   "status": "JSON",
+   "layer": ""
+  },
+  {
+   "api": "https://www.lovedan.net/api.php/provide/vod/",
    "ok": true,
    "status": "JSON",
    "layer": ""
