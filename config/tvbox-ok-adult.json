@@ -49,7 +49,7 @@
   "s3t3d2y8.afcdn.net"
  ],
  "tier": "adult",
- "count": 28,
+ "count": 29,
  "sites": [
   {
    "key": "c002",
@@ -302,8 +302,17 @@
    "searchable": true,
    "quickSearch": 1,
    "filterable": 1
+  },
+  {
+   "key": "k0384fb",
+   "name": "艾旦 | 采集",
+   "type": 1,
+   "api": "https://www.lovedan.net/api.php/provide/vod/",
+   "searchable": true,
+   "quickSearch": 1,
+   "filterable": 1
   }
  ],
  "generated_at": "2026-12-09 13:54:03",
- "merged_at": "2026-12-23 16:06:25"
+ "merged_at": "2026-12-24 05:26:12"
 }
