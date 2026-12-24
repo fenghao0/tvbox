@@ -22,7 +22,7 @@
         "http://oss4liview.moji.com/thd_file/2026/12/15/77c2cd9ffb1e53d47244018db2fdafca.jpg",
         "http://oss4liview.moji.com/thd_file/2026/12/08/a716c5fba0a7500748630f33d94419f7.jpg"
       ],
-      "_备注": "国内直连镜像与 9280 字节一致（2026-12-09 实测）；20261216_103204 跟版：97 站 + jar d27f07279c69 ｜ 20261223_090654 跟版自动并入 ｜ 20261224_040710 跟版自动并入",
+      "_备注": "国内直连镜像与 9280 字节一致（2026-12-09 实测）；20261216_103204 跟版：97 站 + jar d27f07279c69 ｜ 20261223_090654 跟版自动并入 ｜ 20261224_040710 跟版自动并入 ｜ 20261225_041010 跟版自动并入",
       "upstream_sha1_map": {
         "https://9280.kstore.vip/newwex.json": "ac65a9449cdca829c51b79d86a43fcd60449be78",
         "https://9280.kstore.space/wex.json": "ac65a9449cdca829c51b79d86a43fcd60449be78",
@@ -49,11 +49,11 @@
         "https://xiuxiu-pro-new.meitudata.com/posters/dd67600ce22f3791f5147870f097396f.jpg",
         "https://raw.githubusercontent.com/qist/tvbox/master/jar/fan.txt"
       ],
-      "_备注": "饭太硬.cc/.net/.art/xxooo.cf 在江苏全部不可达（000/502）；333232/888484/gitlink in.bmp 直连 200 且三份字节一致；atomgit in.bmp 已 404；20261216_104135 基线地图刷新：qist/raw 已到 2fab9f3b（站点名与 jar md5 本地早已跟齐），jsdelivr 滞后不计变化 ｜ 20261223_090654 跟版自动并入 ｜ 20261224_040710 跟版自动并入",
+      "_备注": "饭太硬.cc/.net/.art/xxooo.cf 在江苏全部不可达（000/502）；333232/888484/gitlink in.bmp 直连 200 且三份字节一致；atomgit in.bmp 已 404；20261216_104135 基线地图刷新：qist/raw 已到 2fab9f3b（站点名与 jar md5 本地早已跟齐），jsdelivr 滞后不计变化 ｜ 20261223_090654 跟版自动并入 ｜ 20261224_040710 跟版自动并入 ｜ 20261225_041010 跟版自动并入",
       "upstream_sha1_map": {
         "http://qist.wyfc.qzz.io/fty.json": "487ba79fe38dde7bc05173394a7cae281d2164de",
-        "http://fty.333232.xyz/tv": "bbcca42b20c963ac1e3493d7ec58b668434efc1d",
-        "http://fty.888484.xyz/tv": "bbcca42b20c963ac1e3493d7ec58b668434efc1d",
+        "http://fty.333232.xyz/tv": "7eb808303576d5ce95351256d68c0d3a3e55d570",
+        "http://fty.888484.xyz/tv": "7eb808303576d5ce95351256d68c0d3a3e55d570",
         "https://cdn.jsdelivr.net/gh/qist/tvbox@master/fty.json": "487ba79fe38dde7bc05173394a7cae281d2164de",
         "https://raw.githubusercontent.com/qist/tvbox/master/fty.json": "487ba79fe38dde7bc05173394a7cae281d2164de"
       }
@@ -69,16 +69,16 @@
       "jar_upstreams": [
         "http://w.junce.dpdns.org/zy2.png"
       ],
-      "_备注": "肥猫.net / hello.肥猫.net / 站点根 全部 502（2026-12-09），只余作者侧门 w.junce.dpdns.org/fm.gif ｜ 20261223_090654 跟版自动并入 ｜ 20261224_040710 跟版自动并入",
+      "_备注": "肥猫.net / hello.肥猫.net / 站点根 全部 502（2026-12-09），只余作者侧门 w.junce.dpdns.org/fm.gif ｜ 20261223_090654 跟版自动并入 ｜ 20261224_040710 跟版自动并入 ｜ 20261225_041010 跟版自动并入",
       "upstream_sha1_map": {
         "http://w.junce.dpdns.org/fm.gif": "613ad4b754b811752100f3df64b2188ed6f20d28"
       }
     },
     "xiaosa": {
-      "sites": 110,
+      "sites": 112,
       "config_file": "xiaosa.json",
       "jar_file": "xiaosa.jar",
-      "jar_md5": "f30709a53c0cddd1504477a50e6b7db2",
+      "jar_md5": "979a0f38641dc90f27fcb0f1209cf025",
       "upstreams": [
         "https://qist.wyfc.qzz.io/xiaosa/api.json",
         "https://cdn.jsdelivr.net/gh/qist/tvbox@master/xiaosa/api.json"
@@ -87,12 +87,12 @@
         "https://raw.githubusercontent.com/qist/tvbox/master/xiaosa/spider.jar",
         "https://qist.wyfc.qzz.io/xiaosa/spider.jar"
       ],
-      "_备注": "四次元入口不可达，靠 qist 镜像；20261216_102734 跟版：111 站 + jar 8deffa678a24 ｜ 20261223_090654 跟版自动并入 ｜ 20261224_040710 跟版自动并入",
+      "_备注": "四次元入口不可达，靠 qist 镜像；20261216_102734 跟版：111 站 + jar 8deffa678a24 ｜ 20261223_090654 跟版自动并入 ｜ 20261224_040710 跟版自动并入 ｜ 20261225_041010 跟版自动并入",
       "upstream_sha1_map": {
-        "https://qist.wyfc.qzz.io/xiaosa/api.json": "3fd38a2ece3d7e8d99e6fc5e5af079b58f1b9280",
-        "https://cdn.jsdelivr.net/gh/qist/tvbox@master/xiaosa/api.json": "3fd38a2ece3d7e8d99e6fc5e5af079b58f1b9280"
+        "https://qist.wyfc.qzz.io/xiaosa/api.json": "16cc37eea3ec7e998aeca19b123aba6e5b382af9",
+        "https://cdn.jsdelivr.net/gh/qist/tvbox@master/xiaosa/api.json": "16cc37eea3ec7e998aeca19b123aba6e5b382af9"
       }
     }
   },
-  "last_follow": "2026-12-24 04:07:10"
+  "last_follow": "2026-12-25 04:10:10"
 }
