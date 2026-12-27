@@ -49,7 +49,7 @@
   "s3t3d2y8.afcdn.net"
  ],
  "tier": "normal",
- "count": 47,
+ "count": 50,
  "sites": [
   {
    "key": "c031",
@@ -500,8 +500,35 @@
    "searchable": true,
    "quickSearch": 1,
    "filterable": 1
+  },
+  {
+   "key": "kd7eac8",
+   "name": "白嫖资源站",
+   "type": 1,
+   "api": "https://www.kxgav.com/api/json.php",
+   "searchable": true,
+   "quickSearch": 1,
+   "filterable": 1
+  },
+  {
+   "key": "k14723b",
+   "name": "非凡影集 [720P·中]",
+   "type": 1,
+   "api": "https://api.ffzyapi.com/api.php/provide/vod/from/ffm3u8",
+   "searchable": true,
+   "quickSearch": 1,
+   "filterable": 1
+  },
+  {
+   "key": "k2a85f5",
+   "name": "U酷 · 资源",
+   "type": 1,
+   "api": "https://api.ukuapi88.com/api.php/provide/vod/from/ukm3u8",
+   "searchable": true,
+   "quickSearch": 1,
+   "filterable": 1
   }
  ],
  "generated_at": "2026-12-09 13:54:03",
- "merged_at": "2026-12-24 05:26:13"
+ "merged_at": "2026-12-28 05:26:12"
 }
