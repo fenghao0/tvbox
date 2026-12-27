@@ -49,7 +49,7 @@
   "s3t3d2y8.afcdn.net"
  ],
  "tier": "all",
- "count": 76,
+ "count": 81,
  "sites": [
   {
    "key": "c031",
@@ -502,6 +502,33 @@
    "filterable": 1
   },
   {
+   "key": "kd7eac8",
+   "name": "白嫖资源站",
+   "type": 1,
+   "api": "https://www.kxgav.com/api/json.php",
+   "searchable": true,
+   "quickSearch": 1,
+   "filterable": 1
+  },
+  {
+   "key": "k14723b",
+   "name": "非凡影集 [720P·中]",
+   "type": 1,
+   "api": "https://api.ffzyapi.com/api.php/provide/vod/from/ffm3u8",
+   "searchable": true,
+   "quickSearch": 1,
+   "filterable": 1
+  },
+  {
+   "key": "k2a85f5",
+   "name": "U酷 · 资源",
+   "type": 1,
+   "api": "https://api.ukuapi88.com/api.php/provide/vod/from/ukm3u8",
+   "searchable": true,
+   "quickSearch": 1,
+   "filterable": 1
+  },
+  {
    "key": "c002",
    "name": "💕jkun(直连)",
    "type": 1,
@@ -524,15 +551,6 @@
    "name": "美少女 - NSFW",
    "type": 1,
    "api": "https://www.msnii.com/api/json.php",
-   "searchable": 1,
-   "quickSearch": 1,
-   "filterable": 1
-  },
-  {
-   "key": "c007",
-   "name": "白嫖 - NSFW",
-   "type": 1,
-   "api": "https://www.kxgav.com/api/json.php",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -761,7 +779,34 @@
    "searchable": true,
    "quickSearch": 1,
    "filterable": 1
+  },
+  {
+   "key": "kdfc1f5",
+   "name": "辣椒 | 采集",
+   "type": 1,
+   "api": "https://apilj.com/api.php/provide/vod/",
+   "searchable": true,
+   "quickSearch": 1,
+   "filterable": 1
+  },
+  {
+   "key": "k12be07",
+   "name": "黄色仓库资源【黄】",
+   "type": 1,
+   "api": "https://hsckzy888.com/api.php/provide/vod",
+   "searchable": true,
+   "quickSearch": 1,
+   "filterable": 1
+  },
+  {
+   "key": "ka6495d",
+   "name": "杏吧资源站【黄】",
+   "type": 1,
+   "api": "https://json.xingba222.com/api.php/provide/vod",
+   "searchable": true,
+   "quickSearch": 1,
+   "filterable": 1
   }
  ],
- "generated_at": "2026-12-24 05:26:14"
+ "generated_at": "2026-12-28 05:26:12"
 }
