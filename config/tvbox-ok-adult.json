@@ -49,7 +49,7 @@
   "s3t3d2y8.afcdn.net"
  ],
  "tier": "adult",
- "count": 29,
+ "count": 31,
  "sites": [
   {
    "key": "c002",
@@ -74,15 +74,6 @@
    "name": "美少女 - NSFW",
    "type": 1,
    "api": "https://www.msnii.com/api/json.php",
-   "searchable": 1,
-   "quickSearch": 1,
-   "filterable": 1
-  },
-  {
-   "key": "c007",
-   "name": "白嫖 - NSFW",
-   "type": 1,
-   "api": "https://www.kxgav.com/api/json.php",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -311,8 +302,35 @@
    "searchable": true,
    "quickSearch": 1,
    "filterable": 1
+  },
+  {
+   "key": "kdfc1f5",
+   "name": "辣椒 | 采集",
+   "type": 1,
+   "api": "https://apilj.com/api.php/provide/vod/",
+   "searchable": true,
+   "quickSearch": 1,
+   "filterable": 1
+  },
+  {
+   "key": "k12be07",
+   "name": "黄色仓库资源【黄】",
+   "type": 1,
+   "api": "https://hsckzy888.com/api.php/provide/vod",
+   "searchable": true,
+   "quickSearch": 1,
+   "filterable": 1
+  },
+  {
+   "key": "ka6495d",
+   "name": "杏吧资源站【黄】",
+   "type": 1,
+   "api": "https://json.xingba222.com/api.php/provide/vod",
+   "searchable": true,
+   "quickSearch": 1,
+   "filterable": 1
   }
  ],
  "generated_at": "2026-12-09 13:54:03",
- "merged_at": "2026-12-24 05:26:12"
+ "merged_at": "2026-12-28 05:26:11"
 }
