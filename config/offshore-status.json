@@ -1,7 +1,7 @@
 {
- "at": "2026-12-26T22:16:34Z",
- "total": 76,
- "ok": 72,
+ "at": "2026-12-27T22:35:41Z",
+ "total": 81,
+ "ok": 73,
  "results": [
   {
    "api": "https://360zy.com/api.php/provide/vod/",
@@ -120,8 +120,8 @@
   {
    "api": "https://ys.cxkjg.cn/api/provide/vod/",
    "ok": false,
-   "status": "HTTP_404",
-   "layer": "HTTP"
+   "status": "ERROR",
+   "layer": "NET"
   },
   {
    "api": "https://taopianapi.com/cjapi/mc/vod/json.html",
@@ -221,9 +221,9 @@
   },
   {
    "api": "http://zhangqun1818.serv00.net/cj/cjjh.php",
-   "ok": true,
-   "status": "JSON",
-   "layer": ""
+   "ok": false,
+   "status": "TIMEOUT",
+   "layer": "TCP"
   },
   {
    "api": "https://mtzy5.com/api.php/provide/vod",
@@ -286,6 +286,24 @@
    "layer": ""
   },
   {
+   "api": "https://www.kxgav.com/api/json.php",
+   "ok": true,
+   "status": "JSON",
+   "layer": ""
+  },
+  {
+   "api": "https://api.ffzyapi.com/api.php/provide/vod/from/ffm3u8",
+   "ok": true,
+   "status": "JSON",
+   "layer": ""
+  },
+  {
+   "api": "https://api.ukuapi88.com/api.php/provide/vod/from/ukm3u8",
+   "ok": true,
+   "status": "JSON",
+   "layer": ""
+  },
+  {
    "api": "https://jkunzyapi.com/api.php/provide/vod/",
    "ok": true,
    "status": "JSON",
@@ -299,12 +317,6 @@
   },
   {
    "api": "https://www.msnii.com/api/json.php",
-   "ok": true,
-   "status": "JSON",
-   "layer": ""
-  },
-  {
-   "api": "https://www.kxgav.com/api/json.php",
    "ok": true,
    "status": "JSON",
    "layer": ""
@@ -353,9 +365,9 @@
   },
   {
    "api": "https://lovedan.net/api.php/provide/vod",
-   "ok": true,
-   "status": "JSON",
-   "layer": ""
+   "ok": false,
+   "status": "HTML/XML",
+   "layer": "CONTENT"
   },
   {
    "api": "https://aosikazy.com/api.php/provide/vod/",
@@ -443,9 +455,9 @@
   },
   {
    "api": "https://ddmf.net/api.php/provide/vod/",
-   "ok": true,
-   "status": "JSON",
-   "layer": ""
+   "ok": false,
+   "status": "HTML/XML",
+   "layer": "CONTENT"
   },
   {
    "api": "https://api.heiapi.cc/api.php/provide/vod/",
@@ -455,6 +467,24 @@
   },
   {
    "api": "https://www.lovedan.net/api.php/provide/vod/",
+   "ok": false,
+   "status": "HTML/XML",
+   "layer": "CONTENT"
+  },
+  {
+   "api": "https://apilj.com/api.php/provide/vod/",
+   "ok": true,
+   "status": "JSON",
+   "layer": ""
+  },
+  {
+   "api": "https://hsckzy888.com/api.php/provide/vod",
+   "ok": true,
+   "status": "JSON",
+   "layer": ""
+  },
+  {
+   "api": "https://json.xingba222.com/api.php/provide/vod",
    "ok": true,
    "status": "JSON",
    "layer": ""
