@@ -1,7 +1,7 @@
 {
- "at": "2026-12-29T02:03:38Z",
+ "at": "2026-12-29T23:53:25Z",
  "total": 81,
- "ok": 22,
+ "ok": 16,
  "note": "境外出口播放链路检测：详情->m3u8->首片，内容过魔数校验；未做持续播放测速",
  "results": [
   {
@@ -70,11 +70,10 @@
   },
   {
    "api": "https://huyazy.net/api.php/provide/vod",
-   "ok": true,
-   "stage": "ok",
-   "kind": "ts-encrypted",
-   "note": "三关全通",
-   "segments": 589
+   "ok": false,
+   "stage": "",
+   "kind": "",
+   "note": ""
   },
   {
    "api": "https://www.hongniuzy3.com/api.php/provide/vod/",
@@ -82,7 +81,7 @@
    "stage": "ok",
    "kind": "ts-encrypted",
    "note": "三关全通",
-   "segments": 696
+   "segments": 797
   },
   {
    "api": "http://jinyingzy.com/provide/vod",
@@ -90,7 +89,7 @@
    "stage": "ok",
    "kind": "ts-encrypted",
    "note": "三关全通",
-   "segments": 498
+   "segments": 735
   },
   {
    "api": "https://www.mdzyapi.com/api.php/provide/vod/",
@@ -112,7 +111,7 @@
    "stage": "ok",
    "kind": "ts-encrypted",
    "note": "三关全通",
-   "segments": 589
+   "segments": 735
   },
   {
    "api": "https://haohuazy.com/api.php/provide/vod",
@@ -147,7 +146,7 @@
    "ok": false,
    "stage": "list",
    "kind": "",
-   "note": "HTTP 404"
+   "note": "HTTP 512"
   },
   {
    "api": "https://taopianapi.com/cjapi/mc/vod/json.html",
@@ -159,11 +158,10 @@
   },
   {
    "api": "https://apibfzy.com/api.php/provide/vod/ac/detail",
-   "ok": true,
-   "stage": "ok",
-   "kind": "ts",
-   "note": "三关全通",
-   "segments": 2254
+   "ok": false,
+   "stage": "",
+   "kind": "",
+   "note": ""
   },
   {
    "api": "https://api.guangsuapi.com/api.php/provide/vod/",
@@ -181,11 +179,10 @@
   },
   {
    "api": "https://www.huyaapi.com/api.php/provide/vod/",
-   "ok": true,
-   "stage": "ok",
-   "kind": "ts-encrypted",
-   "note": "三关全通",
-   "segments": 589
+   "ok": false,
+   "stage": "",
+   "kind": "",
+   "note": ""
   },
   {
    "api": "http://tyyszy.com/api.php/provide/vod",
@@ -200,15 +197,14 @@
    "stage": "ok",
    "kind": "ts-encrypted",
    "note": "三关全通",
-   "segments": 696
+   "segments": 797
   },
   {
    "api": "http://bf.xoxowin86cisyap.com/api.php/provide/vod",
-   "ok": true,
-   "stage": "ok",
-   "kind": "ts",
-   "note": "三关全通",
-   "segments": 2254
+   "ok": false,
+   "stage": "",
+   "kind": "",
+   "note": ""
   },
   {
    "api": "https://360zy.com/api.php/seaxml/vod/",
@@ -223,7 +219,7 @@
    "stage": "ok",
    "kind": "ts-encrypted",
    "note": "三关全通",
-   "segments": 498
+   "segments": 735
   },
   {
    "api": "https://www.qlys.cc/api.php/provide/vod/",
@@ -312,19 +308,17 @@
   },
   {
    "api": "https://bfzy2.tv/api.php/provide/vod/",
-   "ok": true,
-   "stage": "ok",
-   "kind": "ts",
-   "note": "三关全通",
-   "segments": 2254
+   "ok": false,
+   "stage": "",
+   "kind": "",
+   "note": ""
   },
   {
    "api": "https://apibfzy.com/api.php/provide/vod/",
-   "ok": true,
-   "stage": "ok",
-   "kind": "ts",
-   "note": "三关全通",
-   "segments": 2254
+   "ok": false,
+   "stage": "",
+   "kind": "",
+   "note": ""
   },
   {
    "api": "https://jyzyapi.com/provide/vod/from/jinyingm3u8/at/json",
@@ -332,7 +326,7 @@
    "stage": "ok",
    "kind": "ts-encrypted",
    "note": "三关全通",
-   "segments": 589
+   "segments": 735
   },
   {
    "api": "https://hong.hgyx.vip/api.php/provide/vod/",
@@ -354,15 +348,14 @@
    "stage": "ok",
    "kind": "ts",
    "note": "三关全通",
-   "segments": 1778
+   "segments": 1918
   },
   {
    "api": "https://api.ffzyapi.com/api.php/provide/vod/from/ffm3u8",
-   "ok": true,
-   "stage": "ok",
-   "kind": "m3u8",
-   "note": "三关全通",
-   "segments": 1
+   "ok": false,
+   "stage": "",
+   "kind": "",
+   "note": ""
   },
   {
    "api": "https://api.ukuapi88.com/api.php/provide/vod/from/ukm3u8",
@@ -380,10 +373,11 @@
   },
   {
    "api": "https://api.xiaojizy.live/provide/vod",
-   "ok": false,
-   "stage": "detail",
-   "kind": "",
-   "note": "无 m3u8"
+   "ok": true,
+   "stage": "ok",
+   "kind": "ts",
+   "note": "三关全通",
+   "segments": 36
   },
   {
    "api": "https://www.msnii.com/api/json.php",
@@ -391,7 +385,7 @@
    "stage": "ok",
    "kind": "ts",
    "note": "三关全通",
-   "segments": 652
+   "segments": 734
   },
   {
    "api": "https://api.douapi.cc/api.php/provide/vod",
@@ -434,7 +428,7 @@
    "stage": "ok",
    "kind": "ts",
    "note": "三关全通",
-   "segments": 1411
+   "segments": 1474
   },
   {
    "api": "https://thzy1.me/api.php/provide/vod",
@@ -446,9 +440,9 @@
   {
    "api": "https://lovedan.net/api.php/provide/vod",
    "ok": false,
-   "stage": "",
+   "stage": "list",
    "kind": "",
-   "note": ""
+   "note": "HTTP 403"
   },
   {
    "api": "https://aosikazy.com/api.php/provide/vod/",
@@ -484,7 +478,7 @@
    "stage": "ok",
    "kind": "ts",
    "note": "三关全通",
-   "segments": 1191
+   "segments": 106
   },
   {
    "api": "https://apidanaizi.com/api.php/provide/vod",
@@ -499,7 +493,7 @@
    "stage": "ok",
    "kind": "ts",
    "note": "三关全通",
-   "segments": 110
+   "segments": 1391
   },
   {
    "api": "https://fqzy.me/api.php/provide/vod",
@@ -511,9 +505,9 @@
   {
    "api": "https://jipinvip1.com/api.php/provide/vod",
    "ok": false,
-   "stage": "list",
+   "stage": "segment",
    "kind": "",
-   "note": "HTTP 523"
+   "note": "分片取不到"
   },
   {
    "api": "https://api.huosuapi.cc/api.php/provide/vod/",
@@ -553,9 +547,9 @@
   {
    "api": "https://ddmf.net/api.php/provide/vod/",
    "ok": false,
-   "stage": "",
+   "stage": "list",
    "kind": "",
-   "note": ""
+   "note": "HTTP 403"
   },
   {
    "api": "https://api.heiapi.cc/api.php/provide/vod/",
@@ -567,9 +561,9 @@
   {
    "api": "https://www.lovedan.net/api.php/provide/vod/",
    "ok": false,
-   "stage": "",
+   "stage": "list",
    "kind": "",
-   "note": ""
+   "note": "HTTP 403"
   },
   {
    "api": "https://apilj.com/api.php/provide/vod/",

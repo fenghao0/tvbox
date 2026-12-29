@@ -1,7 +1,7 @@
 {
- "at": "2026-12-29T02:02:52Z",
+ "at": "2026-12-29T23:52:51Z",
  "total": 81,
- "ok": 76,
+ "ok": 74,
  "results": [
   {
    "api": "https://360zy.com/api.php/provide/vod/",
@@ -120,7 +120,7 @@
   {
    "api": "https://ys.cxkjg.cn/api/provide/vod/",
    "ok": false,
-   "status": "HTTP_404",
+   "status": "HTTP_512",
    "layer": "HTTP"
   },
   {
@@ -365,9 +365,9 @@
   },
   {
    "api": "https://lovedan.net/api.php/provide/vod",
-   "ok": true,
-   "status": "JSON",
-   "layer": ""
+   "ok": false,
+   "status": "HTTP_403",
+   "layer": "HTTP"
   },
   {
    "api": "https://aosikazy.com/api.php/provide/vod/",
@@ -419,9 +419,9 @@
   },
   {
    "api": "https://jipinvip1.com/api.php/provide/vod",
-   "ok": false,
-   "status": "HTTP_523",
-   "layer": "HTTP"
+   "ok": true,
+   "status": "JSON",
+   "layer": ""
   },
   {
    "api": "https://api.huosuapi.cc/api.php/provide/vod/",
@@ -455,9 +455,9 @@
   },
   {
    "api": "https://ddmf.net/api.php/provide/vod/",
-   "ok": true,
-   "status": "JSON",
-   "layer": ""
+   "ok": false,
+   "status": "HTTP_403",
+   "layer": "HTTP"
   },
   {
    "api": "https://api.heiapi.cc/api.php/provide/vod/",
@@ -467,9 +467,9 @@
   },
   {
    "api": "https://www.lovedan.net/api.php/provide/vod/",
-   "ok": true,
-   "status": "JSON",
-   "layer": ""
+   "ok": false,
+   "status": "HTTP_403",
+   "layer": "HTTP"
   },
   {
    "api": "https://apilj.com/api.php/provide/vod/",
