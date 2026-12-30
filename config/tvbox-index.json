@@ -1,32 +1,31 @@
 {
- "generated_at": "2026-12-28 05:25:45",
+ "generated_at": "2026-12-31 05:27:43",
  "counts": {
   "adult": 22,
   "normal": 23,
-  "local": 7
+  "local": 10
  },
- "total": 52,
- "pool": 81,
+ "total": 55,
+ "pool": 82,
  "equations_ok": true,
  "drops": {
-  "DROP_REJECT": 11,
-  "DROP_TIMEOUT": 12,
-  "DROP_UNKNOWN": 2,
-  "DROP_NO_URL": 3,
-  "DROP_SNIFF": 1
+  "DROP_REJECT": 12,
+  "DROP_TIMEOUT": 10,
+  "DROP_SNIFF": 1,
+  "DROP_NO_URL": 4
  },
  "merge": {
   "adult": {
-   "online": 29,
-   "local": 31,
+   "online": 31,
+   "local": 22,
    "added": 3,
-   "final": 31
+   "final": 33
   },
   "normal": {
-   "online": 47,
-   "local": 50,
-   "added": 3,
-   "final": 50
+   "online": 50,
+   "local": 23,
+   "added": 1,
+   "final": 51
   }
  },
  "schema": "tvbox-site-type1",
