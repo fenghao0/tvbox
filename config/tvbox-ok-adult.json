@@ -49,7 +49,7 @@
   "s3t3d2y8.afcdn.net"
  ],
  "tier": "adult",
- "count": 31,
+ "count": 33,
  "sites": [
   {
    "key": "c002",
@@ -119,15 +119,6 @@
    "name": "★精品下(直连)",
    "type": 1,
    "api": "http://www.jingpinx.com/api.php/provide/vod/",
-   "searchable": 1,
-   "quickSearch": 1,
-   "filterable": 1
-  },
-  {
-   "key": "c013",
-   "name": "黄AVZY - NSFW",
-   "type": 1,
-   "api": "https://www.pgxdy.com/api/json.php",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -329,8 +320,35 @@
    "searchable": true,
    "quickSearch": 1,
    "filterable": 1
+  },
+  {
+   "key": "kfef976",
+   "name": "🦄黄色仓库(旧)｜🔞",
+   "type": 1,
+   "api": "https://hsckzy.vip/api.php/provide/vod/",
+   "searchable": true,
+   "quickSearch": 1,
+   "filterable": 0
+  },
+  {
+   "key": "k707c77",
+   "name": "· *麻豆视频2",
+   "type": 1,
+   "api": "https://madouse.la/api.php/provide/vod/",
+   "searchable": true,
+   "quickSearch": 1,
+   "filterable": 1
+  },
+  {
+   "key": "kd7eac8",
+   "name": "白嫖资源站",
+   "type": 1,
+   "api": "https://www.kxgav.com/api/json.php",
+   "searchable": true,
+   "quickSearch": 1,
+   "filterable": 1
   }
  ],
  "generated_at": "2026-12-09 13:54:03",
- "merged_at": "2026-12-28 05:26:11"
+ "merged_at": "2026-12-31 05:28:15"
 }
