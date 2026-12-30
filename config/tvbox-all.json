@@ -49,7 +49,7 @@
   "s3t3d2y8.afcdn.net"
  ],
  "tier": "all",
- "count": 81,
+ "count": 83,
  "sites": [
   {
    "key": "c031",
@@ -529,6 +529,15 @@
    "filterable": 1
   },
   {
+   "key": "k803e72",
+   "name": "· *黄AV资源",
+   "type": 1,
+   "api": "https://www.pgxdy.com/api/json.php",
+   "searchable": true,
+   "quickSearch": 1,
+   "filterable": 1
+  },
+  {
    "key": "c002",
    "name": "💕jkun(直连)",
    "type": 1,
@@ -596,15 +605,6 @@
    "name": "★精品下(直连)",
    "type": 1,
    "api": "http://www.jingpinx.com/api.php/provide/vod/",
-   "searchable": 1,
-   "quickSearch": 1,
-   "filterable": 1
-  },
-  {
-   "key": "c013",
-   "name": "黄AVZY - NSFW",
-   "type": 1,
-   "api": "https://www.pgxdy.com/api/json.php",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -806,7 +806,25 @@
    "searchable": true,
    "quickSearch": 1,
    "filterable": 1
+  },
+  {
+   "key": "kfef976",
+   "name": "🦄黄色仓库(旧)｜🔞",
+   "type": 1,
+   "api": "https://hsckzy.vip/api.php/provide/vod/",
+   "searchable": true,
+   "quickSearch": 1,
+   "filterable": 0
+  },
+  {
+   "key": "k707c77",
+   "name": "· *麻豆视频2",
+   "type": 1,
+   "api": "https://madouse.la/api.php/provide/vod/",
+   "searchable": true,
+   "quickSearch": 1,
+   "filterable": 1
   }
  ],
- "generated_at": "2026-12-28 05:26:12"
+ "generated_at": "2026-12-31 05:28:17"
 }
