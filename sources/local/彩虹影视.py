@@ -41,7 +41,14 @@ except ImportError:
 
 
 class Spider(BaseSpider):
-    HOST = 'https://u.gslock.com'
+    # 站点域名：这类 App 会周期性换域名（旧域名 302 或直接死），所以这里放候选池，
+    # init 时按顺序探活（POST /api/type/get_list 能正常解出数据即算活），首个可用的胜出。
+    # 拿到新域名时，只需把新域名加到 HOSTS 最前面，逻辑不用动；也可以在壳里用
+    # extend 传 {"host": "https://新域名"} 临时覆盖。
+    HOSTS = (
+        'https://u.gslock.com',
+    )
+    HOST = HOSTS[0]
     API = HOST + '/api'
     APP_ID = 'caihongshipin'
     CHANNEL = 'chsp_sp01'
@@ -64,7 +71,49 @@ class Spider(BaseSpider):
         self.timeout = 15
         self._cache = {}
         self._types = None
+        self.HOST = self._pick_host(self.extend)
+        self.API = self.HOST + '/api'
         return {'status': 0}
+
+    # ---------- 域名探活 ----------
+    def _pick_host(self, extend):
+        """候选域名逐个探活，首个能用 /api/type/get_list 解出数据的胜出。
+
+        全失败时退回默认域名（让上游报错暴露出来，而不是静默换到无效域名）。
+        """
+        cands = []
+        ext_host = ''
+        s = str(extend or '').strip()
+        if s.startswith('{'):
+            try:
+                ext_host = str((json.loads(s) or {}).get('host') or '').strip()
+            except Exception:
+                ext_host = ''
+        if ext_host:
+            cands.append(ext_host.rstrip('/'))
+        for h in self.HOSTS:
+            h = str(h or '').strip().rstrip('/')
+            if h and h not in cands:
+                cands.append(h)
+        for h in cands:
+            if self._probe_host(h):
+                return h
+        return cands[0] if cands else self.HOST
+
+    def _probe_host(self, host):
+        old_api = self.API
+        self.API = host + '/api'
+        try:
+            obj = self._post('/type/get_list', {})
+            if not isinstance(obj, dict):
+                return False
+            if self._ok(obj):
+                return True
+            return obj.get('data') is not None
+        except Exception:
+            return False
+        finally:
+            self.API = old_api
 
     def getName(self):
         return '彩虹短剧'
