@@ -1,6 +1,6 @@
 {
  "schema": "hg-multisource-latest/1",
- "generated_at": "2027-01-01 19:29:25",
+ "generated_at": "2027-01-02 06:19:18",
  "counts": {
   "total": 7,
   "ok": 7,
@@ -21,11 +21,11 @@
   "codec": "encv",
   "res": "1080x1920",
   "gears": 5,
-  "elapsed": 0.43,
+  "elapsed": 0.36,
   "phone_sync_ok": true,
   "rollbacks": 24,
-  "upstream_no_update": true,
-  "upstream_new_commits": 0
+  "upstream_no_update": false,
+  "upstream_new_commits": null
  },
  "sources": [
   {
@@ -38,7 +38,7 @@
    "class": "OK",
    "class_cn": "正常",
    "home_items": 44,
-   "home_ms": 3668,
+   "home_ms": 1780,
    "category_items": 20,
    "search_items": 20,
    "detail_items": 2,
@@ -54,7 +54,7 @@
    "class": "OK",
    "class_cn": "正常",
    "home_items": 36,
-   "home_ms": 1169,
+   "home_ms": 3329,
    "category_items": 36,
    "search_items": 30,
    "detail_items": 1,
@@ -70,7 +70,7 @@
    "class": "OK",
    "class_cn": "正常",
    "home_items": 36,
-   "home_ms": 1220,
+   "home_ms": 971,
    "category_items": 36,
    "search_items": 30,
    "detail_items": 1,
@@ -86,7 +86,7 @@
    "class": "OK",
    "class_cn": "正常",
    "home_items": 37,
-   "home_ms": 639,
+   "home_ms": 942,
    "category_items": 20,
    "search_items": 20,
    "detail_items": 21,
@@ -101,8 +101,8 @@
    "verdict": "✅",
    "class": "OK",
    "class_cn": "正常",
-   "home_items": 69,
-   "home_ms": 5210,
+   "home_items": 68,
+   "home_ms": 3781,
    "category_items": 39,
    "search_items": 16,
    "detail_items": 12,
@@ -118,7 +118,7 @@
    "class": "OK",
    "class_cn": "正常",
    "home_items": 30,
-   "home_ms": 352,
+   "home_ms": 256,
    "category_items": 30,
    "search_items": 20,
    "detail_items": 1,
@@ -134,10 +134,10 @@
    "class": "OK",
    "class_cn": "正常",
    "home_items": 48,
-   "home_ms": 243,
+   "home_ms": 226,
    "category_items": 30,
    "search_items": 26,
-   "detail_items": 35,
+   "detail_items": 4,
    "player_ok": true
   }
  ]
