@@ -49,7 +49,7 @@
   "s3t3d2y8.afcdn.net"
  ],
  "tier": "adult",
- "count": 33,
+ "count": 34,
  "sites": [
   {
    "key": "c002",
@@ -347,8 +347,17 @@
    "searchable": true,
    "quickSearch": 1,
    "filterable": 1
+  },
+  {
+   "key": "k803e72",
+   "name": "· *黄AV资源",
+   "type": 1,
+   "api": "https://www.pgxdy.com/api/json.php",
+   "searchable": true,
+   "quickSearch": 1,
+   "filterable": 1
   }
  ],
  "generated_at": "2026-12-09 13:54:03",
- "merged_at": "2027-01-01 13:27:16"
+ "merged_at": "2027-01-01 17:07:33"
 }
