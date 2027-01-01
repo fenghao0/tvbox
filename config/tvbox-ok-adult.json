@@ -49,7 +49,7 @@
   "s3t3d2y8.afcdn.net"
  ],
  "tier": "adult",
- "count": 34,
+ "count": 36,
  "sites": [
   {
    "key": "c002",
@@ -356,8 +356,26 @@
    "searchable": true,
    "quickSearch": 1,
    "filterable": 1
+  },
+  {
+   "key": "k275329",
+   "name": "🎬大地资源网络【黄】",
+   "type": 1,
+   "api": "https://dadiapi.com/api.php/provide/vod",
+   "searchable": true,
+   "quickSearch": 1,
+   "filterable": 1
+  },
+  {
+   "key": "kf909a2",
+   "name": "小鸡资源站【黄】",
+   "type": 1,
+   "api": "https://api.xiaojizy.live/provide/vod",
+   "searchable": true,
+   "quickSearch": 1,
+   "filterable": 1
   }
  ],
  "generated_at": "2026-12-09 13:54:03",
- "merged_at": "2027-01-02 04:33:34"
+ "merged_at": "2027-01-02 05:32:22"
 }
