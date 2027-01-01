@@ -1,0 +1,333 @@
+# -*- coding: utf-8 -*-
+# Hdcre.py v2.0.0 — com.hjmore.hdcre (彩虹短剧, 网关 u.gslock.com)
+# 协议(抓包实证):
+#   请求 POST x-www-form-urlencoded 明文体
+#   请求头 sign=MD5("zD9[bM4~sF4~uY2)"+device_id+cur_time_ms) 大写; token=Fernet串(固定)
+#   响应体 base64(AES-256-CBC/PKCS5(key32B, iv16B)) → JSON {code:10000, result:{...}}
+#   首页  /api/channel/get_info?psize&channel_id&pn → 模块列表(block_list)
+#   筛选  /api/type/get_list → 分类+type/area/year/sort 选项
+#   分类  /api/search/screen?area&year&type_id&sort&type&pn → vod 列表
+#   搜索  /api/search/result?kw&pn
+#   详情  /api/video/result?vod_id=N → vod_collection[]: {id,title_desc,vod_token,cur_time}
+#   播放  /api/video/collection?collection_id&vod_token&vod_id&cur_time
+#         result.vod_url 为无令牌裸链(直取 403)，可用地址在 result.m3u8_json[].url
+import json, base64, hashlib, time, sys, os
+from urllib.parse import urlencode
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+
+try:
+    from base.spider import Spider as BaseSpider
+except ImportError:
+    class BaseSpider:
+        def __init__(self, query_params=None, t4_api=None):
+            self.query_params = query_params or {}
+            self.t4_api = t4_api or ''
+            self.extend = ''
+        def fetch(self, url, params=None, headers=None, cookies=None, timeout=10, **kw):
+            import requests
+            return requests.get(url, params=params, headers=headers, cookies=cookies, timeout=timeout, verify=False)
+
+try:
+    from Crypto.Cipher import AES
+    from Crypto.Util.Padding import unpad
+    _HAS_AES = True
+except ImportError:
+    try:
+        from Cryptodome.Cipher import AES
+        from Cryptodome.Util.Padding import unpad
+        _HAS_AES = True
+    except ImportError:
+        _HAS_AES = False
+
+
+class Spider(BaseSpider):
+    HOST = 'https://u.gslock.com'
+    API = HOST + '/api'
+    APP_ID = 'caihongshipin'
+    CHANNEL = 'chsp_sp01'
+    VERSION = '43000'
+    PACKAGE = 'com.hjmore.hdcre'
+    DEVICE_ID = '8cbb6c974ebf7b72'
+    TOKEN = ('gAAAAABq4EpLs_ySReoENnU7_tCnyeunViEr4eUyMUO7otCXM_FYj6bfGaBxSgkDUZYDz80mbFYeuLtegb26xAn__'
+             'KzrD-eeXS9LxGe4H8c0NkxD11PFUmR-kkbghNuz32FlWiYXAaOxM2E1O35fAOIijwiLDrTzCluJsY01VG5AQsRDy'
+             'EX0rXEeSb3hujutDm1E6egkVCPYFlNpKLoDuCLj88dwhxpZ3CcXC3GsJYXx1UsbdSzENQSDyV74slBzzqGhV2XGk'
+             'w30')
+    SIGN_SALT = 'zD9[bM4~sF4~uY2)'
+    AES_KEY = base64.b64decode('YVo5JGtVNSVxSTc9eUMyPXpIMiNnTTBAcFg3XndGM2E=')
+    AES_IV = base64.b64decode('aFkyJnROM11rRjcsZEw3PQ==')
+    UA = 'okhttp/4.11.0'
+    HOME_CHANNEL = '608'
+    FILTER_KEYS = ('type', 'area', 'year', 'sort')
+
+    def init(self, extend=''):
+        self.extend = extend or ''
+        self.timeout = 15
+        self._cache = {}
+        self._types = None
+        return {'status': 0}
+
+    def getName(self):
+        return '彩虹短剧'
+
+    # ---------- crypto / protocol ----------
+    def _aes_dec(self, b64text):
+        if not _HAS_AES:
+            raise RuntimeError('need pycryptodome (AES)')
+        data = base64.b64decode(b64text)
+        c = AES.new(self.AES_KEY, AES.MODE_CBC, self.AES_IV)
+        return unpad(c.decrypt(data), AES.block_size).decode('utf-8', 'ignore')
+
+    def _headers(self, ct):
+        sign = hashlib.md5((self.SIGN_SALT + self.DEVICE_ID + str(ct)).encode()).hexdigest().upper()
+        return {
+            'User-Agent': self.UA,
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'app_id': self.APP_ID,
+            'channel_code': self.CHANNEL,
+            'cur_time': str(ct),
+            'device_id': self.DEVICE_ID,
+            'package_name': self.PACKAGE,
+            'sign': sign,
+            'sys_platform': '2',
+            'token': self.TOKEN,
+            'version': self.VERSION,
+        }
+
+    def _post(self, path, form=None):
+        form = dict(form or {})
+        for k in ('sig', 'nc_token', 'code', 'phone', 'session_id'):
+            form.setdefault(k, '')
+        ct = int(time.time() * 1000)
+        url = self.API + path
+        body = urlencode(form)
+        hdr = self._headers(ct)
+        txt = self._raw_post(url, body, hdr)
+        txt = (txt or '').strip()
+        if not txt.startswith('{') and not self._looks_b64(txt):
+            return None
+        if txt.startswith('{'):
+            try:
+                return json.loads(txt)
+            except Exception:
+                return None
+        try:
+            return json.loads(self._aes_dec(txt))
+        except Exception:
+            return None
+
+    def _looks_b64(self, txt):
+        s = (txt or '').strip()
+        return len(s) > 32 and len(s) % 4 == 0 and s.isascii() and s[:1].isalnum()
+
+    def _raw_post(self, url, body, hdr):
+        # 壳内 fetch 对 POST body 的支持不一致，优先走 urllib，失败再退回壳
+        import urllib.request, ssl
+        try:
+            req = urllib.request.Request(url, data=body.encode('utf-8'), headers=hdr)
+            with urllib.request.urlopen(req, timeout=self.timeout,
+                                        context=ssl._create_unverified_context()) as r:
+                return r.read().decode('utf-8', 'ignore')
+        except Exception:
+            pass
+        rsp = self.fetch(url, headers=hdr, timeout=self.timeout, data=body.encode('utf-8'))
+        return rsp.text or ''
+
+    def _ok(self, obj):
+        return isinstance(obj, dict) and str(obj.get('code')) == '10000'
+
+    # ---------- parsing ----------
+    def _vod(self, n):
+        vid = n.get('id') or n.get('vod_id')
+        if vid is None:
+            return None
+        remark = n.get('remarks') or n.get('collection_new_title') or ''
+        if n.get('collection_new_title'):
+            remark = '更新至%s集' % n['collection_new_title'] if remark == n['collection_new_title'] else remark
+        return {'vod_id': str(vid),
+                'vod_name': str(n.get('vod_name') or ''),
+                'vod_pic': str(n.get('vod_pic') or ''),
+                'vod_remarks': str(remark)}
+
+    def _list_from(self, result, limit=40):
+        out, seen = [], set()
+        stack = [result]
+        while stack and len(out) < limit:
+            n = stack.pop(0)
+            if isinstance(n, dict):
+                if n.get('vod_name') and (n.get('id') or n.get('vod_id')):
+                    v = self._vod(n)
+                    if v and v['vod_id'] not in seen:
+                        seen.add(v['vod_id'])
+                        out.append(v)
+                for key in ('vod_list', 'block_list', 'vod_info'):
+                    if isinstance(n.get(key), (list, dict)):
+                        stack.append(n[key])
+            elif isinstance(n, list):
+                stack.extend(n)
+        return out[:limit]
+
+    def _play_headers(self):
+        # 片源 CDN 对带 Referer 的请求一律 403，只给 UA
+        return {'User-Agent': self.UA}
+
+    # ---------- filters ----------
+    def _type_list(self):
+        if self._types is not None:
+            return self._types
+        obj = self._post('/type/get_list', {})
+        self._types = obj.get('result') if self._ok(obj) else []
+        return self._types or []
+
+    def _filters(self):
+        out = {}
+        for c in self._type_list():
+            groups = []
+            for m in c.get('msg') or []:
+                name = m.get('name')
+                if name not in self.FILTER_KEYS:
+                    continue
+                vals = [{'n': str(x), 'v': '' if str(x) in ('全部', '排序') else str(x)}
+                        for x in (m.get('data') or [])]
+                if vals:
+                    groups.append({'key': name, 'name': name, 'value': vals})
+            if groups:
+                out[str(c.get('id'))] = groups
+        return out
+
+    def _classes(self):
+        return [{'type_id': str(c.get('id')), 'type_name': str(c.get('name'))}
+                for c in self._type_list() if c.get('id') is not None]
+
+    # ---------- interfaces ----------
+    def homeContent(self, filter):
+        want = str(filter).lower() in ('true', '1', 'yes')
+        classes = self._classes()
+        if not classes:
+            classes = [{'type_id': '2', 'type_name': '连续剧'},
+                       {'type_id': '1', 'type_name': '电影'},
+                       {'type_id': '31', 'type_name': '短剧'}]
+        return {'class': classes,
+                'filters': self._filters() if want else {},
+                'list': self.homeVideoContent().get('list', [])}
+
+    def homeVideoContent(self):
+        lst = []
+        try:
+            obj = self._post('/channel/get_info',
+                             {'psize': '100', 'channel_id': self.HOME_CHANNEL, 'pn': '1'})
+            if self._ok(obj):
+                lst = self._list_from(obj.get('result'), 40)
+        except Exception:
+            pass
+        return {'list': lst}
+
+    def _extend(self, extend):
+        if isinstance(extend, str):
+            try:
+                extend = json.loads(extend) if extend.strip() else {}
+            except Exception:
+                extend = {}
+        extend = extend or {}
+        return {k: str(extend.get(k) or '').strip() for k in self.FILTER_KEYS}
+
+    def categoryContent(self, tid, pg, filter, extend):
+        pg = max(1, int(pg or 1))
+        fl = self._extend(extend)
+        form = {'area': fl['area'], 'year': fl['year'], 'type_id': str(tid),
+                'sort': fl['sort'], 'type': fl['type'], 'pn': str(pg)}
+        obj = self._post('/search/screen', form)
+        lst = self._list_from(obj.get('result'), 40) if self._ok(obj) else []
+        has_more = len(lst) >= 20
+        return {'list': lst, 'page': pg,
+                'pagecount': pg + 1 if has_more else pg,
+                'limit': 20, 'total': 999999}
+
+    def searchContent(self, key, quick, pg=1):
+        pg = max(1, int(pg or 1))
+        obj = self._post('/search/result', {'kw': str(key or ''), 'pn': str(pg)})
+        lst = self._list_from(obj.get('result'), 12 if quick else 40) if self._ok(obj) else []
+        return {'list': lst, 'page': pg,
+                'pagecount': pg + 1 if len(lst) >= 20 else pg,
+                'limit': 20, 'total': 999999}
+
+    def detailContent(self, ids):
+        vid = str((ids or [''])[0]).lstrip('/')
+        vod = {'vod_id': vid, 'vod_name': '', 'vod_pic': '', 'vod_content': '',
+               'vod_play_from': '彩虹短剧', 'vod_play_url': ''}
+        obj = self._post('/video/result', {'vod_id': vid})
+        if not self._ok(obj) or not isinstance(obj.get('result'), dict):
+            return {'list': [vod]}
+        r = obj['result']
+        vod['vod_name'] = str(r.get('vod_name') or '')
+        vod['vod_pic'] = str(r.get('vod_pic') or '')
+        vod['vod_content'] = str(r.get('vod_blurb') or '')
+        vod['vod_actor'] = str(r.get('vod_actor') or '')
+        vod['vod_director'] = str(r.get('vod_director') or '')
+        vod['vod_year'] = str(r.get('vod_year') or '')
+        vod['vod_area'] = str(r.get('vod_area') or '')
+        vod['vod_remarks'] = str(r.get('collection_new_title') or '')
+        vod['type_name'] = str(r.get('vod_tag') or '')
+        eps = []
+        for c in (r.get('vod_collection') or []):
+            eid, tok = str(c.get('id') or ''), str(c.get('vod_token') or '')
+            ct = str(c.get('cur_time') or '')
+            title = str(c.get('title_desc') or c.get('title') or eid).replace('$', '_')
+            if eid and tok and ct:
+                eps.append('%s$%s@%s@%s@%s' % (title, vid, eid, tok, ct))
+        if eps:
+            line = '#'.join(eps)
+            vod['vod_play_from'] = '线路1 备用高清$$$线路2 备用高清2'
+            vod['vod_play_url'] = line + '$$$' + line
+        return {'list': [vod]}
+
+    def _play_urls(self, r):
+        """App 两条线路：m3u8_json 带令牌链 + out_vod_url 裸链，均在同一 CDN。"""
+        urls = []
+        try:
+            for item in json.loads(r.get('m3u8_json') or '[]'):
+                u = str(item.get('url') or '').strip()
+                if u.startswith('http'):
+                    urls.append(u)
+        except Exception:
+            pass
+        plain = str(r.get('out_vod_url') or '').strip()
+        if plain.startswith('http') and plain not in urls:
+            urls.append(plain)
+        return urls
+
+    def _player(self, url):
+        return {'parse': 0, 'jx': 0, 'url': url,
+                'header': json.dumps(self._play_headers(), ensure_ascii=False)}
+
+    def playerContent(self, flag, vid, vip_flags):
+        parts = str(vid).split('@')
+        if len(parts) < 3:
+            return {'parse': 1, 'jx': 0, 'url': '', 'header': '{}'}
+        vod_id, eid, tok = parts[0], parts[1], parts[2]
+        cur = parts[3] if len(parts) > 3 and parts[3] else int(time.time())
+        obj = self._post('/video/collection',
+                         {'collection_id': eid, 'vod_token': tok,
+                          'vod_id': vod_id, 'cur_time': str(cur)})
+        r = obj.get('result') if self._ok(obj) else None
+        if not isinstance(r, dict):
+            return {'parse': 1, 'jx': 0, 'url': '', 'header': '{}'}
+        urls = self._play_urls(r)
+        if not urls:
+            return {'parse': 1, 'jx': 0, 'url': '', 'header': '{}'}
+        # flag 形如「线路1 备用高清」，按序号落位
+        idx = 0
+        for seg in str(flag or '').replace('$$$', ' ').split(' '):
+            digits = ''.join(ch for ch in seg if ch.isdigit())
+            if digits:
+                idx = max(0, int(digits) - 1)
+                break
+        return self._player(urls[idx] if idx < len(urls) else urls[0])
+
+    def isVideoFormat(self, url):
+        return True
+
+    def manualVideoCheck(self):
+        return False
+
+    def localProxy(self, param):
+        return None
