@@ -61,15 +61,6 @@
    "filterable": 1
   },
   {
-   "key": "c003",
-   "name": "小鸡 - NSFW",
-   "type": 1,
-   "api": "https://api.xiaojizy.live/provide/vod",
-   "searchable": 1,
-   "quickSearch": 1,
-   "filterable": 1
-  },
-  {
    "key": "c005",
    "name": "美少女 - NSFW",
    "type": 1,
@@ -356,8 +347,17 @@
    "searchable": true,
    "quickSearch": 1,
    "filterable": 1
+  },
+  {
+   "key": "k2d20c8",
+   "name": "🚀精东",
+   "type": 1,
+   "api": "http://chujia.cc/api.php/provide/vod/from/m3u8/",
+   "searchable": true,
+   "quickSearch": 1,
+   "filterable": 1
   }
  ],
  "generated_at": "2026-12-09 13:54:03",
- "merged_at": "2027-01-01 17:18:22"
+ "merged_at": "2027-01-02 04:33:34"
 }
