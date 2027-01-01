@@ -1,6 +1,6 @@
 # 新会话交接文档
 
-> 最后更新：2026-12-05
+> 最后更新：2026-12-05（2027-01-01 只校正工作目录、定时任务、文档索引三处；判定口径未变）
 > 本文件给接手的人看：项目在做什么、代码在哪、判定口径是什么、别踩哪些坑。
 
 ---
@@ -17,7 +17,7 @@
 
 | 项 | 值 |
 |---|---|
-| 工作目录 | `E:\AI数据\DeepSeekHarnessWorkspace\tvbox` |
+| 工作目录 | `E:\AI数据\豆包工作目录\项目工作目录\tvbox接口`（2027-01-01 起；旧路径 `E:\AI数据\DeepSeekHarnessWorkspace\tvbox` 已迁走）|
 | Python | `E:\AI数据\DeepSeekHarnessData\dot-dsh\dsh-runtimes\dsh-primary-runtime\dependencies\python\python.exe` |
 | 仓库 | `fenghao0/tvbox`（分支 `main`）|
 | 凭据 | `E:\AI数据\DeepSeekHarnessWorkspace\.secrets\github-token.txt`（不入库）|
@@ -182,14 +182,19 @@ tvbox-all.json 正确结构：
 
 ## 六、定时任务（本机，北京时间）
 
+现行只有三条豆包侧定时任务（下表「段一/段二」时代的 6 条已于 2026-12-23 停用）：
+
 | 任务 | 时间 | 内容 |
 |---|---|---|
-| 段一增量 | 周一至六 00:30 | 只验新源 + 轮换 20 个 |
-| 段一全量 | 周日 00:00 | 全量验活 + 全量同库比对（约 2 小时）|
-| 段二出版 | 每日 03:00 | 读快照出档推送 |
-| 双网络对照 | 每日 04:00 | 本机 vs 境外 |
-| 跟踪补偿 | 每日 05:00 | 检查是否因休眠错过，超过 20 小时就补跑 |
-| 周度细测 | 周日 06:00 | 每源 3 条线路、六档分档 |
+| 豆包数据清理 | 每日 03:20 | 只删可再生内容（旧日志 / 安装包 / 缓存），不动业务数据 |
+| CJK 上游跟版 | 每日 04:00 | 巡检 4 个爬虫包上游漂移，有改动并入本地并推送；退出码 0 无变更 / 2 已推 / 3 错误 |
+| v2 主链全链巡检 | 每日 05:00 | 抓源 → 判活 → 三档 → 推送；only 全绿才自动推，否则只落本地档 |
+
+另有「红果短剧」项目的独立任务（每日 06:10）：红果上游跟踪 + 7 个 py 接口源巡检，
+产物在 `sources/`，与本文三档互不相干。
+
+> 旧表（段一增量 00:30 / 段一全量 周日 00:00 / 段二出版 03:00 / 双网络对照 04:00 /
+> 跟踪补偿 05:00 / 周度细测 周日 06:00）已作废，别再按它排查"任务没跑"。
 
 ---
 
@@ -284,6 +289,8 @@ DOMAIN-SUFFIX,tyyszywvod.com   ✗ 不匹配 tyyszywvod2.com
 | `LINKS.md` | 外部源链接索引 |
 | `TIMING.md` | 各阶段耗时统计 |
 | `tools/README.md` | 工具脚本说明 |
+| `状态枚举.md` | 源状态 6 类判据 |
+| `sources/README.md` | 红果短剧 + 7 个 py 接口源每日巡检清单（另一条链，每日 06:10）|
 
 ---
 
@@ -292,7 +299,7 @@ DOMAIN-SUFFIX,tyyszywvod.com   ✗ 不匹配 tyyszywvod2.com
 ```powershell
 $py = "E:\AI数据\DeepSeekHarnessData\dot-dsh\dsh-runtimes\dsh-primary-runtime\dependencies\python\python.exe"
 $env:PYTHONIOENCODING = "utf-8"
-Push-Location "E:\AI数据\DeepSeekHarnessWorkspace\tvbox"
+Push-Location "E:\AI数据\豆包工作目录\项目工作目录\tvbox接口"
 
 # 段一（增量）
 & $py "scripts\stage_verify.py"
