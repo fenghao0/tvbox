@@ -16,6 +16,12 @@ sys.path.append('..')
 from base.spider import Spider
 
 
+# 2027-01-01：首页结果加 5 分钟缓存。站点首页单次 4~6s（已并发抓列表+筛选），
+# 壳从任意频道返回首页都会重调 homeContent，缓存后二次几乎 0ms。
+_HOME_TTL = 300
+_HOME_CACHE = {}
+
+
 # ============ 反爬：/robot.php 人机验证 ============
 _SC = "PXhw7UT1B0a9kQDKZsjIASmOezxYG4CHo5Jyfg2b8FLpEvRr3WtVnlqMidu6cN"
 
@@ -212,6 +218,9 @@ class Spider(Spider):
         # 2027-01-01 提速：首页列表与筛选维度并发抓取（原先串行 = 首页 20s+）
         from concurrent.futures import ThreadPoolExecutor
         classes = [{'type_id': k, 'type_name': n} for k, n in self.TYPES]
+        c = _HOME_CACHE.get('home')
+        if c and (time.time() - c[0]) < _HOME_TTL and c[1]:
+            return {'class': classes, 'filters': c[2], 'list': c[1]}
         lst = []
         flt = {}
 
@@ -232,6 +241,8 @@ class Spider(Spider):
                 flt = ff.result() or {}
             except Exception:
                 flt = {}
+        if lst:
+            _HOME_CACHE['home'] = (time.time(), lst, flt)
         return {'class': classes, 'filters': flt, 'list': lst}
 
     def homeVideoContent(self):
