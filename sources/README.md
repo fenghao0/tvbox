@@ -8,8 +8,8 @@
 
 **合集（推荐）**：一条订阅一次拿到全部 8 个源（红果 + 7 个 py 站点），壳里只填这一个地址。
 
-- 实时通道（始终最新，首次加载较慢）：`https://ghproxy.net/https://raw.githubusercontent.com/fenghao0/tvbox/main/sources/all-in-one.json`
-- 快通道（加载快，有几小时缓存延迟）：`https://cdn.jsdelivr.net/gh/fenghao0/tvbox@main/sources/all-in-one.json`
+- 实时通道（始终最新，首次加载较慢 15~25 秒/个）：`https://ghproxy.net/https://raw.githubusercontent.com/fenghao0/tvbox/main/sources/all-in-one.json`
+- 快通道（加载快，有约 12 小时缓存延迟）：`https://cdn.jsdelivr.net/gh/fenghao0/tvbox@main/sources/all-in-one-fast.json`
 
 只要其中某一个源，见下面「三、可直接取用的链接」，每个都有独立地址。
 
