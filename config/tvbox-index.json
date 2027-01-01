@@ -15,21 +15,21 @@
   "DROP_NO_URL": 6
  },
  "merge": {
+  "normal": {
+   "online": 55,
+   "local": 55,
+   "added": 0,
+   "final": 53
+  },
   "adult": {
    "online": 33,
-   "local": 22,
+   "local": 33,
    "added": 0,
-   "final": 33
-  },
-  "normal": {
-   "online": 51,
-   "local": 24,
-   "added": 4,
-   "final": 55
+   "final": 34
   }
  },
  "schema": "tvbox-site-type1",
- "dropped_dead": 0,
+ "dropped_dead": 2,
  "entry": {
   "all": "normal + adult 合并去重，TVBox 常用单文件入口",
   "local": "仅代理可用的本地档，不并入 all，需单独订阅 tvbox-local.json",
