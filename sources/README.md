@@ -2,7 +2,7 @@
 
 > 来源：**冯浩（GitHub 账号 fenghao0）**｜外部 7 个 py 接口源出自作者本地接口档 `使用接口新` 目录（原始出处，非本项目生成），本项目内落在 `23_多源巡检\py\` 并按日实测维护；红果短剧源码来自 DSH「红果短剧档案」整体移植后由本机维护
 
-> 由豆包侧「红果短剧」项目 `24_每日任务` 每天自动跑一次（红果上游跟踪 + 7 个外部接口巡检），结果推到这里 ｜ 最近更新 2027-01-01 16:57:44（北京时间）
+> 由豆包侧「红果短剧」项目 `24_每日任务` 每天自动跑一次（红果上游跟踪 + 7 个外部接口巡检），结果推到这里 ｜ 最近更新 2027-01-01 17:11:23（北京时间）
 
 ## 分项清单（要哪个单独取哪个）
 
@@ -17,7 +17,7 @@
 | 7 | 茉莉 | `23_多源巡检\py\茉莉.py` | `sources/local/茉莉.py` | ✅ |
 | 8 | 面朝大海_优化版 | `23_多源巡检\py\面朝大海_优化版.py` | `sources/local/面朝大海_优化版.py` | ✅ |
 
-共 7 个外部源：✅7 / ⚠️0 / ❌0 ｜ 巡检耗时 38.8s ｜ 红果 ✅ 正常
+共 7 个外部源：✅7 / ⚠️0 / ❌0 ｜ 巡检耗时 45.1s ｜ 红果 ✅ 正常
 
 ## 当日实测（外部源）
 
@@ -31,6 +31,39 @@
 | 4 | 彩虹影视 | ✅ | 正常 | ✅ 37条 | ✅ 20条 | ✅ 20条 | ✅ 21集 |
 | 5 | 看看鸭 | ✅ | 正常 | ✅ 69条 | ✅ 39条 | ✅ 16条 | ✅ 10集 |
 | 6 | 茉莉 | ✅ | 正常 | ✅ 30条 | ✅ 30条 | ✅ 20条 | ✅ 1集 |
-| 7 | 面朝大海_优化版 | ✅ | 正常 | ✅ 48条 | ✅ 30条 | ✅ 12条 | ✅ 80集 |
+| 7 | 面朝大海_优化版 | ✅ | 正常 | ✅ 48条 | ✅ 30条 | ✅ 12条 | ✅ 24集 |
+
+## 可直接取用的链接（分项单取）
+
+> 两个通道内容一致：**快通道（jsDelivr）快但有几小时缓存延迟**，**实时通道（ghproxy）始终是最新但首次 15~25 秒**。中文文件名已做 URL 编码，TVBox / 影视壳可直接填。
+
+- **1. 红果短剧 v2027.01.01.1**
+  - 快通道：`https://cdn.jsdelivr.net/gh/fenghao0/tvbox@main/sources/local/%E7%BA%A2%E6%9E%9C%E7%9F%AD%E5%89%A7.py`
+  - 实时通道：`https://ghproxy.net/https://raw.githubusercontent.com/fenghao0/tvbox/main/sources/local/%E7%BA%A2%E6%9E%9C%E7%9F%AD%E5%89%A7.py`
+- **2. Auete影视**
+  - 快通道：`https://cdn.jsdelivr.net/gh/fenghao0/tvbox@main/sources/local/Auete%E5%BD%B1%E8%A7%86.py`
+  - 实时通道：`https://ghproxy.net/https://raw.githubusercontent.com/fenghao0/tvbox/main/sources/local/Auete%E5%BD%B1%E8%A7%86.py`
+- **3. TVB云播2改**
+  - 快通道：`https://cdn.jsdelivr.net/gh/fenghao0/tvbox@main/sources/local/TVB%E4%BA%91%E6%92%AD2%E6%94%B9.py`
+  - 实时通道：`https://ghproxy.net/https://raw.githubusercontent.com/fenghao0/tvbox/main/sources/local/TVB%E4%BA%91%E6%92%AD2%E6%94%B9.py`
+- **4. fjcgs_tvb**
+  - 快通道：`https://cdn.jsdelivr.net/gh/fenghao0/tvbox@main/sources/local/fjcgs_tvb.py`
+  - 实时通道：`https://ghproxy.net/https://raw.githubusercontent.com/fenghao0/tvbox/main/sources/local/fjcgs_tvb.py`
+- **5. 彩虹影视**
+  - 快通道：`https://cdn.jsdelivr.net/gh/fenghao0/tvbox@main/sources/local/%E5%BD%A9%E8%99%B9%E5%BD%B1%E8%A7%86.py`
+  - 实时通道：`https://ghproxy.net/https://raw.githubusercontent.com/fenghao0/tvbox/main/sources/local/%E5%BD%A9%E8%99%B9%E5%BD%B1%E8%A7%86.py`
+- **6. 看看鸭**
+  - 快通道：`https://cdn.jsdelivr.net/gh/fenghao0/tvbox@main/sources/local/%E7%9C%8B%E7%9C%8B%E9%B8%AD.py`
+  - 实时通道：`https://ghproxy.net/https://raw.githubusercontent.com/fenghao0/tvbox/main/sources/local/%E7%9C%8B%E7%9C%8B%E9%B8%AD.py`
+- **7. 茉莉**
+  - 快通道：`https://cdn.jsdelivr.net/gh/fenghao0/tvbox@main/sources/local/%E8%8C%89%E8%8E%89.py`
+  - 实时通道：`https://ghproxy.net/https://raw.githubusercontent.com/fenghao0/tvbox/main/sources/local/%E8%8C%89%E8%8E%89.py`
+- **8. 面朝大海_优化版**
+  - 快通道：`https://cdn.jsdelivr.net/gh/fenghao0/tvbox@main/sources/local/%E9%9D%A2%E6%9C%9D%E5%A4%A7%E6%B5%B7_%E4%BC%98%E5%8C%96%E7%89%88.py`
+  - 实时通道：`https://ghproxy.net/https://raw.githubusercontent.com/fenghao0/tvbox/main/sources/local/%E9%9D%A2%E6%9C%9D%E5%A4%A7%E6%B5%B7_%E4%BC%98%E5%8C%96%E7%89%88.py`
+
+> 直连可用 GitHub 的设备也可用 `https://raw.githubusercontent.com/fenghao0/tvbox/main/<上面的路径>`。
+> TVBox 三档订阅（普通/成人/全部）属于主链，链接见仓库根 `README.md`，与本节分项无关。
+
 
 原始报告：`sources/status_2027-01-01.md` ｜ 机器可读：`sources/latest.json`
