@@ -49,7 +49,7 @@
   "s3t3d2y8.afcdn.net"
  ],
  "tier": "normal",
- "count": 32,
+ "count": 42,
  "sites": [
   {
    "key": "c031",
@@ -392,8 +392,130 @@
    "searchable": true,
    "quickSearch": 1,
    "filterable": 1
+  },
+  {
+   "key": "kc2f2bd",
+   "name": "[1887ms|xn|6orr3pi6g9uu] 暴风┃镜像 「tvyuan」 [1.3s]",
+   "type": 1,
+   "api": "https://bfzy2.tv/api.php/provide/vod/",
+   "searchable": true,
+   "quickSearch": 1,
+   "filterable": 1
+  },
+  {
+   "key": "k880bc9",
+   "name": "🍀｜360｜采集",
+   "type": 1,
+   "api": "https://360zy.com/api.php/seaxml/vod/",
+   "searchable": true,
+   "quickSearch": 1,
+   "filterable": 1,
+   "changeable": 0
+  },
+  {
+   "key": "k12e911",
+   "name": "影视 | 天涯",
+   "type": 1,
+   "api": "http://tyyszy.com/api.php/provide/vod",
+   "searchable": true,
+   "quickSearch": 1,
+   "filterable": 1,
+   "style": {
+    "type": "rect",
+    "ratio": 1.33
+   },
+   "changeable": 1
+  },
+  {
+   "key": "k71bacf",
+   "name": "[110ms|我的] 无尽CC 「tvyuan」 [1.0s]",
+   "type": 1,
+   "api": "https://api.wujinapi.cc/api.php/provide/vod",
+   "searchable": true,
+   "quickSearch": 1,
+   "filterable": 1
+  },
+  {
+   "key": "kcce2c6",
+   "name": "[2161ms|金鹰] 🔰金鹰┃影视 「tvyuan」 [0.6s]",
+   "type": 1,
+   "api": "https://jyzyapi.com/provide/vod/",
+   "searchable": true,
+   "quickSearch": 1,
+   "filterable": 1,
+   "categories": [
+    "欧美剧",
+    "香港剧",
+    "韩剧",
+    "日剧",
+    "马泰剧",
+    "动作片",
+    "爱情片",
+    "喜剧片",
+    "科幻片",
+    "恐怖片",
+    "剧情片",
+    "战争片",
+    "记录片",
+    "动漫",
+    "内地剧",
+    "动画片",
+    "中国动漫",
+    "日本动漫",
+    "欧美动漫",
+    "综艺",
+    "台湾剧",
+    "体育赛事"
+   ]
+  },
+  {
+   "key": "k4f7ddb",
+   "name": "西瓜资源",
+   "type": 1,
+   "api": "https://xiguazy.tv/api.php/provide/vod/",
+   "searchable": true,
+   "quickSearch": 1,
+   "filterable": 1,
+   "changeable": 1
+  },
+  {
+   "key": "kcda78d",
+   "name": "魔都资源【黄】",
+   "type": 1,
+   "api": "https://mdzyapi.com/api.php/provide/vod",
+   "searchable": true,
+   "quickSearch": 1,
+   "filterable": 1
+  },
+  {
+   "key": "k1b85a2",
+   "name": "影视 • 魔都",
+   "type": 1,
+   "api": "https://caiji.moduapi.cc/api.php/provide/vod/",
+   "searchable": true,
+   "quickSearch": 1,
+   "filterable": 1,
+   "changeable": 1
+  },
+  {
+   "key": "k01dad1",
+   "name": "DD资源",
+   "type": 1,
+   "api": "https://dd.jzcbed.xyz/api.php/provide/vod/",
+   "searchable": true,
+   "quickSearch": 1,
+   "filterable": 1
+  },
+  {
+   "key": "kf909a2",
+   "name": "小鸡资源站【黄】",
+   "type": 1,
+   "api": "https://api.xiaojizy.live/provide/vod",
+   "searchable": true,
+   "quickSearch": 1,
+   "filterable": 1
   }
  ],
  "generated_at": "2026-12-09 13:54:03",
- "merged_at": "2027-01-01 17:18:20"
+ "merged_at": "2027-01-02 04:33:34"
 }
