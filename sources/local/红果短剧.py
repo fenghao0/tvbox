@@ -785,16 +785,31 @@ def _hg_route_of(tid):
         return t
     return _HG_ALIAS.get(t, "real-drama")
 
-def _hg_category_page(route, cat, page):
-    """官方分类页：/category/{route}/{item}?page=N，数据在 _ROUTER_DATA。"""
+_HG_SESS_TL = threading.local()
+
+
+def _hg_sess():
+    """线程本地 Session：扫描是十几线程并发，复用长连接可省掉每页 TLS 握手。"""
+    s = getattr(_HG_SESS_TL, "s", None)
+    if s is None:
+        s = requests.Session()
+        s.trust_env = False
+        s.headers.update({"User-Agent": UA, "Referer": SITE + "/"})
+        _HG_SESS_TL.s = s
+    return s
+
+
+def _hg_category_page(route, cat, page, timeout=25):
+    """官方分类页：/category/{route}/{item}?page=N，数据在 _ROUTER_DATA。
+
+    timeout 可调：搜索兜底扫描用短超时（9s）快速失败，浏览首页沿用 25s。
+    """
     route = _hg_route_of(route)
     path = "/category/" + route
     if cat:
         path += "/" + str(cat)
-    sess = requests.Session()
-    sess.trust_env = False
-    sess.headers.update({"User-Agent": UA, "Referer": SITE + "/"})
-    r = sess.get(SITE + path, params={"page": str(max(1, int(page or 1)))}, timeout=25)
+    r = _hg_sess().get(SITE + path, params={"page": str(max(1, int(page or 1)))},
+                       timeout=timeout)
     html = r.text or ""
     m = re.search(r"(?:window\.)?_ROUTER_DATA\s*=\s*", html)
     if not m:
@@ -5141,7 +5156,22 @@ def _item(x):
         or "未命名"
     )
     count = vd.get("episode_cnt") or x.get("episode_cnt") or 0
-    pic = str(vd.get("series_cover") or x.get("series_cover") or "")
+    pic = str(
+        vd.get("series_cover")
+        or x.get("series_cover")
+        # 2027-01-01：官方搜索/分类页返回的封面键是 cover（p3-reading-sign.fqnovelpic.com
+        # 带 x-expires 签名），原来只认 series_cover → vod_pic 恒为空，
+        # 手机 FongMi 端没有豆瓣/B站补图，整屏封面就是空白。
+        or vd.get("cover")
+        or x.get("cover")
+        or vd.get("pic")
+        or x.get("pic")
+        or vd.get("thumb_url")
+        or x.get("thumb_url")
+        or vd.get("album_cover")
+        or x.get("album_cover")
+        or ""
+    )
     intro = str(vd.get("series_intro") or x.get("series_intro") or "")
     return {
         "vod_id": sid,
@@ -6302,10 +6332,23 @@ def _search_by_keywords(keywords, page: int) -> dict:
     }
 
 
-# 搜索兜底扫描缓存（进程内，不落盘）：{key: (时间戳, hits)}
+# 搜索兜底扫描缓存（进程内，不落盘）：{key: (时间戳, hits, 是否完整)}
+# 2027-01-01 三修：有季号缺口（如缺 14/15 季）的结果是「不完整」的，只压 45 秒，
+# 避免把一次预算耗尽的不完整命中当成 5 分钟的终态 —— 那会让人连续搜都是残缺结果。
 _HG_SEARCH_SCAN_CACHE = {}
 _HG_SEARCH_SCAN_TTL = 300.0
+_HG_SEARCH_SCAN_PARTIAL_TTL = 45.0
 _HG_SEARCH_SCAN_LOCK = threading.Lock()
+
+# 2027-01-01 三修：MisaTV 搜索硬超时 30s（日志实测 py_hg 30005ms TimeoutException，
+# 单独重试 45433ms 才返回 16 条）。壳端等不了 45s，所以扫描必须自己封顶：
+# 28 并发 + 墙钟预算，到点即收工返回已扫到的命中。
+_HG_SCAN_WORKERS = 16        # 扫描并发线程（实测 16/28 吞吐相当，取低值对站点更友好）
+_HG_SCAN_BUDGET = 14.0       # 整次兜底扫描的墙钟预算（秒），壳 30s 硬超时留足余量
+_HG_SCAN_TIMEOUT = 9         # 单页请求超时（秒）：快失败，别让一个死页拖垮整次搜索
+_HG_SCAN_PAGE1 = 10          # 阶段一每路由扫 1..10 页（40 请求，约 1.5s 就能出结果）
+_HG_SCAN_SUB_PAGES = 10      # 阶段三每个子分类补扫页数（实测 7~8 页即含第 14/15 季）
+_HG_SCAN_SUB_MAX = 300       # 阶段三总请求上限
 
 
 _HG_SEASON_FILL_MAX = 20
@@ -6395,7 +6438,36 @@ def _hg_scan_season_sort(hits):
     return out
 
 
-def _hg_search_scan(key, page=1, max_pages=35, sub_pages=12):
+def _hg_season_gaps(hits):
+    """命中集里存在「季号断裂」的主标题集合（只对 ≥2 季且有缺号的剧补扫）。
+
+    2027-01-01 三修：原来「只要命中里有第N季就对命中路由的全部子分类补扫」，
+    普通搜索（总裁/重生这类一屏十几部不同剧、且不少剧名带「第N季」）也会触发
+    200~400 次请求，把搜索拖到 42~45s，撞壳的 30s 硬超时 → 界面显示无内容。
+    改为只在真出现季号缺口时补扫：
+      《万妖图录传》命中第一季..第十三季 + 第十六季，缺 14/15 → 补扫（必需）
+      命中 1..16 齐 → 不补扫（省 300 次请求）
+    缺口数量 >6 视为「各季本来就不同剧」的噪声，不补扫。
+    """
+    grp = {}
+    for it in (hits or []):
+        nm = str(it.get("vod_name") or "")
+        no = _hg_season_no(nm) or 0
+        if no <= 0:
+            continue
+        base = _hg_base_name(nm) or nm
+        grp.setdefault(base, set()).add(no)
+    gaps = set()
+    for base, nos in grp.items():
+        if len(nos) < 2:
+            continue
+        miss = set(range(1, max(nos) + 1)) - nos
+        if 0 < len(miss) <= 6:
+            gaps.add(base)
+    return gaps
+
+
+def _hg_search_scan(key, page=1, max_pages=35, sub_pages=None, budget=None):
     """搜索兜底：官方搜索接口被风控时，扫官方分类页按标题命中（并发）。
 
     2027-01-01：官网 /api/search/result 返 HTTP 444（X-TT-System-Error: 3），
@@ -6410,45 +6482,87 @@ def _hg_search_scan(key, page=1, max_pages=35, sub_pages=12):
     故阶段一命中有「第N季」的剧集后，阶段二补扫命中路由的各子分类前
     sub_pages 页（实测 12 页足够，8 个漫画子分类约 96 次请求），命中并入；
     最后按季号归拢排序，早期季不再被挤到屏幕外。
+
+    2027-01-01 三次修复（MisaTV 换成 .2 后「搜不到内容」）：
+    真因不是搜索坏了，是慢过壳的超时 —— MisaTV 日志实测 py_hg 搜索
+    TimeoutException 30005ms（硬超时 30s），单独重试也要 45433ms。故：
+      并发 16→28；阶段二只在真出现季号缺口（_hg_season_gaps）时才补扫；
+      子分类补扫 12 页→10 页，总请求封顶 300；整次扫描 18s 墙钟预算，
+      到点即收工返回已扫到的命中，保证在壳 30s 超时前给出结果。
     """
     key = str(key or "").strip()
     page = max(1, int(page or 1))
     empty = {"page": page, "pagecount": 1, "limit": 0, "total": 0, "list": []}
     if not key:
         return empty
-    # 缓存命中：同 key 5 分钟内直接复用命中集，避免重复扫 35 页
+    if sub_pages is None:
+        sub_pages = _HG_SCAN_SUB_PAGES
+    if budget is None:
+        budget = _HG_SCAN_BUDGET
+    # 缓存命中：完整结果 5 分钟；有季号缺口的不完整结果只压 45 秒
     _ck = key.lower()
     with _HG_SEARCH_SCAN_LOCK:
         _hit = _HG_SEARCH_SCAN_CACHE.get(_ck)
-    if _hit and time.time() - _hit[0] < _HG_SEARCH_SCAN_TTL:
-        hits_all = list(_hit[1])
-        per = 20
-        st = (page - 1) * per
-        chunk = hits_all[st:st + per]
-        return {"page": page,
-                "pagecount": max(1, (len(hits_all) + per - 1) // per),
-                "limit": len(chunk), "total": len(hits_all), "list": chunk}
+    if _hit:
+        _age = time.time() - _hit[0]
+        _complete = bool(_hit[2]) if len(_hit) > 2 else True
+        _ttl = _HG_SEARCH_SCAN_TTL if _complete else _HG_SEARCH_SCAN_PARTIAL_TTL
+        if _age < _ttl:
+            hits_all = list(_hit[1])
+            per = 20
+            st = (page - 1) * per
+            chunk = hits_all[st:st + per]
+            return {"page": page,
+                    "pagecount": max(1, (len(hits_all) + per - 1) // per),
+                    "limit": len(chunk), "total": len(hits_all), "list": chunk}
+    # 整次扫描的墙钟截止时间（各阶段共用同一预算）
+    t_end = time.time() + max(3.0, float(budget))
     subs = {}
     for _r, _rn, _cl in _HG_CONTENT_TYPES:
         subs[_r] = [c for c, _cn in _cl if c]
     routes = [r for r, _n, _c in _HG_CONTENT_TYPES]
     hits = []
     seen = set()
+    tag_pool = []      # 标题不命中的条目，供泛词（甜宠/穿越/重生）按 tags 兜底匹配
 
     def work(job):
         r, c, p = job
         try:
-            return _hg_category_page(r, c, p).get("recommendList") or []
+            return _hg_category_page(r, c, p, timeout=_HG_SCAN_TIMEOUT).get("recommendList") or []
         except Exception:
             return []
 
-    def run_jobs(jobs):
-        """跑一批扫描任务，把命中并入 hits；返回本批命中的路由集合。"""
+    def run_jobs(jobs, t_end):
+        """跑一批扫描任务，把命中并入 hits；返回本批命中的路由集合。
+
+        2027-01-01 三修：原写法用 as_completed(timeout=预算) 一次性等整批，
+        只要有一个死页（超出末页、偶发卡住）就会把整批拖到预算耗尽 ——
+        实测《万妖图录传》18.3s 只回 14 条、14/15 季丢失，正是因为阶段一被
+        慢页拖满、阶段三没来得及跑。改为 concurrent.futures.wait 短轮询
+        （FIRST_COMPLETED，每轮 ≤0.8s）：已经回来的结果立刻吃进，慢页不阻塞，
+        预算到点就对剩余任务 shutdown(wait=False) 直接收工。
+        """
         got_routes = set()
         stop_at = {}
+        ex = concurrent.futures.ThreadPoolExecutor(max_workers=_HG_SCAN_WORKERS)
         try:
-            with concurrent.futures.ThreadPoolExecutor(max_workers=16) as ex:
-                for (r_tag, _c_tag, p_tag), rows in zip(jobs, ex.map(work, jobs)):
+            futs = {}
+            for j in jobs:
+                futs[ex.submit(work, j)] = j
+            pending = set(futs)
+            while pending:
+                remain = t_end - time.time()
+                if remain <= 0:
+                    break
+                done, pending = concurrent.futures.wait(
+                    pending, timeout=min(0.8, remain),
+                    return_when=concurrent.futures.FIRST_COMPLETED)
+                for fut in done:
+                    r_tag, _c_tag, p_tag = futs[fut]
+                    try:
+                        rows = fut.result()
+                    except Exception:
+                        rows = []
                     if not rows:
                         if r_tag not in stop_at or p_tag < stop_at[r_tag]:
                             stop_at[r_tag] = p_tag
@@ -6460,36 +6574,84 @@ def _hg_search_scan(key, page=1, max_pages=35, sub_pages=12):
                             continue
                         nm = str(x.get("series_name") or x.get("series_title") or "")
                         if key and key not in nm:
+                            tag_pool.append(x)
                             continue
-                        it = _item(x)
-                        vid = str(it.get("vod_id") or "")
+                        row_it = _item(x)
+                        vid = str(row_it.get("vod_id") or "")
                         if not vid or vid in seen:
                             continue
                         seen.add(vid)
-                        hits.append(it)
+                        hits.append(row_it)
                         got_routes.add(r_tag)
+                    if time.time() >= t_end:
+                        break
         except Exception:
             pass
+        finally:
+            try:
+                ex.shutdown(wait=False, cancel_futures=True)
+            except TypeError:      # py3.8 无 cancel_futures
+                ex.shutdown(wait=False)
+            except Exception:
+                pass
         return got_routes
 
-    # 阶段一：各路由「全部」子分类整段扫
-    hit_routes = run_jobs([(r, "", p) for r in routes for p in range(1, max_pages + 1)])
-    # 阶段二：命中的是多季剧时，补扫命中路由的各子分类前 sub_pages 页
+    # 阶段一：各路由「全部」子分类 1..10 页（40 请求，约 1.5s 就能出结果）
+    _p1 = min(max_pages, _HG_SCAN_PAGE1)
+    hit_routes = run_jobs([(r, "", p) for r in routes for p in range(1, _p1 + 1)],
+                          t_end)
+    # 阶段二：命中的路由继续往深处扫（早期季散在第 10~25 页）
+    if hit_routes and time.time() < t_end and _p1 < max_pages:
+        run_jobs([(r, "", p) for r in sorted(hit_routes)
+                  for p in range(_p1 + 1, max_pages + 1)], t_end)
+    # 阶段三：命中里出现「季号缺口」时，补扫命中路由的各子分类前 sub_pages 页
     # （只挂在子分类里的季 —— 如 comic-drama/fantasy 第 7、8 页的第十四季、
-    #   第十五季 —— 在「全部」里根本不出现，只扫阶段一永远拿不到）
-    if hit_routes and any(_HG_SEASON_RE.search(str(it.get("vod_name") or "")) for it in hits):
+    #   第十五季 —— 在「全部」里根本不出现，只扫阶段一/二永远拿不到）
+    gaps = _hg_season_gaps(hits)
+    if hit_routes and time.time() < t_end and gaps:
         sub_jobs = []
         for _r in sorted(hit_routes):
             for _c in (subs.get(_r) or []):
                 for _p in range(1, sub_pages + 1):
                     sub_jobs.append((_r, _c, _p))
+        if len(sub_jobs) > _HG_SCAN_SUB_MAX:
+            sub_jobs = sub_jobs[:_HG_SCAN_SUB_MAX]
         if sub_jobs:
-            run_jobs(sub_jobs)
+            run_jobs(sub_jobs, t_end)
+    # 泛词兜底：标题命中不足 3 条时，用分类页条目的 tags 再匹配一次（零额外请求）
+    # 官方搜索被 444 时，「甜宠/穿越/重生」这类词在标题里根本不出现，
+    # 但分类页每条的 tags 里有（如 ["爱情","都市爱情","日久生情"]），
+    # 用它可以把泛词救回来，按热度取前 40 条。
+    if len(hits) < 3 and tag_pool:
+        _kw = key.lower()
+        _tk = []
+        for x in tag_pool:
+            tags = x.get("tags") or []
+            if not isinstance(tags, (list, tuple)):
+                tags = [tags]
+            blob = " ".join(str(t) for t in tags).strip().lower()
+            if not blob or _kw not in blob:
+                continue
+            row_it = _item(x)
+            vid = str(row_it.get("vod_id") or "")
+            if not vid or vid in seen:
+                continue
+            seen.add(vid)
+            try:
+                hot = float(((x.get("hot_score_data") or {}).get("score")) or 0)
+            except Exception:
+                hot = 0.0
+            _tk.append((hot, row_it))
+        if _tk:
+            _tk.sort(key=lambda t: -t[0])
+            hits.extend(t[1] for t in _tk[:40])
     if not hits:
         return empty
     hits = _hg_scan_season_sort(hits)
+    # 只缓存「季号无缺口」的完整结果；有缺口说明预算内没扫全，45s 后重扫
+    gaps = _hg_season_gaps(hits)
     with _HG_SEARCH_SCAN_LOCK:
-        _HG_SEARCH_SCAN_CACHE[_ck] = (time.time(), list(hits))
+        _HG_SEARCH_SCAN_CACHE[_ck] = (time.time(), list(hits), not gaps)
     per = 20
     st = (page - 1) * per
     chunk = hits[st:st + per]

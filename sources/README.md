@@ -20,7 +20,7 @@
 
 | # | 分项 | 本地文件 | 仓库位置 | 判定 |
 |---|---|---|---|---|
-| 1 | 红果短剧 v2027.01.01.2 | `01_源码存档\红果短剧_v2027.01.01.2.py` | `sources/local/红果短剧.py` | ✅ |
+| 1 | 红果短剧 v2027.01.01.3 | `01_源码存档\红果短剧_v2027.01.01.3.py` | `sources/local/红果短剧.py` | ✅ |
 | 2 | Auete影视 | `23_多源巡检\py\Auete影视.py` | `sources/local/Auete影视.py` | ✅ |
 | 3 | TVB云播2改 | `23_多源巡检\py\TVB云播2改.py` | `sources/local/TVB云播2改.py` | ✅ |
 | 4 | fjcgs_tvb | `23_多源巡检\py\fjcgs_tvb.py` | `sources/local/fjcgs_tvb.py` | ✅ |
@@ -51,7 +51,7 @@
 
 > 两个通道内容一致：**快通道（jsDelivr）快但有几小时缓存延迟**，**实时通道（ghproxy）始终是最新但首次 15~25 秒**。中文文件名已做 URL 编码，TVBox / 影视壳可直接填。
 
-- **1. 红果短剧 v2027.01.01.2**
+- **1. 红果短剧 v2027.01.01.3**
   - 快通道：`https://cdn.jsdelivr.net/gh/fenghao0/tvbox@main/sources/local/%E7%BA%A2%E6%9E%9C%E7%9F%AD%E5%89%A7.py`
   - 实时通道：`https://ghproxy.net/https://raw.githubusercontent.com/fenghao0/tvbox/main/sources/local/%E7%BA%A2%E6%9E%9C%E7%9F%AD%E5%89%A7.py`
 - **2. Auete影视**

@@ -9,23 +9,23 @@
  },
  "source_owner": "冯浩（GitHub 账号 fenghao0）",
  "hongguo": {
-  "file": "红果短剧_v2027.01.01.2.py",
+  "file": "红果短剧_v2027.01.01.3.py",
   "remote_file": "红果短剧.py",
-  "version": "v2027.01.01.2",
-  "md5": "7E101E2B6F4D0B4487032722913C1DA6",
-  "access_hint": "file:// 接入：key 或文件名带 7E101E2B；http 直链：URL 加 ?v=7E101E2B",
-  "size": 438622,
+  "version": "v2027.01.01.3",
+  "md5": "D26328B4286184977F04FE8F2D9BD4A2",
+  "access_hint": "file:// 接入：key 或文件名带 D26328B4；http 直链：URL 加 ?v=D26328B4",
+  "size": 446452,
   "search_ok": true,
-  "search_seasons": 17,
+  "search_seasons": 18,
   "verify_ok": true,
   "codec": "encv",
   "res": "1080x1920",
   "gears": 5,
-  "elapsed": 0.49,
+  "elapsed": 2.27,
   "phone_sync_ok": true,
   "rollbacks": 24,
-  "upstream_no_update": false,
-  "upstream_new_commits": null
+  "upstream_no_update": true,
+  "upstream_new_commits": 0
  },
  "sources": [
   {
