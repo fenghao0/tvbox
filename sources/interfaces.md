@@ -11,7 +11,7 @@
 | 3 | fjcgs_tvb (1) | `sources/local/fjcgs_tvb (1).py` | https://fjcgs.cc | ✅ | 36条 | 36条 | 30条 | 1491集 |
 | 4 | 彩虹影视 | `sources/local/彩虹影视.py` | https://u.gslock.com | ✅ | 37条 | 20条 | 20条 | 41集 |
 | 5 | 看看鸭 | `sources/local/看看鸭.py` | https://www.kankanya.me | ✅ | 69条 | 39条 | 16条 | 64集 |
-| 6 | 茉莉 | `sources/local/茉莉.py` | https://allinadmin.oss-cn-hangzhou.aliyuncs.com/bk/9.txt | ✅ | 30条 | 30条 | 20条 | 1集 |
+| 6 | 茉莉 | `sources/local/茉莉.py` | http://103.236.72.182:3688 | ✅ | 30条 | 30条 | 20条 | 1集 |
 | 7 | 面朝大海_优化版 | `sources/local/面朝大海_优化版.py` | https://dmxq22.com | ✅ | 48条 | 30条 | 12条 | 323集 |
 
 ## 用法
