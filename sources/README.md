@@ -6,18 +6,14 @@
 
 ## 一、汇总入口（先看这个）
 
-> 每个入口都有两条通道，内容一致：**快通道快但有几小时缓存延迟**，**实时通道始终最新但首次 15~25 秒**。直连 GitHub 的设备也可用 `https://raw.githubusercontent.com/fenghao0/tvbox/main/<路径>`。
+**合集（推荐）**：一条订阅一次拿到全部 8 个源（红果 + 7 个 py 站点），壳里只填这一个地址。
 
-| 类别 | 用途 | 快通道（jsDelivr） | 实时通道（ghproxy） |
-|---|---|---|---|
-| TVBox 普通档 | 无成人内容，日常观影 | `https://cdn.jsdelivr.net/gh/fenghao0/tvbox@main/config/tvbox-ok.json` | `https://ghproxy.net/https://raw.githubusercontent.com/fenghao0/tvbox/main/config/tvbox-ok.json` |
-| TVBox 成人档 | 仅成人内容（已验证可播） | `https://cdn.jsdelivr.net/gh/fenghao0/tvbox@main/config/tvbox-ok-adult.json` | `https://ghproxy.net/https://raw.githubusercontent.com/fenghao0/tvbox/main/config/tvbox-ok-adult.json` |
-| TVBox 全部档 | 普通 + 成人，一次装齐 | `https://cdn.jsdelivr.net/gh/fenghao0/tvbox@main/config/tvbox-all.json` | `https://ghproxy.net/https://raw.githubusercontent.com/fenghao0/tvbox/main/config/tvbox-all.json` |
-| TVBox 本地档 | 需代理/分流，仅本机可用 | `https://cdn.jsdelivr.net/gh/fenghao0/tvbox@main/config/tvbox-local.json` | `https://ghproxy.net/https://raw.githubusercontent.com/fenghao0/tvbox/main/config/tvbox-local.json` |
-| CJK jar 站点包 | 299 条 type=3 站点，整套必须走 ghproxy | 不适用（jsDelivr 对 `.jar` 返回 403） | `https://ghproxy.net/https://raw.githubusercontent.com/fenghao0/tvbox/main/config/CJK/index.json` |
-| 8 个 py 分项 | 单取某一个接口源（红果 + 7 个） | 见本页「三、可直接取用的链接」 | 同左 |
+- 实时通道（始终最新，首次加载较慢）：`https://ghproxy.net/https://raw.githubusercontent.com/fenghao0/tvbox/main/all-in-one.json`
+- 快通道（加载快，有几小时缓存延迟）：`https://cdn.jsdelivr.net/gh/fenghao0/tvbox@main/all-in-one.json`
 
-> 三档与 CJK 的当前条数以 `config/*.json` 与仓库根 `README.md` 的订阅表为准（本页由巡检链生成，不重复写条数，避免两条链各写一份后对不上）。
+只要其中某一个源，见下面「三、可直接取用的链接」，每个都有独立地址。
+
+> 本页只管 `sources/` 这一条链（红果短剧 + 7 个 py 接口源）。TVBox 直连源三档（普通 / 成人 / 全部 / 本地）与 CJK jar 站点包属于**主链**，链接见仓库根 `README.md`，与本页无关。
 
 
 ## 二、分项清单（要哪个单独取哪个）
