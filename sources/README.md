@@ -4,7 +4,23 @@
 
 > 由豆包侧「红果短剧」项目 `24_每日任务` 每天自动跑一次（红果上游跟踪 + 7 个外部接口巡检），结果推到这里 ｜ 最近更新 2027-01-01 17:11:23（北京时间）
 
-## 分项清单（要哪个单独取哪个）
+## 一、汇总入口（先看这个）
+
+> 每个入口都有两条通道，内容一致：**快通道快但有几小时缓存延迟**，**实时通道始终最新但首次 15~25 秒**。直连 GitHub 的设备也可用 `https://raw.githubusercontent.com/fenghao0/tvbox/main/<路径>`。
+
+| 类别 | 用途 | 快通道（jsDelivr） | 实时通道（ghproxy） |
+|---|---|---|---|
+| TVBox 普通档 | 无成人内容，日常观影 | `https://cdn.jsdelivr.net/gh/fenghao0/tvbox@main/config/tvbox-ok.json` | `https://ghproxy.net/https://raw.githubusercontent.com/fenghao0/tvbox/main/config/tvbox-ok.json` |
+| TVBox 成人档 | 仅成人内容（已验证可播） | `https://cdn.jsdelivr.net/gh/fenghao0/tvbox@main/config/tvbox-ok-adult.json` | `https://ghproxy.net/https://raw.githubusercontent.com/fenghao0/tvbox/main/config/tvbox-ok-adult.json` |
+| TVBox 全部档 | 普通 + 成人，一次装齐 | `https://cdn.jsdelivr.net/gh/fenghao0/tvbox@main/config/tvbox-all.json` | `https://ghproxy.net/https://raw.githubusercontent.com/fenghao0/tvbox/main/config/tvbox-all.json` |
+| TVBox 本地档 | 需代理/分流，仅本机可用 | `https://cdn.jsdelivr.net/gh/fenghao0/tvbox@main/config/tvbox-local.json` | `https://ghproxy.net/https://raw.githubusercontent.com/fenghao0/tvbox/main/config/tvbox-local.json` |
+| CJK jar 站点包 | 299 条 type=3 站点，整套必须走 ghproxy | 不适用（jsDelivr 对 `.jar` 返回 403） | `https://ghproxy.net/https://raw.githubusercontent.com/fenghao0/tvbox/main/config/CJK/index.json` |
+| 8 个 py 分项 | 单取某一个接口源（红果 + 7 个） | 见本页「三、可直接取用的链接」 | 同左 |
+
+> 三档与 CJK 的当前条数以 `config/*.json` 与仓库根 `README.md` 的订阅表为准（本页由巡检链生成，不重复写条数，避免两条链各写一份后对不上）。
+
+
+## 二、分项清单（要哪个单独取哪个）
 
 | # | 分项 | 本地文件 | 仓库位置 | 判定 |
 |---|---|---|---|---|
@@ -19,7 +35,7 @@
 
 共 7 个外部源：✅7 / ⚠️0 / ❌0 ｜ 巡检耗时 45.1s ｜ 红果 ✅ 正常
 
-## 当日实测（外部源）
+## 四、当日实测（外部源）
 
 > 「详情」列是**抽测第一条内容的集数**（不是全站总量）；判 ❌ 的列表示该入口测不通。
 
@@ -33,7 +49,7 @@
 | 6 | 茉莉 | ✅ | 正常 | ✅ 30条 | ✅ 30条 | ✅ 20条 | ✅ 1集 |
 | 7 | 面朝大海_优化版 | ✅ | 正常 | ✅ 48条 | ✅ 30条 | ✅ 12条 | ✅ 24集 |
 
-## 可直接取用的链接（分项单取）
+## 三、可直接取用的链接（分项单取）
 
 > 两个通道内容一致：**快通道（jsDelivr）快但有几小时缓存延迟**，**实时通道（ghproxy）始终是最新但首次 15~25 秒**。中文文件名已做 URL 编码，TVBox / 影视壳可直接填。
 
