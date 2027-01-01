@@ -3,9 +3,9 @@
  "sites": [
   {
    "key": "py_hg",
-   "name": "红果短剧 v2027.01.01.4",
+   "name": "红果短剧 v2027.01.01.5",
    "type": 3,
-   "api": "https://ghproxy.net/https://raw.githubusercontent.com/fenghao0/tvbox/main/sources/local/%E7%BA%A2%E6%9E%9C%E7%9F%AD%E5%89%A7.py?v=9584ec54",
+   "api": "https://ghproxy.net/https://raw.githubusercontent.com/fenghao0/tvbox/main/sources/local/%E7%BA%A2%E6%9E%9C%E7%9F%AD%E5%89%A7.py?v=b6e269cf",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1

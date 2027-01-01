@@ -5380,6 +5380,7 @@ def _hg_fetch_video_detail(sid, timeout=12):
 
     与播放取流共用同一套 v5 签名与匿名播放设备；不需登录态。
     """
+    _hg_ensure_dns("log5-applog-lf.fqnovel.com")
     sid = str(sid or "").strip()
     if not sid.isdigit():
         return {}
@@ -7891,6 +7892,75 @@ def _v5_sign_player(base, values, body, now_ms, compact=False):
 #      query 里必须带 ts/_rticket，且 _rticket 要命中 branch 12
 #   3) video_list 五档 360/480/540/720/1080：低档多为 bytevc2（壳解不了），
 #      1080p 是 h265_hvc1，cenc-aes-ctr 加密，spade_a 派生内容密钥后本机解密。
+# ===== 2027-01-01：注册域名被本地 DNS 拦截时的自愈（DoH 兜底） =====
+# 现象：家里 OpenWrt/OpenClash 的拦截规则把 log5-applog-lf.fqnovel.com 判成 NXDOMAIN，
+#      _pb_register_device 永远失败 → 详情退回官网 SEO 页（只有 3~5 集）；
+#      手机 FongMi / DNS 正常的机器上是全集。
+# 处理：该域名解析失败时用 DoH（阿里 / Cloudflare）取 A 记录，再在进程内把该域名
+#      指向解析出的 IP（覆盖 socket.getaddrinfo）。TLS 仍按原域名握手与校验，证书不受影响。
+_HG_DNS_DOH = ("dns.alidns.com", "cloudflare-dns.com")
+_HG_DNS_LOCK = threading.Lock()
+_HG_DNS_MAP = {}
+_HG_DNS_TS = [0.0]
+_HG_DNS_PATCHED = [False]
+_HG_DNS_TTL = 600.0
+
+
+def _hg_doh_ip(name, timeout=5):
+    """DoH 取 A 记录（跳过 CNAME），返回 IP 列表；全失败返回 []。"""
+    for _dh in _HG_DNS_DOH:
+        try:
+            if "cloudflare" in _dh:
+                _u = "https://%s/dns-query?name=%s&type=A" % (_dh, name)
+                _h = {"Accept": "application/dns-json"}
+            else:
+                _u = "https://%s/resolve?name=%s&type=A" % (_dh, name)
+                _h = {"Accept": "application/json"}
+            _r = _PB_SESSION.get(_u, headers=_h, timeout=timeout)
+            _d = _r.json()
+            _ips = [str(a.get("data")) for a in (_d.get("Answer") or [])
+                    if int(a.get("type") or 0) == 1 and a.get("data")]
+            if _ips:
+                return _ips
+        except Exception:
+            continue
+    return []
+
+
+def _hg_ensure_dns(name):
+    """确保 name 可解析；本地 DNS 拦截时改用 DoH 结果（进程内覆盖，不落盘）。"""
+    import socket as _sk
+    try:
+        _sk.getaddrinfo(name, 443)
+        return True
+    except Exception:
+        pass
+    with _HG_DNS_LOCK:
+        if not _HG_DNS_PATCHED[0]:
+            _real_gai = _sk.getaddrinfo
+
+            def _ovr_gai(host, port, *a, **kw):
+                _ip = _HG_DNS_MAP.get(host) if isinstance(host, str) else None
+                if _ip:
+                    host = _ip
+                try:
+                    return _real_gai(host, port, *a, **kw)
+                except Exception:
+                    return _real_gai(host, port, *a, **kw)
+
+            _sk.getaddrinfo = _ovr_gai
+            _HG_DNS_PATCHED[0] = True
+        if _HG_DNS_MAP.get(name) and time.time() - _HG_DNS_TS[0] < _HG_DNS_TTL:
+            return True
+    _ips = _hg_doh_ip(name)
+    if not _ips:
+        return False
+    with _HG_DNS_LOCK:
+        _HG_DNS_MAP[name] = random.choice(_ips)
+        _HG_DNS_TS[0] = time.time()
+    return True
+
+
 _PB_REG_URL = ("https://log5-applog-lf.fqnovel.com/service/2/device_register/"
                "?tt_data=a&cronet_version=8d40f833_2026-03-03&ttnet_version=4.2.243.31-douyin"
                "&use_store_region_cookie=1")
@@ -7999,6 +8069,7 @@ def _pb_activate_device(identity):
 
 def _pb_register_device():
     """匿名播放设备注册（tt_data 加密包）。身份按进程缓存，过期/空体时重注册。"""
+    _hg_ensure_dns("log5-applog-lf.fqnovel.com")
     now = int(time.time() * 1000)
     cdid = str(uuid.uuid4())
     header = {

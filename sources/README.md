@@ -20,7 +20,7 @@
 
 | # | 分项 | 本地文件 | 仓库位置 | 判定 |
 |---|---|---|---|---|
-| 1 | 红果短剧 v2027.01.01.4 | `01_源码存档\红果短剧_v2027.01.01.4.py` | `sources/local/红果短剧.py` | ✅ |
+| 1 | 红果短剧 v2027.01.01.5 | `01_源码存档\红果短剧_v2027.01.01.5.py` | `sources/local/红果短剧.py` | ✅ |
 | 2 | Auete影视 | `23_多源巡检\py\Auete影视.py` | `sources/local/Auete影视.py` | ✅ |
 | 3 | TVB云播2改 | `23_多源巡检\py\TVB云播2改.py` | `sources/local/TVB云播2改.py` | ✅ |
 | 4 | fjcgs_tvb | `23_多源巡检\py\fjcgs_tvb.py` | `sources/local/fjcgs_tvb.py` | ✅ |
@@ -29,7 +29,7 @@
 | 7 | 茉莉 | `23_多源巡检\py\茉莉.py` | `sources/local/茉莉.py` | ✅ |
 | 8 | 面朝大海_优化版 | `23_多源巡检\py\面朝大海_优化版.py` | `sources/local/面朝大海_优化版.py` | ✅ |
 
-> 红果分项 v2027.01.01.4：修复 MisaTV 详情页选集被裁成 3 集——原因是它的新解析器对自定义集标识（hg-episode-v1:画质:集ID）不信任，只保留少数；现改为 http 形态集标识，playerContent 新旧双形态兼容，7 条画质线 × 210 集全部可选集。（同版仍含上一轮 30 秒搜索超时修复与封面取值修复，FongMi 侧不受影响。）
+> 红果分项 v2027.01.01.5：修复「某些机器详情只有 3 集」——真因在 DNS：部分环境（广告/统计拦截的 DNS）把播放设备注册域判成 NXDOMAIN，注册失败后详情只能退回官网 SEO 页（只 3~5 集）。现注册/详情入口先探测该域名，解析不通就用 DoH 取 IP 并在进程内改指，TLS 仍按原域名校验证书；DNS 正常的机器行为完全不变。7 条画质线 × 210 集全部可选集。（同版仍含 30 秒搜索超时修复与封面取值修复，FongMi 侧不受影响。）
 
 
 共 7 个外部源：✅7 / ⚠️0 / ❌0 ｜ 巡检耗时 47.1s ｜ 红果 ✅ 正常
@@ -52,9 +52,9 @@
 
 > 两个通道内容一致：**快通道（jsDelivr）快但有几小时缓存延迟**，**实时通道（ghproxy）始终是最新但首次 15~25 秒**。中文文件名已做 URL 编码，TVBox / 影视壳可直接填。
 
-- **1. 红果短剧 v2027.01.01.4**（MD5 9584ec54）
-  - 快通道：`https://cdn.jsdelivr.net/gh/fenghao0/tvbox@main/sources/local/%E7%BA%A2%E6%9E%9C%E7%9F%AD%E5%89%A7.py?v=9584ec54`
-  - 实时通道：`https://ghproxy.net/https://raw.githubusercontent.com/fenghao0/tvbox/main/sources/local/%E7%BA%A2%E6%9E%9C%E7%9F%AD%E5%89%A7.py?v=9584ec54`
+- **1. 红果短剧 v2027.01.01.5**（MD5 b6e269cf）
+  - 快通道：`https://cdn.jsdelivr.net/gh/fenghao0/tvbox@main/sources/local/%E7%BA%A2%E6%9E%9C%E7%9F%AD%E5%89%A7.py?v=b6e269cf`
+  - 实时通道：`https://ghproxy.net/https://raw.githubusercontent.com/fenghao0/tvbox/main/sources/local/%E7%BA%A2%E6%9E%9C%E7%9F%AD%E5%89%A7.py?v=b6e269cf`
 - **2. Auete影视**（MD5 71468ddb）
   - 快通道：`https://cdn.jsdelivr.net/gh/fenghao0/tvbox@main/sources/local/Auete%E5%BD%B1%E8%A7%86.py?v=71468ddb`
   - 实时通道：`https://ghproxy.net/https://raw.githubusercontent.com/fenghao0/tvbox/main/sources/local/Auete%E5%BD%B1%E8%A7%86.py?v=71468ddb`

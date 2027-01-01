@@ -10,7 +10,7 @@
 
 | # | 接口 | 文件 | MD5 | 站点 | 判定 | 首页 | 分类 | 搜索 | 详情 |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | 红果短剧 v2027.01.01.4 | `sources/local/红果短剧.py` | 9584ec54 | 红果短剧官方 | ✅ | 不适用 | 不适用 | 18 季 | 575 集 |
+| 1 | 红果短剧 v2027.01.01.5 | `sources/local/红果短剧.py` | b6e269cf | 红果短剧官方 | ✅ | 不适用 | 不适用 | 18 季 | 575 集 |
 | 2 | Auete影视 | `sources/local/Auete影视.py` | 71468ddb | https://www.au1080.top | ✅ | 44条 | 20条 | 20条 | 2集 |
 | 3 | TVB云播2改 | `sources/local/TVB云播2改.py` | 317e56f4 | https://fjcgs.cc | ✅ | 36条 | 36条 | 30条 | 1集 |
 | 4 | fjcgs_tvb | `sources/local/fjcgs_tvb.py` | ebdc535f | https://fjcgs.cc | ✅ | 36条 | 36条 | 30条 | 1集 |
@@ -23,9 +23,9 @@
 
 > `?v=` 是给壳看的：壳的远程 py 缓存 key 是 `md5(URL)`，内容一变 `v` 就变，壳会重新下载，不会命中旧副本。中文文件名已 URL 编码，可直接粘进壳。
 
-- **1. 红果短剧 v2027.01.01.4**（MD5 9584ec54）
-  - 快通道：`https://cdn.jsdelivr.net/gh/fenghao0/tvbox@main/sources/local/%E7%BA%A2%E6%9E%9C%E7%9F%AD%E5%89%A7.py?v=9584ec54`
-  - 实时通道：`https://ghproxy.net/https://raw.githubusercontent.com/fenghao0/tvbox/main/sources/local/%E7%BA%A2%E6%9E%9C%E7%9F%AD%E5%89%A7.py?v=9584ec54`
+- **1. 红果短剧 v2027.01.01.5**（MD5 b6e269cf）
+  - 快通道：`https://cdn.jsdelivr.net/gh/fenghao0/tvbox@main/sources/local/%E7%BA%A2%E6%9E%9C%E7%9F%AD%E5%89%A7.py?v=b6e269cf`
+  - 实时通道：`https://ghproxy.net/https://raw.githubusercontent.com/fenghao0/tvbox/main/sources/local/%E7%BA%A2%E6%9E%9C%E7%9F%AD%E5%89%A7.py?v=b6e269cf`
 - **2. Auete影视**（MD5 71468ddb）
   - 快通道：`https://cdn.jsdelivr.net/gh/fenghao0/tvbox@main/sources/local/Auete%E5%BD%B1%E8%A7%86.py?v=71468ddb`
   - 实时通道：`https://ghproxy.net/https://raw.githubusercontent.com/fenghao0/tvbox/main/sources/local/Auete%E5%BD%B1%E8%A7%86.py?v=71468ddb`
@@ -66,7 +66,7 @@
 
 ## 各源当前状态说明
 
-- **1. 红果短剧 v2027.01.01.4** — ✅ 正常 ｜ 搜索 18 季、验活 encv / 1080x1920 / 5 档 / 2.27s、手机副本 ✅ 一致、回滚点 24 个
+- **1. 红果短剧 v2027.01.01.5** — ✅ 正常 ｜ 搜索 18 季、验活 encv / 1080x1920 / 5 档 / 2.27s、手机副本 ✅ 一致、回滚点 24 个
 - **2. Auete影视** — ✅ 正常 ｜ 无异常
 - **3. TVB云播2改** — ✅ 正常 ｜ 无异常
 - **4. fjcgs_tvb** — ✅ 正常 ｜ 无异常
