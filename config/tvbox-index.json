@@ -1,35 +1,34 @@
 {
- "generated_at": "2027-01-01 05:30:10",
+ "generated_at": "2027-01-02 04:33:07",
  "counts": {
-  "adult": 22,
-  "normal": 24,
-  "local": 8
+  "adult": 19,
+  "normal": 26,
+  "local": 10
  },
- "total": 54,
- "pool": 83,
+ "total": 55,
+ "pool": 80,
  "equations_ok": true,
  "drops": {
-  "DROP_TIMEOUT": 10,
+  "DROP_TIMEOUT": 8,
   "DROP_REJECT": 12,
-  "DROP_SNIFF": 1,
-  "DROP_NO_URL": 6
+  "DROP_NO_URL": 5
  },
  "merge": {
   "normal": {
-   "online": 53,
-   "local": 53,
-   "added": 0,
-   "final": 32
+   "online": 32,
+   "local": 42,
+   "added": 10,
+   "final": 42
   },
   "adult": {
    "online": 34,
    "local": 34,
-   "added": 0,
+   "added": 1,
    "final": 34
   }
  },
  "schema": "tvbox-site-type1",
- "dropped_dead": 21,
+ "dropped_dead": 7,
  "entry": {
   "all": "normal + adult 合并去重，TVBox 常用单文件入口",
   "local": "仅代理可用的本地档，不并入 all，需单独订阅 tvbox-local.json",
