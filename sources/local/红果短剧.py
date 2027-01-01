@@ -5684,6 +5684,20 @@ def _hg_candidates(kw, pages=2, deadline=None):
                 return out
         if not d.get(u"hasMore"):
             break
+    if not out:
+        # 官方/App 搜索撞 444 风控时：复用搜索扫描的 5 分钟缓存（零额外请求），
+        # 让详情页的分季补全也能拿到只挂在子分类里的季（如第十四季/第十五季）。
+        try:
+            with _HG_SEARCH_SCAN_LOCK:
+                _hit = _HG_SEARCH_SCAN_CACHE.get(str(kw or "").lower())
+            if _hit and time.time() - _hit[0] < _HG_SEARCH_SCAN_TTL:
+                for _it in _hit[1]:
+                    _sid = str(_it.get("vod_id") or "")
+                    if _sid and _sid.isdigit() and _sid not in seen:
+                        seen.add(_sid)
+                        out.append((_sid, str(_it.get("vod_name") or u"")))
+        except Exception:
+            pass
     return out
 
 
@@ -6356,7 +6370,32 @@ def _hg_search_fill_seasons(keyword, rows):
     return out
 
 
-def _hg_search_scan(key, page=1, max_pages=35):
+def _hg_scan_season_sort(hits):
+    """搜索命中排序：同一主标题的季按季号升序相邻，无季号的排在组末。
+
+    2027-01-01 增补：壳端（MisaTV）搜索结果严格按接口返回顺序铺格子，而
+    扫描是 16 线程并发「撞见顺序」（16/11/10/9/8/2/6/7/4/3/13/5/1/12），
+    一屏 15 格里看到的是乱序切片，早期季被挤到屏幕下方看不见。按季号归拢
+    后 1..15 季一屏连续可见。
+    """
+    rows = list(hits or [])
+    group = {}
+    order = []
+    for idx, it in enumerate(rows):
+        nm = str(it.get("vod_name") or "")
+        base = _hg_base_name(nm) or nm
+        if base not in group:
+            group[base] = []
+            order.append(base)
+        no = _hg_season_no(nm) or 0
+        group[base].append((no if no > 0 else 999, idx, it))
+    out = []
+    for base in order:
+        out.extend(t[2] for t in sorted(group[base], key=lambda t: (t[0], t[1])))
+    return out
+
+
+def _hg_search_scan(key, page=1, max_pages=35, sub_pages=12):
     """搜索兜底：官方搜索接口被风控时，扫官方分类页按标题命中（并发）。
 
     2027-01-01：官网 /api/search/result 返 HTTP 444（X-TT-System-Error: 3），
@@ -6364,6 +6403,13 @@ def _hg_search_scan(key, page=1, max_pages=35):
     把早期季全漏了 —— 实测《万妖图录传》的 14 个季散落在 comic-drama
     第 10~25 页，8 页只撞到最新的第十六季。现在扫 35 页（官方分类页
     约 30 页即到底），并做「到底即停」：某页返回空就跳过该路由更深的页。
+
+    2027-01-01 二次修复（MisaTV 搜不到第十四季/第十五季）：
+    只扫「全部」子分类会漏掉只挂在子分类里的季 —— 实测 comic-drama 的
+    fantasy(玄幻) 第 7/8 页才挂着第十四季、第十五季，「全部」里没有。
+    故阶段一命中有「第N季」的剧集后，阶段二补扫命中路由的各子分类前
+    sub_pages 页（实测 12 页足够，8 个漫画子分类约 96 次请求），命中并入；
+    最后按季号归拢排序，早期季不再被挤到屏幕外。
     """
     key = str(key or "").strip()
     page = max(1, int(page or 1))
@@ -6382,44 +6428,66 @@ def _hg_search_scan(key, page=1, max_pages=35):
         return {"page": page,
                 "pagecount": max(1, (len(hits_all) + per - 1) // per),
                 "limit": len(chunk), "total": len(hits_all), "list": chunk}
+    subs = {}
+    for _r, _rn, _cl in _HG_CONTENT_TYPES:
+        subs[_r] = [c for c, _cn in _cl if c]
     routes = [r for r, _n, _c in _HG_CONTENT_TYPES]
-    jobs = [(r, p) for r in routes for p in range(1, max_pages + 1)]
+    hits = []
+    seen = set()
 
-    def work(rp):
-        r, p = rp
+    def work(job):
+        r, c, p = job
         try:
-            return _hg_category_page(r, "", p).get("recommendList") or []
+            return _hg_category_page(r, c, p).get("recommendList") or []
         except Exception:
             return []
 
-    hits = []
-    seen = set()
-    stop_at = {}
-    try:
-        with concurrent.futures.ThreadPoolExecutor(max_workers=16) as ex:
-            for (r_tag, p_tag), rows in zip(jobs, ex.map(work, jobs)):
-                if not rows:
-                    if r_tag not in stop_at or p_tag < stop_at[r_tag]:
-                        stop_at[r_tag] = p_tag
-                    continue
-                if r_tag in stop_at and p_tag >= stop_at[r_tag]:
-                    continue
-                for x in rows:
-                    if not isinstance(x, dict):
+    def run_jobs(jobs):
+        """跑一批扫描任务，把命中并入 hits；返回本批命中的路由集合。"""
+        got_routes = set()
+        stop_at = {}
+        try:
+            with concurrent.futures.ThreadPoolExecutor(max_workers=16) as ex:
+                for (r_tag, _c_tag, p_tag), rows in zip(jobs, ex.map(work, jobs)):
+                    if not rows:
+                        if r_tag not in stop_at or p_tag < stop_at[r_tag]:
+                            stop_at[r_tag] = p_tag
                         continue
-                    nm = str(x.get("series_name") or x.get("series_title") or "")
-                    if key and key not in nm:
+                    if r_tag in stop_at and p_tag >= stop_at[r_tag]:
                         continue
-                    it = _item(x)
-                    vid = str(it.get("vod_id") or "")
-                    if not vid or vid in seen:
-                        continue
-                    seen.add(vid)
-                    hits.append(it)
-    except Exception:
-        pass
+                    for x in rows:
+                        if not isinstance(x, dict):
+                            continue
+                        nm = str(x.get("series_name") or x.get("series_title") or "")
+                        if key and key not in nm:
+                            continue
+                        it = _item(x)
+                        vid = str(it.get("vod_id") or "")
+                        if not vid or vid in seen:
+                            continue
+                        seen.add(vid)
+                        hits.append(it)
+                        got_routes.add(r_tag)
+        except Exception:
+            pass
+        return got_routes
+
+    # 阶段一：各路由「全部」子分类整段扫
+    hit_routes = run_jobs([(r, "", p) for r in routes for p in range(1, max_pages + 1)])
+    # 阶段二：命中的是多季剧时，补扫命中路由的各子分类前 sub_pages 页
+    # （只挂在子分类里的季 —— 如 comic-drama/fantasy 第 7、8 页的第十四季、
+    #   第十五季 —— 在「全部」里根本不出现，只扫阶段一永远拿不到）
+    if hit_routes and any(_HG_SEASON_RE.search(str(it.get("vod_name") or "")) for it in hits):
+        sub_jobs = []
+        for _r in sorted(hit_routes):
+            for _c in (subs.get(_r) or []):
+                for _p in range(1, sub_pages + 1):
+                    sub_jobs.append((_r, _c, _p))
+        if sub_jobs:
+            run_jobs(sub_jobs)
     if not hits:
         return empty
+    hits = _hg_scan_season_sort(hits)
     with _HG_SEARCH_SCAN_LOCK:
         _HG_SEARCH_SCAN_CACHE[_ck] = (time.time(), list(hits))
     per = 20
