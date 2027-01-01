@@ -3,9 +3,9 @@
  "sites": [
   {
    "key": "py_hg",
-   "name": "红果短剧 v2027.01.01.3",
+   "name": "红果短剧 v2027.01.01.4",
    "type": 3,
-   "api": "https://ghproxy.net/https://raw.githubusercontent.com/fenghao0/tvbox/main/sources/local/%E7%BA%A2%E6%9E%9C%E7%9F%AD%E5%89%A7.py?v=d26328b4",
+   "api": "https://ghproxy.net/https://raw.githubusercontent.com/fenghao0/tvbox/main/sources/local/%E7%BA%A2%E6%9E%9C%E7%9F%AD%E5%89%A7.py?v=9584ec54",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -23,7 +23,7 @@
    "key": "py_tvb",
    "name": "TVB云播2改",
    "type": 3,
-   "api": "https://ghproxy.net/https://raw.githubusercontent.com/fenghao0/tvbox/main/sources/local/TVB%E4%BA%91%E6%92%AD2%E6%94%B9.py?v=55623559",
+   "api": "https://ghproxy.net/https://raw.githubusercontent.com/fenghao0/tvbox/main/sources/local/TVB%E4%BA%91%E6%92%AD2%E6%94%B9.py?v=317e56f4",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -32,7 +32,7 @@
    "key": "py_fjcgs",
    "name": "fjcgs_tvb",
    "type": 3,
-   "api": "https://ghproxy.net/https://raw.githubusercontent.com/fenghao0/tvbox/main/sources/local/fjcgs_tvb.py?v=d3b8f610",
+   "api": "https://ghproxy.net/https://raw.githubusercontent.com/fenghao0/tvbox/main/sources/local/fjcgs_tvb.py?v=ebdc535f",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -41,7 +41,7 @@
    "key": "py_caihong",
    "name": "彩虹影视",
    "type": 3,
-   "api": "https://ghproxy.net/https://raw.githubusercontent.com/fenghao0/tvbox/main/sources/local/%E5%BD%A9%E8%99%B9%E5%BD%B1%E8%A7%86.py?v=e4b76530",
+   "api": "https://ghproxy.net/https://raw.githubusercontent.com/fenghao0/tvbox/main/sources/local/%E5%BD%A9%E8%99%B9%E5%BD%B1%E8%A7%86.py?v=ffc81256",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -68,7 +68,7 @@
    "key": "py_dmxq",
    "name": "面朝大海_优化版",
    "type": 3,
-   "api": "https://ghproxy.net/https://raw.githubusercontent.com/fenghao0/tvbox/main/sources/local/%E9%9D%A2%E6%9C%9D%E5%A4%A7%E6%B5%B7_%E4%BC%98%E5%8C%96%E7%89%88.py?v=5e6793f8",
+   "api": "https://ghproxy.net/https://raw.githubusercontent.com/fenghao0/tvbox/main/sources/local/%E9%9D%A2%E6%9C%9D%E5%A4%A7%E6%B5%B7_%E4%BC%98%E5%8C%96%E7%89%88.py?v=2668a541",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1

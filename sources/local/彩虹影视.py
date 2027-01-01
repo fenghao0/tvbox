@@ -11,7 +11,7 @@
 #   详情  /api/video/result?vod_id=N → vod_collection[]: {id,title_desc,vod_token,cur_time}
 #   播放  /api/video/collection?collection_id&vod_token&vod_id&cur_time
 #         result.vod_url 为无令牌裸链(直取 403)，可用地址在 result.m3u8_json[].url
-import json, base64, hashlib, time, sys, os
+import json, base64, hashlib, time, sys, os, re
 from urllib.parse import urlencode
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
@@ -291,12 +291,87 @@ class Spider(BaseSpider):
                 'pagecount': pg + 1 if has_more else pg,
                 'limit': 20, 'total': 999999}
 
+    # ---------- 多季剧的翻页合并（2027-01-01） ----------
+    # 现象：《万妖图录传》搜出来缺「第四季」。实测本站收录了全部 16 季，
+    # 但同一季被不同上传者重复收录（第一页里第七/九/十/六/八季各两份），
+    # 重复条目占掉首屏格子，把第四季挤到第 2 页（第 2 页第一条就是它）。
+    # 处理：第 1 页出现「同季重复」或「季号有缺口」时自动再取第 2 页，
+    # 合并后按「主标题+季号」去重（同季保留排在前面的那条），不必改文件名。
+    _SEASON_RE = re.compile(u'第\\s*([0-9]{1,3}|[一二三四五六七八九十]{1,3})\\s*[季部]')
+    _CN_NUM = {'一': 1, '二': 2, '三': 3, '四': 4, '五': 5, '六': 6, '七': 7, '八': 8, '九': 9}
+
+    def _season_no(self, name):
+        m = self._SEASON_RE.search(str(name or ''))
+        if not m:
+            return 0
+        s = m.group(1)
+        if s.isdigit():
+            return int(s)
+        if s == '十':
+            return 10
+        if s.startswith('十'):
+            return 10 + self._CN_NUM.get(s[1:2], 0)
+        if s.endswith('十'):
+            return self._CN_NUM.get(s[0:1], 0) * 10
+        if '十' in s:
+            a, b = s.split('十', 1)
+            return self._CN_NUM.get(a, 0) * 10 + self._CN_NUM.get(b[:1], 0)
+        return self._CN_NUM.get(s, 0)
+
+    def _season_base(self, name):
+        return self._SEASON_RE.sub('', str(name or '')).strip(u' ：:·-—_　')
+
+    def _need_more(self, lst):
+        """同主标题出现重复季号，或 1..max 有季号缺口 → 值得再取一页。"""
+        grp = {}
+        for v in lst:
+            nm = str(v.get('vod_name') or '')
+            no = self._season_no(nm)
+            if no <= 0:
+                continue
+            grp.setdefault(self._season_base(nm), []).append(no)
+        for _b, nos in grp.items():
+            if len(nos) != len(set(nos)):
+                return True
+            if len(set(nos)) >= 2:
+                mx = min(max(nos), 30)
+                if set(range(1, mx + 1)) - set(nos):
+                    return True
+        return False
+
+    def _season_dedupe(self, lst):
+        """同一主标题的同一季只留一条（不同上传者的重复条目），无季号的按 vod_id 保留。"""
+        out, seen = [], set()
+        for v in lst:
+            nm = str(v.get('vod_name') or '')
+            no = self._season_no(nm)
+            k = (self._season_base(nm), no) if no > 0 else ('#', str(v.get('vod_id') or id(v)))
+            if k in seen:
+                continue
+            seen.add(k)
+            out.append(v)
+        return out
+
     def searchContent(self, key, quick, pg=1):
         pg = max(1, int(pg or 1))
         obj = self._post('/search/result', {'kw': str(key or ''), 'pn': str(pg)})
         lst = self._list_from(obj.get('result'), 12 if quick else 40) if self._ok(obj) else []
-        return {'list': lst, 'page': pg,
-                'pagecount': pg + 1 if len(lst) >= 20 else pg,
+        # 首屏有重复季/季号缺口时补取第 2 页（只在第 1 页做，翻页时不再合并）
+        _q = str(quick).lower() in ('true', '1')
+        _merged = False
+        if lst and not _q and pg == 1 and self._need_more(lst):
+            try:
+                obj2 = self._post('/search/result', {'kw': str(key or ''), 'pn': '2'})
+                if self._ok(obj2):
+                    lst = lst + self._list_from(obj2.get('result'), 40)
+                    _merged = True
+            except Exception:
+                pass
+        if lst and not _q:
+            lst = self._season_dedupe(lst)
+        # 已把第 2 页并进来，就不再让壳继续往后翻（避免重复同一批结果）
+        pagecount = pg if _merged else (pg + 1 if len(lst) >= 20 else pg)
+        return {'list': lst, 'page': pg, 'pagecount': pagecount,
                 'limit': 20, 'total': 999999}
 
     def detailContent(self, ids):

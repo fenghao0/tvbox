@@ -212,23 +212,56 @@ class Spider(Spider):
 
     # ------------------------------------------------------------ 搜索
 
-    def searchContent(self, key, quick, pg=1):
-        kw = urllib.parse.quote(str(key).strip())
-        pg = int(pg) if str(pg).isdigit() and int(pg) > 1 else 1
+    # ---------- 搜索：去重 / 长词退化 / 不翻页（2027-01-01，与 TVB云播2改 同站同问题） ----------
+    # 实测：《万妖图录传》17 条只 5 个季号（7,8,10,11,12），同季多线路重复；
+    # 搜「万妖图录传第N季」12 条却零命中（分词模糊，长词反搜不到）；&page=2 返回首页列表。
+    _SEASON_RE = re.compile(u'第\\s*([0-9]{1,3}|[一二三四五六七八九十]{1,3})\\s*[季部]')
+
+    def _dedupe_by_name(self, items):
+        out, seen = [], set()
+        for v in items or []:
+            nm = str(v.get("vod_name") or "")
+            if nm in seen:
+                continue
+            seen.add(nm)
+            out.append(v)
+        return out
+
+    def _search_once(self, kw_raw):
+        kw = urllib.parse.quote(str(kw_raw).strip())
         url = "%s/search/-------------.html?wd=%s" % (self.site, kw)
-        if pg > 1:
-            url += "&page=%d" % pg
         html = self._fetch(url)
-        items = self._parse_vod_list(html) if html else []
-        pagecount = 1
-        if html:
-            for m in re.finditer(r'/search/[-]+(\d+)\.html', html):
-                try:
-                    pagecount = max(pagecount, int(m.group(1)))
-                except Exception:
-                    pass
-        return {"list": items, "page": pg, "pagecount": pagecount,
-                "limit": len(items) or 20, "total": len(items) * pagecount}
+        return self._parse_vod_list(html) if html else []
+
+    def _drop_noise(self, items, key):
+        """剔除搜索页后面的推荐位（2027-01-01，与 TVB云播2改 同站同现象）：
+        搜「万妖图录传」17 条里只有 5 条真命中，其余 12 条是站点塞的推荐列表。
+        仅在「有真命中且无关条目占多数」时剔除，避免误伤按标签返回的结果。
+        """
+        if not items or len(items) <= 15:
+            return items
+        k = str(key or "").strip()
+        if len(k) < 4:
+            return items
+        hit = [v for v in items if k in str(v.get("vod_name") or "")]
+        if not hit or len(hit) * 2 >= len(items):
+            return items
+        return hit
+
+    def searchContent(self, key, quick, pg=1):
+        try:
+            raw = str(key).strip()
+            items = self._search_once(raw)
+            base = self._SEASON_RE.sub('', raw).strip(u' 　')
+            if base and base != raw and not any(
+                    base in str(v.get('vod_name') or '') for v in items):
+                items = items + self._search_once(base)
+            items = self._dedupe_by_name(items)
+            items = self._drop_noise(items, raw)
+            return {"list": items, "page": 1, "pagecount": 1,
+                    "limit": len(items) or 20, "total": len(items)}
+        except Exception:
+            return {"list": [], "page": 1, "pagecount": 1, "total": 0}
 
     # ------------------------------------------------------------ 详情
 

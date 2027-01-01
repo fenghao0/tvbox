@@ -242,24 +242,60 @@ class Spider(Spider):
 
     # ------------------------------------------------------------ 搜索
 
+    # ---------- 搜索：去重 / 长词退化 / 不翻页（2027-01-01） ----------
+    # 实测：《万妖图录传》17 条但只有 5 个季号（7,8,10,11,12）——同一季被多线路
+    # 重复收录；搜「万妖图录传第N季」返回 12 条却一条都不含"万妖"（本站搜索是
+    # 分词模糊，长词反而搜不到），而短词「万妖」能出 21 条；`&page=2` 返回的是
+    # 首页列表（陈青书民俗奇案录等），与关键词完全无关 —— 本站搜索页不认分页参数。
+    _SEASON_RE = re.compile(u'第\\s*([0-9]{1,3}|[一二三四五六七八九十]{1,3})\\s*[季部]')
+
+    def _dedupe_by_name(self, items):
+        out, seen = [], set()
+        for v in items or []:
+            nm = str(v.get("vod_name") or "")
+            if nm in seen:
+                continue
+            seen.add(nm)
+            out.append(v)
+        return out
+
+    def _search_once(self, kw_raw):
+        kw = urllib.parse.quote(str(kw_raw).strip())
+        url = "%s/search/-------------.html?wd=%s" % (self.site, kw)
+        html = self._fetch(url)
+        return self._parse_vod_list(html) if html else []
+
+    def _drop_noise(self, items, key):
+        """剔除搜索页后面的推荐位（2027-01-01）。
+
+        实测搜「万妖图录传」返回 17 条，其中只有 5 条真命中，另外 12 条是站点
+        在结果后面硬塞的推荐/最新列表（陈青书民俗奇案录、燕舞烬…）。
+        只在「本页既有真命中、且无关条目占多数」时剔除：
+        「重生/甜宠」这类按标签返回、标题不含关键词的正常结果不会被误伤。
+        """
+        if not items or len(items) <= 15:
+            return items
+        k = str(key or "").strip()
+        if len(k) < 4:
+            return items
+        hit = [v for v in items if k in str(v.get("vod_name") or "")]
+        if not hit or len(hit) * 2 >= len(items):
+            return items
+        return hit
+
     def searchContent(self, key, quick, pg=1):
         try:
-            kw = urllib.parse.quote(str(key).strip())
-            pg = int(pg) if str(pg).isdigit() and int(pg) > 1 else 1
-            url = "%s/search/-------------.html?wd=%s" % (self.site, kw)
-            if pg > 1:
-                url += "&page=%d" % pg
-            html = self._fetch(url)
-            items = self._parse_vod_list(html) if html else []
-            pagecount = 1
-            if html:
-                for m in re.finditer(r'/search/[-]+(\d+)\.html', html):
-                    try:
-                        pagecount = max(pagecount, int(m.group(1)))
-                    except Exception:
-                        pass
-            return {"list": items, "page": pg, "pagecount": pagecount,
-                    "total": len(items) * pagecount}
+            raw = str(key).strip()
+            items = self._search_once(raw)
+            # 长词零命中时退化成去季号的主词再搜一次，两次合并去重
+            base = self._SEASON_RE.sub('', raw).strip(u' 　')
+            if base and base != raw and not any(
+                    base in str(v.get('vod_name') or '') for v in items):
+                items = items + self._search_once(base)
+            items = self._dedupe_by_name(items)
+            items = self._drop_noise(items, raw)
+            # 固定 pagecount=1：本站搜索页不认 &page=N，翻页只会拿到无关内容
+            return {"list": items, "page": 1, "pagecount": 1, "total": len(items)}
         except Exception:
             return {"list": [], "page": 1, "pagecount": 1, "total": 0}
 

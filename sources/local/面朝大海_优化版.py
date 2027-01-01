@@ -965,8 +965,56 @@ class Spider(Spider):
             return result
         extra = self._search_extra(key)
         if extra:
-            result["list"] = extra
+            result["list"] = self._season_tidy(extra)
         return result
+
+    # ---------- 多季剧去重排序（2027-01-01） ----------
+    # 兜底结果来自 4 个源，同一部剧的同一季常常被 2~3 个源同时返回，
+    # 重复条目占位、季号乱序。这里按「主标题+季号」去重并按季号升序，
+    # 让壳端一屏能连续看到 1..N 季。
+    _SEASON_RE = re.compile(u'第\\s*([0-9]{1,3}|[一二三四五六七八九十]{1,3})\\s*[季部]')
+    _CN_NUM = {'一': 1, '二': 2, '三': 3, '四': 4, '五': 5, '六': 6, '七': 7, '八': 8, '九': 9}
+
+    def _season_no(self, name):
+        m = self._SEASON_RE.search(str(name or ""))
+        if not m:
+            return 0
+        s = m.group(1)
+        if s.isdigit():
+            return int(s)
+        if s == "十":
+            return 10
+        if s.startswith("十"):
+            return 10 + self._CN_NUM.get(s[1:2], 0)
+        if s.endswith("十"):
+            return self._CN_NUM.get(s[0:1], 0) * 10
+        if "十" in s:
+            a, b = s.split("十", 1)
+            return self._CN_NUM.get(a, 0) * 10 + self._CN_NUM.get(b[:1], 0)
+        return self._CN_NUM.get(s, 0)
+
+    def _season_tidy(self, lst):
+        out, seen, grp = [], set(), {}
+        order = []
+        for v in lst or []:
+            nm = str(v.get("vod_name") or "")
+            no = self._season_no(nm)
+            if no > 0:
+                base = self._SEASON_RE.sub("", nm).strip(u" ：:·-—_　")
+                k = (base, no)
+            else:
+                # 无季号的按片名去重（同一部剧被多个兜底源返回时只留一条）
+                base, k = ("", "#" + nm.strip())
+            if k in seen:
+                continue
+            seen.add(k)
+            if base not in grp:
+                grp[base] = []
+                order.append(base)
+            grp[base].append((no if no > 0 else 999, v))
+        for base in order:
+            out.extend(x[1] for x in sorted(grp[base], key=lambda t: t[0]))
+        return out
 
     def _search_main(self, key, pg="1"):
         result = {}
@@ -1241,7 +1289,10 @@ class Spider(Spider):
                     res = f.result()
                 except Exception:
                     res = []
-                for r in (res or [])[:3]:
+                # 2027-01-01：原来这里每个兜底源只取前 3 条（4 源 × 3 = 12 条），
+                # 于是《万妖图录传》在这 4 个源里各有 8~10 条（实测逐季都能搜到），
+                # 被截断后只剩零散几季（1,4,5,10,11,12,14,16）。放到 12 条并按季去重。
+                for r in (res or [])[:20]:
                     name = self._clean_name(r.get("vod_name"))
                     rid = r.get("vod_id")
                     if not name or rid is None:

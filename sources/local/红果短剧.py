@@ -280,6 +280,12 @@ def _aes_cbc_decrypt(key: bytes, iv: bytes, data: bytes) -> bytes:
 
 SITE = "https://hongguoduanju.com"
 EPISODE_PREFIX = "hg-episode-v1:"
+# 2027-01-01：MisaTV 的详情解析层对「非 URL 形态」的集标识只认极少数 ——
+# 实测《万妖图录传第十六季》210 集，源侧返回 7 条画质线 x 210 集全对，
+# 但 MisaTV 日志 flags=7 episodes=3,3,3,3,3,3,3，每线只留 3 集；
+# 同机历史日志里标准 http 形态的源（c001）episodes=12 完整通过。
+# 故用 http 形态承载同样信息：壳当普通地址收下，playerContent 再解析回 (清晰度, 集ID)。
+EPISODE_URL_BASE = "https://hg-episode.invalid/v1/"
 # 红果每集视频模型按清晰度返回多条独立线路（360/480/540/720/1080），
 # 每条带 main_url + backup_url 双 CDN 与独立加密材料。这里把清晰度作为
 # TVBox 多线路暴露；内封音/视轨在解密 _rewrite_moov 时天然全部保留。
@@ -312,6 +318,14 @@ def _split_episode_token(token: str) -> Tuple[str, str]:
     body = str(token or "").strip()
     if "$" in body:
         body = body.split("$")[-1].strip()
+    # 新形态（2027-01-01）：https://hg-episode.invalid/v1/<q>/<vid>
+    if body.startswith(EPISODE_URL_BASE):
+        rest = body[len(EPISODE_URL_BASE):].strip().strip("/")
+        if "/" in rest:
+            head, tail = rest.split("/", 1)
+            if head.isdigit():
+                return head, tail.strip()
+        body = rest
     if body.startswith(EPISODE_PREFIX):
         body = body[len(EPISODE_PREFIX):]
     if ":" in body:
@@ -8977,7 +8991,7 @@ class Spider(_BaseSpider):
                 if label in play_from:
                     label = label + u"2"
                 eps = "#".join(
-                    "%d%s%s%s:%s" % (i + 1, "$", EPISODE_PREFIX, "1080", v)
+                    "%d%s%s1080/%s" % (i + 1, "$", EPISODE_URL_BASE, v)
                     for i, v in enumerate(evids)
                 )
                 play_from.append(label)
@@ -8986,7 +9000,7 @@ class Spider(_BaseSpider):
             # 单季：沿用模板五档画质线路，原样不动
             for q, line_name in _HG_QUALITY_LINES:
                 eps = "#".join(
-                    "%d%s%s%s%s:%s" % (i + 1, "$", EPISODE_PREFIX, q, "", str(v))
+                    "%d%s%s%s/%s" % (i + 1, "$", EPISODE_URL_BASE, q, str(v))
                     for i, v in enumerate(vids)
                 )
                 play_from.append(line_name)
@@ -8998,7 +9012,7 @@ class Spider(_BaseSpider):
             for _grp in play_url:
                 for _ep in str(_grp or "").split("#"):
                     if "$" in _ep:
-                        _v = _ep.rsplit("$", 1)[-1].strip()
+                        _v = _split_episode_token(_ep)[1]
                         if _v and _v not in _seen_vid:
                             _seen_vid.add(_v)
                             _dm_remember_series(_v, sid)
@@ -9012,7 +9026,7 @@ class Spider(_BaseSpider):
             for _grp in play_url:
                 for _ep in str(_grp or "").split("#"):
                     if "$" in _ep:
-                        _v = _ep.rsplit("$", 1)[-1].split(":")[-1].strip()
+                        _v = _split_episode_token(_ep)[1]
                         if _hg_episode_id_ok(_v) and _v not in _prefetch_ids:
                             _prefetch_ids.append(_v)
             if _prefetch_ids:
