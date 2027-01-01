@@ -2,7 +2,7 @@
 
 > 来源：**冯浩（GitHub 账号 fenghao0）**｜外部 7 个 py 接口源来自本地接口档 `使用接口新\py\`（原始 py 目录）；红果短剧源码来自 DSH「红果短剧档案」整体移植后由本机维护
 
-> 由豆包侧「红果短剧」项目 23_多源巡检 维护 ｜ 最近更新 2027-01-01 14:51:17
+> 由豆包侧「红果短剧」项目 23_多源巡检 维护 ｜ 最近更新 2027-01-01 15:06:08
 
 每个分项都能单独取：文件本体在 `sources/local/` 下，直接下载对应 `.py` 放进影视壳的 Python 源目录即可；下表最后几列是当日实测能力，判定为 ⚠️/❌ 的先别用。
 
@@ -12,12 +12,12 @@
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | 红果短剧 v2027.01.01.1 | `sources/local/红果短剧.py` | bfd489ab | 红果短剧官方 | ✅ | - | - | 17 季 | 575 集 |
 | 2 | Auete影视 | `sources/local/Auete影视.py` | 71468ddb | https://www.au1080.top | ✅ | 45条 | 20条 | 20条 | 40集 |
-| 3 | TVB云播2改 | `sources/local/TVB云播2改.py` | 55623559 | https://fjcgs.cc | ✅ | 36条 | 36条 | 30条 | 1491集 |
-| 4 | fjcgs_tvb | `sources/local/fjcgs_tvb.py` | d3b8f610 | https://fjcgs.cc | ✅ | 36条 | 36条 | 30条 | 1491集 |
+| 3 | TVB云播2改 | `sources/local/TVB云播2改.py` | 55623559 | https://fjcgs.cc | ✅ | 36条 | 36条 | 30条 | 1集 |
+| 4 | fjcgs_tvb | `sources/local/fjcgs_tvb.py` | d3b8f610 | https://fjcgs.cc | ✅ | 36条 | 36条 | 30条 | 1集 |
 | 5 | 彩虹影视 | `sources/local/彩虹影视.py` | e4b76530 | https://u.gslock.com | ✅ | 37条 | 20条 | 20条 | 41集 |
 | 6 | 看看鸭 | `sources/local/看看鸭.py` | e6c2f59a | https://www.kankanya.me | ✅ | 69条 | 39条 | 16条 | 64集 |
 | 7 | 茉莉 | `sources/local/茉莉.py` | 85ea3686 | http://103.236.72.182:3688 | ✅ | 30条 | 30条 | 20条 | 1集 |
-| 8 | 面朝大海_优化版 | `sources/local/面朝大海_优化版.py` | d0af0d01 | https://dmxq22.com | ✅ | 48条 | 30条 | 12条 | 323集 |
+| 8 | 面朝大海_优化版 | `sources/local/面朝大海_优化版.py` | d0af0d01 | https://dmxq22.com | ✅ | 48条 | 30条 | 12条 | 338集 |
 
 ## 用法
 
