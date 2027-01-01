@@ -502,15 +502,6 @@
    "filterable": 1
   },
   {
-   "key": "kd7eac8",
-   "name": "白嫖资源站",
-   "type": 1,
-   "api": "https://www.kxgav.com/api/json.php",
-   "searchable": true,
-   "quickSearch": 1,
-   "filterable": 1
-  },
-  {
    "key": "k14723b",
    "name": "非凡影集 [720P·中]",
    "type": 1,
@@ -524,15 +515,6 @@
    "name": "U酷 · 资源",
    "type": 1,
    "api": "https://api.ukuapi88.com/api.php/provide/vod/from/ukm3u8",
-   "searchable": true,
-   "quickSearch": 1,
-   "filterable": 1
-  },
-  {
-   "key": "k803e72",
-   "name": "· *黄AV资源",
-   "type": 1,
-   "api": "https://www.pgxdy.com/api/json.php",
    "searchable": true,
    "quickSearch": 1,
    "filterable": 1
@@ -887,7 +869,25 @@
    "searchable": true,
    "quickSearch": 1,
    "filterable": 1
+  },
+  {
+   "key": "kd7eac8",
+   "name": "白嫖资源站",
+   "type": 1,
+   "api": "https://www.kxgav.com/api/json.php",
+   "searchable": true,
+   "quickSearch": 1,
+   "filterable": 1
+  },
+  {
+   "key": "k803e72",
+   "name": "· *黄AV资源",
+   "type": 1,
+   "api": "https://www.pgxdy.com/api/json.php",
+   "searchable": true,
+   "quickSearch": 1,
+   "filterable": 1
   }
  ],
- "generated_at": "2027-01-01 13:27:19"
+ "generated_at": "2027-01-01 17:07:34"
 }
