@@ -16,20 +16,20 @@
  },
  "merge": {
   "normal": {
-   "online": 55,
-   "local": 55,
+   "online": 53,
+   "local": 53,
    "added": 0,
-   "final": 53
+   "final": 32
   },
   "adult": {
-   "online": 33,
-   "local": 33,
+   "online": 34,
+   "local": 34,
    "added": 0,
    "final": 34
   }
  },
  "schema": "tvbox-site-type1",
- "dropped_dead": 2,
+ "dropped_dead": 21,
  "entry": {
   "all": "normal + adult 合并去重，TVBox 常用单文件入口",
   "local": "仅代理可用的本地档，不并入 all，需单独订阅 tvbox-local.json",
