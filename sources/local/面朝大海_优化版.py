@@ -52,6 +52,11 @@ except Exception:
 sys.path.append('..')
 from base.spider import Spider
 
+# 2027-01-01：首页 HTML 加 5 分钟缓存。壳从任意频道返回首页都会重调 homeContent，
+# 每次都实抓首页（站点慢时单次 0.2~6s）。key 带 host，避免多源兜底切站后串数据。
+_HOME_TTL = 300
+_HOME_CACHE = {}
+
 
 # ============================================================
 # protobuf / AES / RSA 工具
@@ -669,6 +674,14 @@ class Spider(Spider):
             {'type_name': '综艺', 'type_id': '3'},
             {'type_name': '短剧', 'type_id': '26'}
         ]
+        key = str(getattr(self, 'host', '') or '')
+        now = time.time()
+        c = _HOME_CACHE.get(key)
+        if c and (now - c[0]) < _HOME_TTL and c[1]:
+            result['class'] = classes
+            result['filters'] = self.cateConfig
+            result['list'] = c[1]
+            return result
         try:
             data = self.fetch(self.host, headers=self.headers).text
             doc = pq(data)
@@ -690,6 +703,8 @@ class Spider(Spider):
             result['class'] = classes
             result['filters'] = self.cateConfig
             result['list'] = videos
+            if videos:
+                _HOME_CACHE[key] = (now, videos)
         except Exception as e:
             print(f"首页数据获取失败: {str(e)}")
             result['class'] = classes
